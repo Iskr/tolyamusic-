@@ -94,7 +94,27 @@
     return out;
   }
 
-  // FAKE NOTE / KILL: найти ноту, не принадлежащую гамме или аккорду
+  // Introductory ear comparison has its own sequence; timed and daily games keep their generators.
+  const oddLevel = index => index < 8 ? 1 : index < 10 ? 2 : 3;
+  function oddTask(index, random) {
+    const level = oddLevel(index);
+    const root = pick(random, [60,62,65,67]);
+    const reference = (level === 1 ? [0] : level === 2 ? [0,7] : [0,4,7]).map(n => root + n);
+    const outside = root + pick(random, level === 1 ? [7,9,10] : level === 2 ? [13,15] : [10,14]);
+    const notes = index < 4 ? [root, outside] : level === 1 ? [root,root,outside] : [...reference,outside];
+    const english = window.TM_LANG === 'en';
+    const options = shuffle(random,notes).map((midi,i) => ({
+      name: (english ? 'Sound ' : 'Звук ') + (i + 1), midi, pc: midi % 12, correct: midi === outside,
+    }));
+    const label = reference.map(n => PC_NAMES[n % 12]).join(' · ');
+    const answer = options.find(o => o.correct);
+    return { type:'pick', level, reference, label, options, play:reference.map(n => n % 12),
+      kind: english ? 'Listen and compare' : 'Слушай и сравнивай',
+      question: english ? 'Which sound is missing from the example?' : 'Какого звука не было в образце?',
+      explain: answer.name + ' (' + PC_NAMES[outside % 12] + ')' + (english ? ' is outside the example: ' : ' отсутствует в образце: ') + label };
+  }
+
+  // KILL: найти ноту, не принадлежащую гамме или аккорду
   function wrongNoteTask(level, r, opts = {}) {
     r = r || Math.random;
     for (let tries = 0; tries < 40; tries++) {
@@ -253,6 +273,6 @@
 
   window.TM = {
     N, pc, name, transpose, build, enh, same, IV, IV_RU, SCALES, CHORDS, chordNotes, chordSym, pcSet, setEq,
-    rng, hash, pick, shuffle, wrongNoteTask, chordNameTask, chordBuildTask, intervalChainTask, rhythmTask, PC_NAMES, midi,
+    rng, hash, pick, shuffle, oddLevel, oddTask, wrongNoteTask, chordNameTask, chordBuildTask, intervalChainTask, rhythmTask, PC_NAMES, midi,
   };
 })();

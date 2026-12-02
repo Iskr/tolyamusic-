@@ -38,12 +38,13 @@ window.TM_ARCADE = (() => {
     const speed=t(' Бонус скорости до 308 очков за первые 4 секунды.', ' Speed adds up to 308 points within the first four seconds.');
     const note=t('100 очков на первом уровне, затем +50 за уровень. Исправление даёт половину базы.', '100 base points at level one, then +50 per level. A correction earns half base points.');
     switch(id){
-      case 'eq': return t('6 заданий. За верный первый ответ 100 очков. Максимум 600.', 'Six tasks. Each correct first answer earns 100 points, up to 600.');
+      case 'eq': return t('4 этапа по 3 верных ответа. За ответ с первой попытки — 50 очков, максимум 600.', '4 stages with 3 correct answers each. A first-try answer earns 50 points, up to 600.');
       case 'ab': return t('6 вопросов. Верный ответ даёт 200 очков × множитель серии. Серия начинается заново в каждом раунде.', 'Six questions. A correct answer earns 200 points × streak multiplier. Each round starts a new streak.')+' '+standard;
       case 'bass': return t('Два рисунка за уровень. Первая проверка даёт до 100 очков за рисунок. Дальше можно менять бас и слушать.', 'Two patterns per level. The first check earns up to 100 points per pattern. Keep editing and listening afterwards.');
       case 'rhythm': return t('150 очков + 60 за уровень выше первого, затем множитель серии. Исправление даёт половину базы. Четвёртый рисунок — босс, 2000 за точный первый ответ.', '150 base points + 60 per level above one, then the streak multiplier. Corrections earn half base points. Pattern four is a boss worth 2000 on the first try.')+' '+standard;
       case 'daily': return t('10 нот, 3 ритма, 3 аккорда. Ноты и аккорды дают 100 очков, ритмы 150. Исправление даёт половину базы. У всех темп 100 BPM.', '10 note, 3 rhythm and 3 chord tasks. Notes and chords earn 100 base points, rhythms 150. Corrections earn half base points. Tempo is 100 BPM for everyone.')+speed+' '+standard;
-      default: return note+(id==='fake'?'':speed)+(id==='kill'?t(' Промах с первой попытки снимает 100 очков.', ' A first miss costs 100 points.'):'')+' '+standard+' '+t('За босса 2000 очков с первой попытки или 1000 со второй.', 'Boss reward: 2000 on the first attempt or 1000 on the second.');
+      case 'fake': return note+' '+standard;
+      default: return note+speed+(id==='kill'?t(' Промах с первой попытки снимает 100 очков.', ' A first miss costs 100 points.'):'')+' '+standard+' '+t('За босса 2000 очков с первой попытки или 1000 со второй.', 'Boss reward: 2000 on the first attempt or 1000 on the second.');
     }
   }
   function ShareGame({game}) {
@@ -86,37 +87,61 @@ window.TM_ARCADE = (() => {
       h('small',null,s.chordMode==='practice'?t('Без таймера и рейтинга. Можно повторять задания.', 'No timer or ranking. Retry tasks freely.'):scoreRule(s.game)),
       h(ShareGame,{key:s.game,game:s.game}));
   }
-  function audio(g,task,track=false){
+  function oddControls(g,task) {
+    return row(btn(t('▶ Образец','▶ Example'),()=>g.playOdd(task.reference)),
+      ...task.options.map((o,i)=>btn('▶ '+(i+1),()=>g.playOdd([o.midi]),{key:i,'aria-label':t('Послушать ','Listen to ')+o.name})));
+  }
+  function audio(g,task,track=false) {
+    const mix = task.stage >= 3;
     const play = wet => {
-      const actual=TM_EQ.play(g,task,wet);
-      if(track) g.setState(wet ? {eqWet:true, eqTarget:actual} : {eqDry:true});
+      TM_EQ.play(g,task,wet);
+      if (track) g.setState(wet ? {eqWet:true} : {eqDry:true});
     };
-    return row(btn(t('▶ Исходник','▶ Original'),()=>play(false),{'aria-pressed':g.state.eqPlaying==='dry'}),
-      btn(t('▶ С эквалайзером','▶ With EQ'),()=>play(true),{'aria-pressed':g.state.eqPlaying==='wet'}));
+    return row(btn(mix ? t('▶ Исходная смесь','▶ Original mix') : t('▶ Послушать тон','▶ Play tone'),()=>play(false)),
+      mix && btn(t('▶ С эквалайзером','▶ With EQ'),()=>play(true)));
   }
-  function scale(task,answer){
-    const mark=(value,label,key)=>h('span',{key,style:{left:(100*TM_EQ.position(value))+'%'},className:'eq-mark '+key,title:label+' '+hz(value)},key==='target'?'◆':'●');
-    return h('div',{className:'eq-scale','aria-label':t('Сравнение частот','Frequency comparison')},mark(task.hz,'EQ','target'),mark(answer,t('Ответ','Answer'),'answer'));
-  }
-  function frequencyGame(g){
-    const s=g.state, task=s.eqDeck[s.eqIndex], answered=s.eqAnswer!==null;
-    const check=()=>{
-      if(answered||!s.eqWet||!s.eqDry||s.eqChoice===null)return;
-      const actual={...task,hz:s.eqTarget}, ok=TM_EQ.matches(actual,s.eqChoice);
-      if(!ok)g.miss({kind:'eq',task:actual,q:t('Где усилен звук?', 'Which frequency is boosted?'),mine:hz(s.eqChoice),right:hz(actual.hz),why:actual.hz<220 ? t('Подъём добавил веса нижним нотам баса.', 'The boost added weight to the low bass notes.') : actual.hz<1200 ? t('Подъём подчеркнул середину: прислушайся к плотности аккорда.', 'The boost emphasised the mids. Listen to the body of the chord.') : actual.hz<4000 ? t('Подъём выделил верхнюю середину: атака звучит отчётливее.', 'The upper-mid boost made the attack more distinct.') : t('Подъём усилил верх: прислушайся к шороху ударных.', 'The high boost emphasised the hiss of the percussion.')});
-      const first=!s.eqTried;
-      g.setState({eqAnswer:s.eqChoice,eqTried:true,score:s.score+(first&&ok?100:0),right:s.right+(first&&ok?1:0),total:s.total+(first?1:0)});g.say(ok?'correct':'wrong');
-    };
-    const reset={eqAnswer:null,eqChoice:null,eqWet:false,eqDry:false,eqTarget:null,eqPlaying:null};
-    const next=()=>{TM_EQ.stop(g);if(s.eqIndex+1===s.eqDeck.length)return g.finish();g.setState({...reset,eqTried:false,eqIndex:s.eqIndex+1})};
-    return wrap(h('strong',null,t('Где эквалайзер усилил звук?', 'Which frequency did the EQ boost?')),
-      audio(g,task,true),h('small',null,task.choices?t('Прослушай обе версии и выбери полосу.', 'Listen to both versions and choose a band.'):t('Выбери частоту на шкале. Допуск ±¼ октавы.', 'Choose a frequency on the scale. Tolerance ±¼ octave.')),
-      task.choices ? row(...task.choices.map(f=>btn(hz(f),()=>g.setState({eqChoice:f}),{key:f,disabled:answered,'aria-pressed':s.eqChoice===f}))) :
-      h('label',null,h('span',null,s.eqChoice===null?t('Частота','Frequency'):hz(s.eqChoice)),h('input',{type:'range',min:0,max:1000,step:1,value:s.eqChoice===null?500:Math.round(TM_EQ.position(s.eqChoice)*1000),disabled:answered,
-        'aria-label':t('Частота EQ','EQ frequency'),'aria-valuetext':hz(s.eqChoice??TM_EQ.frequency(.5)),onChange:e=>g.setState({eqChoice:TM_EQ.frequency(e.target.value/1000)}),onClick:e=>{if(!answered)g.setState({eqChoice:TM_EQ.frequency(e.target.value/1000)})}}),h('small',{className:'eq-ends'},hz(TM_EQ.low),h('span',null,hz(TM_EQ.high)))),
-      answered ? wrap(scale(task,s.eqAnswer),h('span',{role:'status'},(TM_EQ.matches(task,s.eqAnswer)?t('Верно','Correct'):t('Промах','Miss'))+' · ● '+t('Ответ ','Answer ')+hz(s.eqAnswer)+' · ◆ EQ '+hz(task.hz)),
-      row(s.chordMode==='practice'&&btn(t('Попробовать ещё','Retry'),()=>g.setState({...reset})),btn(t('Дальше →','Next →'),next))) :
-      btn(t('Проверить','Check'),check,{disabled:!s.eqDry||!s.eqWet||s.eqChoice===null}));
+  function frequencyGame(g) {
+    const s = g.state, task = s.eqDeck[s.eqIndex], numeric = task.stage === 2;
+    const answered = s.eqAnswer !== null;
+    const value = Number(s.eqChoice);
+    const ready = s.eqDry && (task.stage < 3 || s.eqWet) && Number.isFinite(value) && value > 0;
+    const correct = answered && TM_EQ.matches(task,s.eqAnswer);
+    const prompt = numeric ? t('Какая частота звучит?','What frequency do you hear?') :
+      task.stage === 1 ? t('Выбери ближайшую частоту','Choose the closest frequency') : t('Какой тон стал громче?','Which tone got louder?');
+    function check() {
+      if (answered || !ready) return;
+      const ok = TM_EQ.matches(task,value), first = !s.eqTried;
+      if (!ok) g.miss({kind:'eq',task,q:prompt,mine:hz(value),right:hz(task.hz),why:t('Послушай пример ещё раз.','Listen to the example again.')});
+      g.setState({eqAnswer:value,eqTried:true,score:s.score+(first && ok ? TM_EQ.points : 0),
+        right:s.right+(first && ok ? 1 : 0),total:s.total+(first ? 1 : 0)});
+      g.say(ok ? 'correct' : 'wrong');
+    }
+    function next() {
+      TM_EQ.stop(g);
+      const reset = {eqAnswer:null,eqChoice:null,eqDry:false,eqWet:false,eqPlaying:null};
+      if (!correct) {
+        const updated = s.eqDeck.slice();
+        if (!g._drill) updated[s.eqIndex] = TM_EQ.question(s.eqIndex,g.r,task.hz);
+        g.setState({...reset,eqDeck:updated});
+      } else if (s.eqIndex + 1 === s.eqDeck.length) g.finish();
+      else g.setState({...reset,eqTried:false,eqIndex:s.eqIndex+1});
+    }
+    const signed = s.eqAnswer - task.hz;
+    return wrap(h('small',null,t('Этап ','Stage ')+task.stage+' / 4 · '+t('Задание ','Task ')+(s.eqIndex%3+1)+' / 3'),
+      h('strong',null,prompt),audio(g,task,true),
+      numeric && h('small',null,t('От 1000 до 3000 Гц. Допуск ±300 Гц.','1000 to 3000 Hz. Tolerance ±300 Hz.')),
+      task.stage >= 3 && h('small',null,t('Сравни обе версии одной смеси.','Compare both versions of the same mix.')),
+      (task.stage === 1 || numeric) && h('div',{className:'tm-tone-ref'},
+        h('small',null,t('Послушать ориентир','Reference tones')),
+        ...(numeric ? [1000,2000,3000] : task.choices).map(f=>btn('▶ '+hz(f),()=>TM_EQ.play(g,{stage:1,hz:f,tones:[f]}),{key:f}))),
+      numeric ? h('label',{className:'tm-tone-input'},t('Твой ответ, Гц','Your answer, Hz'),
+        h('input',{type:'number',inputMode:'numeric',min:1,step:1,disabled:answered,value:s.eqChoice ?? '',
+          onChange:e=>g.setState({eqChoice:e.target.value}),onKeyDown:e=>{if(e.key==='Enter')check();}})) :
+        row(...task.choices.map(f=>btn(hz(f),()=>g.setState({eqChoice:f}),{key:f,disabled:answered,'aria-pressed':s.eqChoice===f}))),
+      answered ? wrap(h('span',{role:'status'},(correct?t('Верно','Correct'):t('Пока мимо','Not quite'))+' · '+hz(task.hz)+
+        (numeric ? t(' · отклонение ',' · difference ')+(signed>0?'+':'')+hz(signed) : '')),
+        btn(correct?t('Дальше →','Next →'):t('Попробовать ещё','Try again'),next)) :
+        btn(t('Проверить','Check'),check,{disabled:!ready}));
   }
   const demo = Array.from({length:16},(_,i)=>i===0||i===8);
   function tutorial(g) {
@@ -142,5 +167,5 @@ window.TM_ARCADE = (() => {
         catch {field.focus();field.select();g.setState({shareNote:t('Скопируй выделенную ссылку','Copy the selected link')});}
       }),h('input',{readOnly:true,value:g._roundLink,'aria-label':t('Ссылка для друга','Challenge URL'),onFocus:e=>e.target.select()}),h('small',{role:'status'},s.shareNote)));
   }
-  return {t,steps,names,direct,read,roundUrl,settings,frequencyGame,tutorial,review};
+  return {t,steps,names,direct,read,roundUrl,settings,oddControls,frequencyGame,tutorial,review};
 })();

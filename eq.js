@@ -1,61 +1,64 @@
-// Six listening decisions per round. Each pair uses the very same PCM buffer.
+// Four stages, three successful decisions per stage; retries stay in the current slot.
 window.TM_EQ = (() => {
-  const low = 40, high = 12000, tolerance = 0.25;
-  const bands = [[100, 500, 2000], [100, 250, 500, 1000, 2000, 4000]];
-  const position = hz => Math.log(hz / low) / Math.log(high / low);
-  const frequency = pos => Math.round(low * (high / low) ** pos);
-  function deck(random) {
-    return Array.from({ length: 6 }, (_, index) => {
-      const level = Math.floor(index / 2);
-      const choices = bands[level];
-      const hz = choices ? choices[Math.floor(random() * choices.length)] : frequency(0.06 + 0.88 * random());
-      return { level, hz: Math.fround(hz), choices, clip: Math.floor(random() * 0x100000000) };
-    });
-  }
-  function matches(task, answer) {
-    return task.choices ? task.hz === answer : Math.abs(Math.log2(answer / task.hz)) <= tolerance;
-  }
-  function fragment(context, seed) {
-    const rate = context.sampleRate, buffer = context.createBuffer(1, Math.round(2 * rate), rate);
-    const data = buffer.getChannelData(0), random = TM.rng(seed);
-    const notes = [98, 123.47, 146.83, 110];
-    let phase = 0, brown = 0;
-    for (let i = 0; i < data.length; i++) {
-      const t = i / rate, beat = t % 0.25;
-      const white = random() * 2 - 1;
-      brown = 0.975 * brown + 0.19 * white;
-      phase += notes[Math.floor(t * 2)] / rate;
-      const chord = [1, 1.25, 1.5].reduce((sum, ratio) => sum + Math.sin(2 * Math.PI * phase * ratio * 4), 0);
-      const bass = 0.15 * Math.sin(2 * Math.PI * phase) + 0.045 * chord;
-      const hats = white * (0.055 + 0.20 * Math.exp(-beat * 25));
-      const envelope = Math.min(1, t * 70, (2 - t) * 55);
-      data[i] = envelope * (bass + 0.15 * brown + hats);
+  const tolerance = 300;
+  const points = 50;
+  const pools = [[400,1000,2500], [450,900,1800], [500,1200,2800]];
+  const randomItem = (items,r) => items[Math.floor(r() * items.length)];
+  function question(index,random,exclude) {
+    const stage = Math.floor(index / 3) + 1;
+    const slot = index % 3;
+    if (stage === 2) {
+      const grid = Array.from({length:41},(_,i) => 1000 + i * 50);
+      const hz = randomItem(grid.filter(f => f !== exclude),random);
+      return {stage,hz,tones:[hz],choices:null};
     }
-    return buffer;
+    const pool = pools[slot];
+    const choices = stage === 3 ? [pool[0],pool[slot === 0 ? 2 : 1]] : pool;
+    const hz = randomItem(choices.filter(f => f !== exclude),random);
+    return {stage,hz,choices,tones:stage === 1 ? [hz] : choices};
   }
-  function play(game, task, wet) {
-    stop(game);
-    const context = game.ac();
-    if (game._eqCache?.clip !== task.clip || game._eqCache.buffer.sampleRate !== context.sampleRate)
-      game._eqCache = { clip: task.clip, buffer: fragment(context, task.clip) };
-    const source = context.createBufferSource(), filter = context.createBiquadFilter(), volume = context.createGain();
-    source.buffer = game._eqCache.buffer;
-    filter.type = 'peaking'; filter.frequency.value = task.hz; filter.Q.value = 1.35;
-    filter.gain.value = wet ? 10 : 0;
-    volume.gain.value = 0.48;
-    source.connect(filter).connect(volume).connect(game._out);
-    game._eqSource = source;
-    source.onended = () => {
-      source.disconnect(); filter.disconnect(); volume.disconnect();
-      if (game._eqSource === source) { game._eqSource = null; game.setState({ eqPlaying: null }); }
-    };
-    source.start();
-    game.setState({ eqPlaying: wet ? 'wet' : 'dry' });
-    return filter.frequency.value;
+  function deck(random) { return Array.from({length:12},(_,i) => question(i,random)); }
+  function matches(task,answer) {
+    return Number.isFinite(answer) && answer > 0 && Math.abs(answer-task.hz) <= (task.stage === 2 ? tolerance : 0);
   }
   function stop(game) {
-    const source = game._eqSource;
-    if (source) { game._eqSource = null; try { source.stop(); } catch {} }
+    const voice = game._eqVoice;
+    if (!voice) return;
+    game._eqVoice = null;
+    const now = voice.context.currentTime;
+    voice.gate.gain.cancelScheduledValues(now);
+    voice.gate.gain.setTargetAtTime(0, now, .005);
+    for (const osc of voice.oscs) osc.stop(now + .04);
   }
-  return { low, high, tolerance, position, frequency, deck, matches, play, stop };
+  function play(game,task,wet=false) {
+    stop(game);
+    const context = game.ac();
+    const start = context.currentTime + .012, end = start + 1.4;
+    const eq = context.createBiquadFilter(), envelope = context.createGain(), gate = context.createGain();
+    eq.type = 'peaking'; eq.frequency.value = task.hz; eq.Q.value = 2;
+    eq.gain.value = wet && task.stage >= 3 ? 9 : 0;
+    eq.connect(envelope).connect(gate).connect(game._out);
+    const amplitude = .28 / (task.tones.length + (task.stage >= 3 ? 2 : 0));
+    envelope.gain.setValueAtTime(0,start);
+    envelope.gain.linearRampToValueAtTime(amplitude,start+.035);
+    envelope.gain.setValueAtTime(amplitude,end-.07);
+    envelope.gain.linearRampToValueAtTime(0,end);
+    const oscs = task.tones.map(hz => {
+      const osc = context.createOscillator();
+      osc.type = 'sine'; osc.frequency.value = hz; osc.connect(eq);
+      osc.start(start); osc.stop(end+.008);
+      return osc;
+    });
+    const voice = {context,gate,oscs};
+    game._eqVoice = voice;
+    let remaining = oscs.length;
+    for (const osc of oscs) osc.onended = () => {
+      osc.disconnect();
+      if (--remaining) return;
+      eq.disconnect(); envelope.disconnect(); gate.disconnect();
+      if (game._eqVoice === voice) { game._eqVoice = null; game.setState({eqPlaying:null}); }
+    };
+    game.setState({eqPlaying:wet ? 'wet' : 'dry'});
+  }
+  return {tolerance,points,deck,question,matches,play,stop};
 })();

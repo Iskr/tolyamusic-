@@ -3,6 +3,26 @@
   const D = (window.TM_DICT = window.TM_DICT || {});
   const R = (window.TM_RULES = window.TM_RULES || []);
   Object.assign(D, {
+  "Музыкальные игры": "Music games",
+  "Игры для развития музыкального мышления: тренируй слух, чувство ритма и умение различать ноты и аккорды.": "Train your musical ear, sense of rhythm and ability to distinguish notes and chords.",
+  "О себе": "About",
+  "Курсы": "Courses",
+  "Программы": "Curriculum",
+  "Стоимость": "Pricing",
+  "Контакты": "Contact",
+  "ПОСЛУШАЙ A ИЛИ B": "LISTEN TO A OR B",
+  "АККОРДОВЫЙ ЗАБЕГ": "CHORD RUSH",
+  "4 этапа · без таймера": "4 stages · untimed",
+  "12 заданий · без таймера": "12 tasks · untimed",
+  "Узнай высоту чистого тона, затем найди усиленную частоту в смеси.": "Identify a pure tone, then listen for a boosted frequency in a mix.",
+  "Сравни варианты с образцом и найди лишний звук.": "Compare the choices with the example and find the odd sound.",
+  "Три верных ответа на каждом этапе. Сначала один тон: выбор частоты, затем ввод в герцах с допуском ±300 Гц.": "Get three correct answers per stage. First choose a single tone's frequency, then estimate it within ±300 Hz.",
+  "Затем сравни две версии смеси из двух и трёх тонов. В обработанной версии усилена одна частота.": "Then compare two versions of a two-tone or three-tone mix and identify the boosted tone.",
+  "Слушай образец и варианты. Выбери звук, которого не было в образце.": "Listen to the example and the choices. Pick the sound missing from the example.",
+  "Первые восемь заданий — с одним опорным звуком. Потом появятся два звука и трезвучие.": "The first eight tasks have one reference tone, followed by pairs and triads.",
+  "Слушай образец и найди лишний звук. 12 заданий.": "Listen to the example and find the odd sound. 12 tasks."
+});
+  Object.assign(D, {
     "Музыкальные игры на слух — Толя Музыка": "Ear Training Games — Tolya Music",
     "Музыкальные мини-игры": "Musical mini-games",
     "Короткие музыкальные аркады на ноты, аккорды, ритм и слух. Начни с двух фрагментов в «А или Б». Ноты знать не нужно.": "Play with notes, chords and rhythm. Start with two clips in A or B. No note reading required.",
