@@ -3,6 +3,7 @@
   const D = (window.TM_DICT = window.TM_DICT || {});
   const R = (window.TM_RULES = window.TM_RULES || []);
   Object.assign(D, {
+    "Музыкальные игры на слух — Толя Музыка": "Ear Training Games — Tolya Music",
     "Музыкальные мини-игры": "Musical mini-games",
     "Короткие музыкальные аркады на ноты, аккорды, ритм и слух. Начни с двух фрагментов в «А или Б». Ноты знать не нужно.": "Play with notes, chords and rhythm. Start with two clips in A or B. No note reading required.",
     "Начни здесь · без знания нот": "Start here · no note reading",

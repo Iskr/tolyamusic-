@@ -1,11 +1,14 @@
 <!DOCTYPE html>
-<html>
+<html lang="ru">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="./support.js"></script>
   <title>Толя Музыка — уроки создания музыки в Ableton Live</title>
   <meta name="description" content="Индивидуальные онлайн-занятия по созданию музыки и работе в Ableton Live. Курсы для новичков, продолжающих и опытных музыкантов." />
+<link rel="stylesheet" href="./site.css">
+<script defer src="./i18n-main.js"></script>
+<script defer src="./i18n.js"></script>
 </head>
 <body>
 <x-dc>
@@ -14,8 +17,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,400;12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
 <script src="./image-slot.js"></script>
-<script src="./i18n-main.js"></script>
-<script src="./i18n.js"></script>
 <style>
   html { scroll-behavior: smooth; }
   body { margin: 0; background: #fcf7f1; color: #1e1b16; font-family: "Bricolage Grotesque", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
@@ -23,15 +24,18 @@
   a { color: #1e1b16; text-decoration: none; }
   a:hover { color: #b9542c; }
   summary::-webkit-details-marker { display: none; }
+  .tm-disclosure { flex: none; color: #a64c27; font: 22px/1 monospace; }
+  .tm-disclosure::before { content: '+'; }
+  details[open] > summary .tm-disclosure::before { content: '−'; }
   summary { list-style: none; cursor: pointer; }
 </style>
 </helmet>
 
-<div style="max-width:100%; overflow-x:hidden">
+<div style="max-width:100%; overflow-x:clip">
 
-<header style="position:sticky; top:0; z-index:50; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; padding:13px clamp(16px,4vw,56px); background:rgba(252,247,241,0.9); backdrop-filter:blur(10px); border-bottom:1px solid #ead9c6">
+<header class="tm-header">
   <a href="#top" style="font-family:'IBM Plex Mono',monospace; font-size:13px; letter-spacing:0.14em; text-transform:uppercase">Толя<span style="color:#b9542c">•</span>Music</a>
-  <nav style="display:flex; gap:clamp(12px,2vw,26px); flex-wrap:wrap; font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:0.07em; text-transform:uppercase">
+  <nav class="tm-nav" aria-label="{{ navigationLabel }}">
     <a href="#about" style="color:#6b6255">О себе</a>
     <a href="#courses" style="color:#6b6255">Курсы</a>
     <a href="#programs" style="color:#6b6255">Программы</a>
@@ -39,16 +43,19 @@
     <a href="#contact" style="color:#6b6255">Контакты</a>
     <a href="./games.html" style="color:#b9542c">Игры</a>
   </nav>
-  <a href="#pricing" style="padding:9px 20px; background:#1e1b16; color:#fcf7f1; border-radius:100px; font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:0.07em; text-transform:uppercase" style-hover="background:#f4a582; color:#1e1b16">Записаться</a>
+  <div class="tm-header-actions">
+    <button type="button" class="tm-lang" onClick="{{ switchLanguage }}" aria-label="{{ languageLabel }}" title="{{ languageLabel }}">{{ otherLanguage }}</button>
+    <a href="#pricing" style="padding:9px 20px; background:#1e1b16; color:#fcf7f1; border-radius:100px; font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:0.07em; text-transform:uppercase" style-hover="background:#f4a582; color:#1e1b16">Записаться</a>
+  </div>
 </header>
 
 <section id="top" style="padding:clamp(56px,10vw,130px) clamp(16px,4vw,56px) clamp(48px,7vw,96px); border-bottom:1px solid #ead9c6">
   <div style="max-width:1200px; margin:0 auto">
     <div style="font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:0.18em; text-transform:uppercase; color:#b9542c; margin-bottom:clamp(20px,4vw,38px)">Музыка · индивидуально · онлайн</div>
     <h1 style="margin:0; font-size:clamp(40px,11.5vw,160px); line-height:0.87; font-weight:800; letter-spacing:-0.035em">СОЗДАВАЙ<br /><span style="color:#e0794f">СВОЮ МУЗЫКУ</span></h1>
-    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:clamp(24px,4vw,56px); align-items:end; margin-top:clamp(24px,4vw,40px)">
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:clamp(24px,4vw,56px); align-items:end; margin-top:clamp(24px,4vw,40px)">
       <div style="display:flex; flex-direction:column; align-items:flex-start; gap:clamp(22px,3vw,34px)">
-        <p style="margin:0; max-width:560px; font-size:clamp(17px,2.1vw,22px); line-height:1.5; color:#4a4339; text-wrap:pretty">Научись работать со звуком так - чтобы гордиться результатами!<br />С помощью простых и понятных шагов по моей авторской программе.</p>
+        <p style="margin:0; max-width:560px; font-size:clamp(17px,2.1vw,22px); line-height:1.5; color:#4a4339; text-wrap:pretty">Научись работать со звуком так, чтобы гордиться результатами!<br />С помощью простых и понятных шагов по моей авторской программе.</p>
         <a href="#pricing" style="display:inline-block; padding:18px 42px; background:#f4a582; color:#1e1b16; border-radius:100px; font-size:17px; font-weight:600" style-hover="background:#1e1b16; color:#fcf7f1">Записаться</a>
       </div>
       <img src="img/hero-studio.png?v=2" alt="Солнечная домашняя студия: электропиано, ноутбук с проектом, модульный синтезатор и маскот-лисёнок в наушниках" style="display:block; width:100%; max-width:820px; height:auto; justify-self:end; border-radius:3px; position:relative; z-index:-1; margin-top:calc(-1 * clamp(50px,15vw,270px))" />
@@ -78,8 +85,8 @@
   <div style="max-width:1200px; margin:0 auto">
     <div style="font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:0.18em; text-transform:uppercase; color:#8a8172; margin-bottom:18px">02 / Что это даёт</div>
     <h2 style="margin:0 0 20px; font-size:clamp(30px,4.6vw,54px); line-height:1.04; font-weight:800; letter-spacing:-0.03em; max-width:840px; text-wrap:balance">Развивайте свой потенциал в музыкальном продюсировании</h2>
-    <p style="margin:0 0 clamp(32px,5vw,56px); max-width:700px; font-size:clamp(16px,1.9vw,19px); line-height:1.55; color:#4a4339; text-wrap:pretty">Co мной вы быстро освоите навыки продюсирования, увидите результат уже через три месяца. А также получите персональную поддержку и помощь на протяжении всего курса!</p>
-    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:clamp(12px,1.6vw,20px)">
+    <p style="margin:0 0 clamp(32px,5vw,56px); max-width:700px; font-size:clamp(16px,1.9vw,19px); line-height:1.55; color:#4a4339; text-wrap:pretty">Со мной вы быстро освоите навыки продюсирования, увидите результат уже через три месяца. А также получите персональную поддержку и помощь на протяжении всего курса!</p>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); gap:clamp(12px,1.6vw,20px)">
       <div style="border:1px solid #ead9c6; border-radius:3px; padding:clamp(24px,3vw,34px)">
         <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:22px">
           <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#e0794f" strokeWidth="1.4" strokeLinecap="round"><path d="M12 21V7" /><path d="M6 13l6-6 6 6" /><path d="M4 3h16" /></svg>
@@ -121,7 +128,7 @@
     <div style="font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:0.18em; text-transform:uppercase; color:#f4a582; margin-bottom:18px">03 / Уровни</div>
     <h2 style="margin:0 0 18px; font-size:clamp(30px,4.6vw,54px); line-height:1.04; font-weight:800; letter-spacing:-0.03em">Чему можно у меня научиться?</h2>
     <p style="margin:0 0 clamp(32px,5vw,56px); max-width:700px; font-size:clamp(16px,1.9vw,19px); line-height:1.55; color:#d8cdbd; text-wrap:pretty">Есть курсы для новичков, продолжающих обучение и опытных музыкантов. Каждый уровень имеет свою программу и цели.</p>
-    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:clamp(16px,2vw,28px)">
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr)); gap:clamp(16px,2vw,28px)">
       <div style="border:1px solid #3a342b; border-radius:3px; padding:clamp(24px,3vw,34px); display:flex; flex-direction:column; gap:16px">
         <div style="background:#1c1c1b; border:1px solid #3b3b38; border-radius:3px; padding:14px; display:flex; flex-direction:column; gap:9px; margin:-6px 0 4px">
           <div style="display:flex; align-items:center; justify-content:space-between; gap:10px">
@@ -133,7 +140,7 @@
               <span style="width:38px; flex:none; font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:0.06em; color:#8a8781">{{ row.name }}</span>
               <div style="display:flex; gap:4px; flex:1; min-width:0">
                 <sc-for list="{{ row.cells }}" as="cell" hint-placeholder-count="8">
-                  <button type="button" onClick="{{ cell.toggle }}" style="{{ cell.style }}"></button>
+                  <button type="button" aria-label="{{ cell.label }}" aria-pressed="{{ cell.pressed }}" onClick="{{ cell.toggle }}" style="{{ cell.style }}"></button>
                 </sc-for>
               </div>
             </div>
@@ -142,7 +149,7 @@
         </div>
         <div style="font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:#f4a582">Новичкам</div>
         <h3 style="margin:0; font-size:clamp(26px,3vw,34px); font-weight:800; letter-spacing:-0.02em">Курс «Старт»</h3>
-        <p style="margin:0; font-size:15px; line-height:1.6; color:#d8cdbd; text-wrap:pretty">Основы Ableton Live Этот курс - твой первый шаг в создании музыки. За 24 часовых занятия ты с нуля освоишь интерфейс программы, научишься работать с сэмплами, создавать биты, мелодии и аранжировки, которые звучат круто и выражают ТВОЙ стиль. Мы разберём, как собирать треки шаг за шагом, использовать встроенные эффекты и доводить идеи до готового результата.</p>
+        <p style="margin:0; font-size:15px; line-height:1.6; color:#d8cdbd; text-wrap:pretty">Этот курс — твой первый шаг в создании музыки. За 24 часовых занятия ты с нуля освоишь интерфейс программы, научишься работать с сэмплами, создавать биты, мелодии и аранжировки, которые звучат круто и выражают ТВОЙ стиль. Мы разберём, как собирать треки шаг за шагом, использовать встроенные эффекты и доводить идеи до готового результата.</p>
         <p style="margin:0; font-size:15px; line-height:1.6; color:#d8cdbd; text-wrap:pretty">Курс идеально подойдёт новичкам, которые хотят уверенно начать творить и понять, как работает Ableton Live.</p>
       </div>
       <div style="border:1px solid #3a342b; border-radius:3px; padding:clamp(24px,3vw,34px); display:flex; flex-direction:column; gap:16px">
@@ -158,20 +165,20 @@
               <div style="display:flex; justify-content:space-between; font-family:'IBM Plex Mono',monospace; font-size:10px; color:#8a8781">
                 <span>RATIO</span><span>{{ fmRatioLabel }}</span>
               </div>
-              <input type="range" min="0.5" max="8" step="0.5" value="{{ fmRatio }}" onChange="{{ setRatio }}" style="width:100%; accent-color:#b5763a; height:14px" />
+              <input type="range" min="0.5" max="8" step="0.5" aria-label="RATIO" value="{{ fmRatio }}" onChange="{{ setRatio }}" style="width:100%; accent-color:#b5763a; height:14px" />
             </div>
             <div style="display:flex; flex-direction:column; gap:5px">
               <div style="display:flex; justify-content:space-between; font-family:'IBM Plex Mono',monospace; font-size:10px; color:#8a8781">
                 <span>MOD INDEX</span><span>{{ fmIndexLabel }}</span>
               </div>
-              <input type="range" min="0" max="800" step="10" value="{{ fmIndex }}" onChange="{{ setIndex }}" style="width:100%; accent-color:#4e7f78; height:14px" />
+              <input type="range" min="0" max="800" step="10" aria-label="MOD INDEX" value="{{ fmIndex }}" onChange="{{ setIndex }}" style="width:100%; accent-color:#4e7f78; height:14px" />
             </div>
           </div>
           <span style="font-family:'IBM Plex Mono',monospace; font-size:10px; color:#6f6d68">жми нотные пэды и крути ручки</span>
         </div>
         <div style="font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:#f4a582">Продолжающим</div>
         <h3 style="margin:0; font-size:clamp(26px,3vw,34px); font-weight:800; letter-spacing:-0.02em">Курс «Медиум»</h3>
-        <p style="margin:0; font-size:15px; line-height:1.6; color:#d8cdbd; text-wrap:pretty">Этот курс для тех, кто хочет вывести свои треки на профессиональный уровень. За 20 занятий по 90 минт мы разберём, как создавать мощные миксы в Ableton Live, которые звучат цельно и держат публику. Ты научишься работать со сторонними vst плагинами и эффектами. Освоишь сложные автоматизации и синтез звука.</p>
+        <p style="margin:0; font-size:15px; line-height:1.6; color:#d8cdbd; text-wrap:pretty">Этот курс для тех, кто хочет вывести свои треки на профессиональный уровень. За 20 занятий по 90 минут мы разберём, как создавать мощные миксы в Ableton Live, которые звучат цельно и держат публику. Ты научишься работать со сторонними VST-плагинами и эффектами. Освоишь сложные автоматизации и синтез звука.</p>
         <p style="margin:0; font-size:15px; line-height:1.6; color:#d8cdbd; text-wrap:pretty">Курс подойдёт тем, кто уже знаком с Ableton и готов освоить секреты профессиональных техник сведения и аранжировки.</p>
       </div>
       <div style="border:1px solid #3a342b; border-radius:3px; padding:clamp(24px,3vw,34px); display:flex; flex-direction:column; gap:16px">
@@ -182,14 +189,14 @@
           </div>
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px">
             <sc-for list="{{ liveLayers }}" as="lay" hint-placeholder-count="4">
-              <button type="button" onClick="{{ lay.toggle }}" style="{{ lay.style }}">{{ lay.name }}</button>
+              <button type="button" aria-pressed="{{ lay.pressed }}" onClick="{{ lay.toggle }}" style="{{ lay.style }}">{{ lay.name }}</button>
             </sc-for>
           </div>
           <div style="display:flex; flex-direction:column; gap:5px">
             <div style="display:flex; justify-content:space-between; font-family:'IBM Plex Mono',monospace; font-size:10px; color:#8a8781">
               <span>FILTER</span><span>{{ cutoffLabel }}</span>
             </div>
-            <input type="range" min="240" max="12000" step="60" value="{{ cutoff }}" onChange="{{ setCutoff }}" style="width:100%; accent-color:#c2a24a; height:14px" />
+            <input type="range" min="240" max="12000" step="60" aria-label="FILTER" value="{{ cutoff }}" onChange="{{ setCutoff }}" style="width:100%; accent-color:#c2a24a; height:14px" />
           </div>
           <span style="font-family:'IBM Plex Mono',monospace; font-size:10px; color:#6f6d68">включай слои на ходу, фильтр — на весь микс</span>
         </div>
@@ -213,9 +220,9 @@
           <span style="display:block; font-size:clamp(20px,2.6vw,28px); font-weight:600; line-height:1.2; letter-spacing:-0.02em">Курс «Ableton START — первая композиция»</span>
           <span style="display:block; margin-top:8px; font-family:'IBM Plex Mono',monospace; font-size:13px; color:#b9542c">24 занятия по 1 часу</span>
         </span>
-        <span style="font-family:'IBM Plex Mono',monospace; font-size:13px; color:#8a8172; white-space:nowrap">программа +</span>
+        <span class="tm-disclosure" aria-hidden="true"></span>
       </summary>
-      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:clamp(20px,3vw,36px); margin-top:28px; font-size:15px; line-height:1.65; color:#4a4339">
+      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr)); gap:clamp(20px,3vw,36px); margin-top:28px; font-size:15px; line-height:1.65; color:#4a4339">
         <div>
           <h4 id="rhythm-lessons" style="margin:0 0 8px; font-size:15px; font-weight:600; color:#1e1b16">Блок 1. Ритм и основы (1–6)</h4>
           <p style="margin:0">1. Первое знакомство через практику: пишем ритм-партию (kick, clap, hi-hat) и параллельно разбираем интерфейс Ableton.<br />2. Развитие ритма: добавляем перкуссии, ghost notes, работаем с Groove Pool.<br />3. Ресемплинг: превращаем готовые биты в новые, делаем уникальные звуки.<br />4. Разбор стилей: пишем ритм-партию в разных жанрах.<br />5. Собственный drum rack: собираем библиотеку ударных, настраиваем Drum Rack.<br />6. Финальная ритм-секция: структурируем и варьируем, готовим под бас.</p>
@@ -249,9 +256,9 @@
           <span style="display:block; font-size:clamp(20px,2.6vw,28px); font-weight:600; line-height:1.2; letter-spacing:-0.02em">Курс «Ableton MEDIUM — профессиональное звучание»</span>
           <span style="display:block; margin-top:8px; font-family:'IBM Plex Mono',monospace; font-size:13px; color:#b9542c">20 занятий по 90 минут</span>
         </span>
-        <span style="font-family:'IBM Plex Mono',monospace; font-size:13px; color:#8a8172; white-space:nowrap">программа +</span>
+        <span class="tm-disclosure" aria-hidden="true"></span>
       </summary>
-      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:clamp(20px,3vw,36px); margin-top:28px; font-size:15px; line-height:1.65; color:#4a4339">
+      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr)); gap:clamp(20px,3vw,36px); margin-top:28px; font-size:15px; line-height:1.65; color:#4a4339">
         <div>
           <h4 id="eq-lesson" style="margin:0 0 8px; font-size:15px; font-weight:600; color:#1e1b16">Блок 1. Продвинутая обработка звука (1–5)</h4>
           <p style="margin:0">1. Продвинутая эквализация: динамические фильтры, mid/side, работа с частотным балансом.<br />2. Компрессия в продакшене: разные режимы и их художественное применение.<br />3. Работа с пространством: реверберация и её креативные приёмы.<br />4. Сатурация, дисторшн и другие способы «окрашивания» звука.<br />5. Работа с динамикой: многополосная обработка, transient shaping.</p>
@@ -285,9 +292,9 @@
           <span style="display:block; font-size:clamp(20px,2.6vw,28px); font-weight:600; line-height:1.2; letter-spacing:-0.02em">Курс «Ableton HARD — Live Performance»</span>
           <span style="display:block; margin-top:8px; font-family:'IBM Plex Mono',monospace; font-size:13px; color:#b9542c">количество занятий под задачу</span>
         </span>
-        <span style="font-family:'IBM Plex Mono',monospace; font-size:13px; color:#8a8172; white-space:nowrap">программа +</span>
+        <span class="tm-disclosure" aria-hidden="true"></span>
       </summary>
-      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:clamp(20px,3vw,36px); margin-top:28px; font-size:15px; line-height:1.65; color:#4a4339">
+      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr)); gap:clamp(20px,3vw,36px); margin-top:28px; font-size:15px; line-height:1.65; color:#4a4339">
         <div>
           <h4 style="margin:0 0 8px; font-size:15px; font-weight:600; color:#1e1b16">Для кого</h4>
           <p style="margin:0">– Электронные музыканты, диджеи, саунд-дизайнеры, вокалисты, исполнители любого жанра, которые хотят выйти на сцену с лайвом.</p>
@@ -314,7 +321,7 @@
     <div style="font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:0.18em; text-transform:uppercase; color:#8a8172; margin-bottom:18px">05 / Стоимость обучения</div>
     <h2 style="margin:0 0 16px; font-size:clamp(30px,4.6vw,54px); line-height:1.04; font-weight:800; letter-spacing:-0.03em">Пакеты занятий</h2>
     <p style="margin:0 0 clamp(30px,5vw,52px); font-size:clamp(16px,1.9vw,19px); color:#4a4339">Занятия подразумевают онлайн формат по 60 или 90 минут.</p>
-    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(270px,1fr)); gap:clamp(16px,2vw,26px); align-items:stretch">
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr)); gap:clamp(16px,2vw,26px); align-items:stretch">
 
       <div style="border:1px solid #ead9c6; border-radius:3px; padding:clamp(24px,3vw,34px); display:flex; flex-direction:column; gap:18px">
         <div>
@@ -356,9 +363,9 @@
         </div>
         <sc-if value="{{ showOldPrices }}" hint-placeholder-val="{{ true }}"><div style="align-self:flex-start; padding:5px 12px; background:#f4a582; color:#1e1b16; border-radius:100px; font-family:'IBM Plex Mono',monospace; font-size:12px">Экономия 32%</div></sc-if>
         <div style="font-size:15px; line-height:1.6; color:#4a4339; flex:1; display:flex; flex-direction:column; gap:14px">
-          <div><strong style="color:#1e1b16">Что внутри</strong><br />– 12 часов индивидуальных занятий<br />– приоритетное внимание<br />– <em>возможность получать обратную связь между занятиям</em><br />– <em>мастериг готовых композиций</em></div>
+          <div><strong style="color:#1e1b16">Что внутри</strong><br />– 12 часов индивидуальных занятий<br />– приоритетное внимание<br />– <em>возможность получать обратную связь между занятиями</em><br />– <em>мастеринг готовых композиций</em></div>
           <div>Это полноценное наставничество.</div>
-          <div><strong style="color:#1e1b16">Результат</strong><br />– системный рост<br />– создание готовых для стримминга работ<br />– чёткое понимание производственнго процесса</div>
+          <div><strong style="color:#1e1b16">Результат</strong><br />– системный рост<br />– создание готовых для стриминга работ<br />– чёткое понимание производственного процесса</div>
         </div>
         <a href="https://yookassa.ru/my/i/aVj1J01SNkJA/l" target="_blank" rel="noopener" style="display:block; text-align:center; padding:15px 24px; background:#f4a582; color:#1e1b16; border-radius:100px; font-size:16px; font-weight:600" style-hover="background:#1e1b16; color:#fcf7f1">Оплатить</a>
       </div>
@@ -390,8 +397,8 @@
   <div style="max-width:1000px; margin:0 auto">
     <div style="font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:0.18em; text-transform:uppercase; color:#f4a582; margin-bottom:18px">07 / Связаться</div>
     <h2 style="margin:0 0 18px; font-size:clamp(32px,5.4vw,64px); line-height:1; font-weight:800; letter-spacing:-0.03em">Получи бесплатную консультацию!</h2>
-    <p style="margin:0 0 clamp(30px,5vw,48px); max-width:720px; font-size:clamp(16px,1.9vw,19px); line-height:1.55; color:#d8cdbd; text-wrap:pretty">Расскажи, о себе. О том как ты хочешь начать свой путь в музыке и чему хочешь научиться. Напиши своё имя, укажи удобный способ связи и выбери уровень знаний. Я помогу тебе достичь цели!</p>
-    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:clamp(12px,2vw,18px)">
+    <p style="margin:0 0 clamp(30px,5vw,48px); max-width:720px; font-size:clamp(16px,1.9vw,19px); line-height:1.55; color:#d8cdbd; text-wrap:pretty">Расскажи о себе. О том, как ты хочешь начать свой путь в музыке и чему хочешь научиться. Напиши своё имя, укажи удобный способ связи и выбери уровень знаний. Я помогу тебе достичь цели!</p>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); gap:clamp(12px,2vw,18px)">
       <a href="https://t.me/TolyaMusic808" target="_blank" rel="noopener" style="display:flex; align-items:center; justify-content:space-between; gap:4px; padding:18px 22px; flex-direction:column; align-items:flex-start; background:#fcf7f1; color:#1e1b16; border-radius:3px; font-size:19px; font-weight:600" style-hover="background:#f4a582"><span style="display:flex; align-items:center; gap:12px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1e1b16" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M21 4L2.5 11l6 2.2L21 4z" /><path d="M21 4l-3 15-9.5-5.8L21 4z" /></svg>Telegram</span><span style="font-family:'IBM Plex Mono',monospace; font-size:12px; font-weight:400; color:#6b6255; white-space:nowrap">@TolyaMusic808</span></a>
       <a href="https://wa.me/79045150040" target="_blank" rel="noopener" style="display:flex; align-items:center; justify-content:space-between; gap:4px; padding:18px 22px; flex-direction:column; align-items:flex-start; background:#fcf7f1; color:#1e1b16; border-radius:3px; font-size:19px; font-weight:600" style-hover="background:#f4a582"><span style="display:flex; align-items:center; gap:12px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1e1b16" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M20.5 11.7a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.4-4.4A8.5 8.5 0 1 1 20.5 11.7z" /><path d="M9 8.5c-.6.6-.6 1.9.5 3.4s2.4 2.2 3.2 2.4c.6.1 1.4-.6 1.6-1.1l-1.7-.9-.8.7c-.7-.4-1.4-1.1-1.8-1.9l.7-.7-.9-1.7c-.4 0-.6-.2-.8-.2z" /></svg>WhatsApp</span><span style="font-family:'IBM Plex Mono',monospace; font-size:12px; font-weight:400; color:#6b6255; white-space:nowrap; white-space:nowrap">+7 904 515-00-40</span></a>
       <a href="https://vk.com/tolyamusic" target="_blank" rel="noopener" style="display:flex; align-items:center; justify-content:space-between; gap:4px; padding:18px 22px; flex-direction:column; align-items:flex-start; background:#fcf7f1; color:#1e1b16; border-radius:3px; font-size:19px; font-weight:600" style-hover="background:#f4a582"><span style="display:flex; align-items:center; gap:12px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1e1b16" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="2.8" y="2.8" width="18.4" height="18.4" rx="5" /><path d="M7 9.2h1.8c.3 2.3 1.4 4 2.6 4.4V9.2h1.7v2.2c1-.3 1.7-1.2 2-2.2H17c-.3 1.4-1.1 2.5-2 3 1 .5 1.8 1.5 2.2 2.8h-1.9c-.3-1-1.1-1.8-2.2-2v2h-.4c-2.8 0-5-2.3-5.7-5.8z" /></svg>ВКонтакте</span><span style="font-family:'IBM Plex Mono',monospace; font-size:12px; font-weight:400; color:#6b6255; white-space:nowrap">/tolyamusic</span></a>
@@ -406,19 +413,19 @@
     <div style="font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:0.18em; text-transform:uppercase; color:#8a8172; margin-bottom:18px">08 / FAQ</div>
     <h2 style="margin:0 0 clamp(28px,4vw,44px); font-size:clamp(30px,4.6vw,54px); line-height:1.04; font-weight:800; letter-spacing:-0.03em">Ответы на частые вопросы</h2>
     <details style="border-top:1px solid #ead9c6; padding:22px 0">
-      <summary style="display:flex; justify-content:space-between; gap:20px; font-size:clamp(17px,2.1vw,21px); font-weight:600"><span>Что нужно для занятий?</span><span style="color:#b9542c">+</span></summary>
+      <summary style="display:flex; justify-content:space-between; gap:20px; font-size:clamp(17px,2.1vw,21px); font-weight:600"><span>Что нужно для занятий?</span><span class="tm-disclosure" aria-hidden="true"></span></summary>
       <p style="margin:16px 0 0; max-width:760px; font-size:16px; line-height:1.6; color:#4a4339; text-wrap:pretty">Подойдет обычный ноутбук или ПК. Не обязательно мощный. Так же очень рекомендую обзавестись наушниками. В целом этого набора для начала вполне хватит.</p>
     </details>
     <details style="border-top:1px solid #ead9c6; padding:22px 0">
-      <summary style="display:flex; justify-content:space-between; gap:20px; font-size:clamp(17px,2.1vw,21px); font-weight:600"><span>Как проходят занятия?</span><span style="color:#b9542c">+</span></summary>
+      <summary style="display:flex; justify-content:space-between; gap:20px; font-size:clamp(17px,2.1vw,21px); font-weight:600"><span>Как проходят занятия?</span><span class="tm-disclosure" aria-hidden="true"></span></summary>
       <p style="margin:16px 0 0; max-width:760px; font-size:16px; line-height:1.6; color:#4a4339; text-wrap:pretty">Занятия проходят онлайн в индивидуальном формате. Мы созваниваемся в удобном приложении. Я объясняю тему и даю домашнее задание. В начале следующего занятия я даю связь по домашке и мы приступаем к новой теме. Даже сложное объясняю простым языком, и поддерживаю между занятиями.</p>
     </details>
     <details style="border-top:1px solid #ead9c6; padding:22px 0">
-      <summary style="display:flex; justify-content:space-between; gap:20px; font-size:clamp(17px,2.1vw,21px); font-weight:600"><span>Как записаться на занятия?</span><span style="color:#b9542c">+</span></summary>
+      <summary style="display:flex; justify-content:space-between; gap:20px; font-size:clamp(17px,2.1vw,21px); font-weight:600"><span>Как записаться на занятия?</span><span class="tm-disclosure" aria-hidden="true"></span></summary>
       <p style="margin:16px 0 0; max-width:760px; font-size:16px; line-height:1.6; color:#4a4339; text-wrap:pretty">Все очень просто. Вы оплачиваете удобное количество занятий. Мне приходит оповещение. Я скидываю вам ссылку на Google календарь, где мы оговариваем удобные даты и время. Я не против чтобы мы оговаривали разное время и разные дни для занятий, так что график может быть плавающим.</p>
     </details>
     <details style="border-top:1px solid #ead9c6; border-bottom:1px solid #ead9c6; padding:22px 0">
-      <summary style="display:flex; justify-content:space-between; gap:20px; font-size:clamp(17px,2.1vw,21px); font-weight:600"><span>Как отменять и переносить занятия, сгорит ли оплата?</span><span style="color:#b9542c">+</span></summary>
+      <summary style="display:flex; justify-content:space-between; gap:20px; font-size:clamp(17px,2.1vw,21px); font-weight:600"><span>Как отменять и переносить занятия, сгорит ли оплата?</span><span class="tm-disclosure" aria-hidden="true"></span></summary>
       <p style="margin:16px 0 0; max-width:760px; font-size:16px; line-height:1.6; color:#4a4339; text-wrap:pretty">Вы без проблем можете перенести занятие, написав мне за 24 часа до оговоренной даты. Я всегда пойду на встречу, отлично понимаю - все живем на вулкане. При отмене менее чем за сутки занятие сгорает. Прошу понять, мое время это мои деньги. Однако если произошел форс мажор - мы можем обсудить причины и найти удобное для всех решение. Я всегда отношусь с уважением к вашему времени и прошу также относиться к моему.</p>
     </details>
   </div>
@@ -426,7 +433,7 @@
 </sc-if>
 
 <footer style="padding:clamp(40px,6vw,72px) clamp(16px,4vw,56px)">
-  <div style="max-width:1200px; margin:0 auto; display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:28px; align-items:start">
+  <div style="max-width:1200px; margin:0 auto; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:28px; align-items:start">
     <div style="font-size:15px; line-height:1.7; color:#4a4339">
       <div style="color:#1e1b16; font-weight:600">Грищенко Анатолий Павлович</div>
       <div style="font-family:'IBM Plex Mono',monospace; font-size:13px; color:#8a8172">ИНН: 784100790670</div>
@@ -480,30 +487,20 @@ class Component extends DCLogic {
   ];
 
   componentDidMount() {
-    const h = decodeURIComponent(location.hash.slice(1));
-    if (!h) return;
-    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-    const root = document.documentElement, prev = root.style.scrollBehavior;
-    root.style.scrollBehavior = 'auto';
-    let stop = false;
-    const cancel = () => { stop = true; };
-    ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach((e) => window.addEventListener(e, cancel, { once: true, passive: true }));
     const align = () => {
-      if (stop) return;
-      const el = document.getElementById(h);
-      if (!el) return;
-      const section = el.closest('details');
+      const target = document.getElementById(location.hash.slice(1));
+      if (!target) return;
+      const section = target.closest('details');
       if (section) section.open = true;
-      const top = el.getBoundingClientRect().top + window.scrollY - 64;
-      if (Math.abs(window.scrollY - top) > 2) window.scrollTo(0, top);
+      target.scrollIntoView({ block: 'start', behavior: 'instant' });
     };
-    const t0 = Date.now();
-    const iv = setInterval(() => { align(); if (stop || Date.now() - t0 > 5000) { clearInterval(iv); root.style.scrollBehavior = prev; } }, 120);
-    window.addEventListener('load', align);
-    document.querySelectorAll('img').forEach((im) => { if (!im.complete) im.addEventListener('load', align); });
+    this._alignAnchor = align;
+    window.addEventListener('hashchange', align);
+    align();
   }
 
   componentWillUnmount() {
+    window.removeEventListener('hashchange', this._alignAnchor);
     clearInterval(this._seqI);
     clearInterval(this._liveI);
     if (this._ac) this._ac.close();
@@ -945,6 +942,8 @@ class Component extends DCLogic {
     const seqRows = this.TRACKS.map((tr, r) => ({
       name: tr.name,
       cells: st.grid[r].map((on, ci) => ({
+        label: tr.name + (window.TM_LANG === 'en' ? ', step ' : ', шаг ') + (ci + 1),
+        pressed: Boolean(on),
         toggle: () => {
           const g = st.grid.map((row) => row.slice());
           g[r][ci] = g[r][ci] ? 0 : 1;
@@ -981,6 +980,7 @@ class Component extends DCLogic {
     }));
     const liveLayers = this.LAYERS.map((l, i) => ({
       name: l.name,
+      pressed: Boolean(st.layers[i]),
       toggle: () => {
         const ls = st.layers.slice();
         ls[i] = !ls[i];
@@ -998,6 +998,7 @@ class Component extends DCLogic {
       },
     }));
     return {
+      ...window.TM_LANGUAGE_CONTROL,
       showFaq: this.props.showFaq ?? true,
       showOldPrices: this.props.showOldPrices ?? true,
       seqRows,
