@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="./scores.js"></script>
 <script src="./eq.js"></script>
 <script src="./arcade.js"></script>
 <script src="./support.js"></script>
@@ -105,6 +106,7 @@
     </div>
     <div style="display:grid; grid-template-columns:minmax(0,1fr)">
     <div style="{{ rankPaneStyle }}">
+      <sc-if value="{{ rankOffline }}"><button type="button" onClick="{{ retryRanking }}" style="border:1px solid #625748; background:#fffdfa; border-radius:18px; padding:8px 16px; cursor:pointer">Повторить загрузку</button></sc-if>
         <div style="display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; padding-bottom:2px; margin-bottom:clamp(12px,1.6vw,18px)">
           <sc-for list="{{ rankChips }}" as="c" hint-placeholder-count="6">
             <button type="button" onClick="{{ c.press }}" style="{{ c.style }}">{{ c.title }}</button>
@@ -847,6 +849,13 @@ class Component extends DCLogic {
       if (st.mob !== mob || st.land !== land || st.vw !== w || st.vh !== h) this.setState({ mob, land, vw: w, vh: h });
     };
     this._onVp();
+    this._onOnline = () => {
+      if (this.state.tab === 'rank') this.loadRanking(this.state.rankGame || 'daily');
+      else if (this.state.phase === 'over' && this._lb) this.syncBoard();
+      else TM_SCORES.flush(this).catch(()=>{});
+    };
+    window.addEventListener('online', this._onOnline);
+    TM_SCORES.flush(this).catch(()=>{});
     window.addEventListener('resize', this._onVp);
     window.addEventListener('orientationchange', this._onVp);
     this.setState({ best, dailyRec, bassDone, bassLevel, bpm: +localStorage.getItem('tm_bpm') || 100, nick: localStorage.getItem('tm_nick') || '', saved: !!localStorage.getItem('tm_nick') }, () => {
@@ -865,7 +874,7 @@ class Component extends DCLogic {
     de.style.overflow = lock ? 'hidden' : ''; bd.style.overflow = lock ? 'hidden' : ''; bd.style.overscrollBehavior = lock ? 'none' : '';
     if (!lock && this.state.phase === 'over') requestAnimationFrame(() => { const el = document.getElementById('tm-main'); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 70 }); });
   }
-  componentWillUnmount() { window.removeEventListener('resize', this._onVp); window.removeEventListener('orientationchange', this._onVp); if (this._locked) { document.documentElement.style.overflow = ''; document.body.style.overflow = ''; document.body.style.overscrollBehavior = ''; } document.removeEventListener('catready', this._onCat); document.removeEventListener('visibilitychange', this._onVis); window.removeEventListener('pagehide', this._onVis); this.hardStop(); if (window.__tmGame === this) window.__tmGame = null; }
+  componentWillUnmount() { window.removeEventListener('online', this._onOnline); window.removeEventListener('resize', this._onVp); window.removeEventListener('orientationchange', this._onVp); if (this._locked) { document.documentElement.style.overflow = ''; document.body.style.overflow = ''; document.body.style.overscrollBehavior = ''; } document.removeEventListener('catready', this._onCat); document.removeEventListener('visibilitychange', this._onVis); window.removeEventListener('pagehide', this._onVis); this.hardStop(); if (window.__tmGame === this) window.__tmGame = null; }
   hardStop(keepPhase) {
     this.stopAll();
     clearInterval(this._ri);
@@ -1381,9 +1390,16 @@ class Component extends DCLogic {
   weekKey() { const d = new Date(); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   async rpc(fn, body) {
     if (!this.SB_KEY || this.SB_KEY === 'PASTE_ANON_KEY') throw new Error('no key');
-    const r = await fetch(this.SB_URL + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: this.SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    return r.status === 204 ? null : r.json();
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
+    try {
+      const response = await fetch(this.SB_URL + '/rest/v1/rpc/' + fn, {
+        method:'POST', headers:{apikey:this.SB_KEY,'Content-Type':'application/json'},
+        body:JSON.stringify(body), signal:controller.signal
+      });
+      if (!response.ok) throw Object.assign(new Error('HTTP ' + response.status), {status:response.status});
+      return fn === 'submit_score' ? null : await response.json();
+    } finally {clearTimeout(timeout);}
   }
   loadRanking = async (game) => {
     game = typeof game === 'string' ? game : this.state.rankGame || 'daily';
@@ -1392,6 +1408,7 @@ class Component extends DCLogic {
     const d = new Date();
     const month = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-01';
     try {
+      await TM_SCORES.flush(this);
       const [m, a] = await Promise.all([
         this.rpc('get_ranking', { p_game: game, p_from: month, p_client: this.cid() }),
         this.rpc('get_ranking', { p_game: game, p_from: null, p_client: this.cid() }),
@@ -1404,16 +1421,18 @@ class Component extends DCLogic {
   async syncBoard(score) {
     const ctx = this._lb;
     if (!ctx) return;
+    const request = this._boardRequest = (this._boardRequest || 0) + 1;
     this.setState({ lb: { status: 'loading', rows: [] } });
     try {
-      const nick = localStorage.getItem('tm_nick') || null;
-      if (score != null) await this.rpc('submit_score', { p_day: ctx.day, p_game: ctx.game, p_client: this.cid(), p_nick: nick, p_score: score });
+      if (score != null) TM_SCORES.enqueue(ctx, score, this.cid());
+      await TM_SCORES.flush(this);
+      const waiting = TM_SCORES.waiting(ctx,this);
       const rows = ctx.game === 'daily'
         ? await this.rpc('get_board', { p_day: ctx.day, p_game: ctx.game, p_client: this.cid() })
         : await this.rpc('get_ranking', { p_game: ctx.game, p_from: ctx.day.slice(0, 8) + '01', p_client: this.cid() });
-      if (this._lb === ctx) this.setState({ lb: { status: 'ok', rows: rows || [] } });
+      if (this._lb === ctx && request === this._boardRequest) this.setState({ lb: { status: 'ok', waiting, rows: rows || [] } });
     } catch (e) {
-      if (this._lb === ctx) this.setState({ lb: { status: 'off', rows: [] } });
+      if (this._lb === ctx && request === this._boardRequest) this.setState({ lb: { status: 'off', rows: [], waiting:TM_SCORES.waiting(ctx,this) } });
     }
   }
 
@@ -1637,7 +1656,7 @@ class Component extends DCLogic {
       localStorage.setItem(k, JSON.stringify(rec));
       extra.dailyRec = rec;
     }
-    const scored = ranked && s.score > 0 && g !== 'eq';
+    const scored = ranked && s.score > 0;
     this._lb = ranked && g === 'daily' ? { game: 'daily', day: this.dateKey() } : scored ? { game: g, day: this.dateKey() } : null;
     this.setState({ phase: 'over', best, isBest, boss: null, playing: null, lb: null, ...extra });
     if (this._lb) this.syncBoard(s.score);
@@ -1866,11 +1885,12 @@ class Component extends DCLogic {
     const lb = s.lb;
     if (isDailyOver) {
       if (!lb || lb.status === 'loading') boardNote = 'Загружаю таблицу…';
-      else if (lb.status === 'off') { boardNote = 'Таблица сейчас недоступна. Результат сохранён только у тебя.'; showNick = !s.saved; }
+      else if (lb.status === 'off') { boardNote = !lb.waiting ? 'Таблица сейчас недоступна.' : 'Таблица сейчас недоступна. Рекорд сохранён на устройстве. В течение семи дней сайт повторит отправку при следующем открытии.'; showNick = !s.saved; }
       else {
         const top = lb.rows.filter((x) => x.place <= 3);
         const me = lb.rows.find((x) => x.is_me);
-        if (!top.length) boardNote = 'Ты первый сегодня.';
+        if (!top.length) boardNote = 'Пока нет результатов.';
+        if (lb.waiting) boardNote = 'Результат ожидает отправки.';
         if (me) myBest = me.score;
         board = top.map((x) => ({ place: x.place + '.', name: x.is_me && !s.saved ? 'Ты' : x.nick, score: fmt(x.score), style: { display: 'flex', alignItems: 'center', gap: 10, padding: '8px 10px', borderRadius: 4, fontSize: 17, background: x.is_me ? '#f4a582' : 'transparent', color: x.is_me ? '#1e1b16' : '#fcf7f1' } }));
         const inTop = !!me && me.place <= 3;
@@ -1878,7 +1898,7 @@ class Component extends DCLogic {
         showNick = !!me && !s.saved;
       }
     }
-    const rankChips = ['daily', 'fake', 'rhythm', 'kill', 'chord', 'ab', 'bass'].map((id) => ({ title: this.META[id].title, press: () => this.loadRanking(id), style: { flex: 'none', whiteSpace: 'nowrap', padding: '8px 14px', borderRadius: 100, cursor: 'pointer', fontFamily: '"IBM Plex Mono", monospace', fontSize: 11, letterSpacing: '0.08em', border: '1px solid ' + ((s.rankGame || 'daily') === id ? '#1e1b16' : '#ead9c6'), background: (s.rankGame || 'daily') === id ? '#1e1b16' : 'transparent', color: (s.rankGame || 'daily') === id ? '#fcf7f1' : '#4a4339' } }));
+    const rankChips = ['daily', 'eq', 'fake', 'rhythm', 'kill', 'chord', 'ab', 'bass'].map((id) => ({ title: this.META[id].title, press: () => this.loadRanking(id), style: { flex: 'none', whiteSpace: 'nowrap', padding: '8px 14px', borderRadius: 100, cursor: 'pointer', fontFamily: '"IBM Plex Mono", monospace', fontSize: 11, letterSpacing: '0.08em', border: '1px solid ' + ((s.rankGame || 'daily') === id ? '#1e1b16' : '#ead9c6'), background: (s.rankGame || 'daily') === id ? '#1e1b16' : 'transparent', color: (s.rankGame || 'daily') === id ? '#fcf7f1' : '#4a4339' } }));
     const rg = s.rankGame || 'daily';
     const rankRule = rg === 'daily' ? 'Складываются лучшие результаты за каждый день. Чем чаще играешь, тем выше поднимаешься.' : rg === 'chord' ? 'В зачёт идёт лучший результат одной игры в режиме «На время».' : 'В зачёт идёт лучший результат за одну игру.';
     const tabStyle = (on) => ({ padding: '10px 20px', borderRadius: 100, border: 'none', cursor: 'pointer', fontSize: 15, fontWeight: 600, background: on ? '#1e1b16' : 'transparent', color: on ? '#fcf7f1' : '#4a4339' });
@@ -1966,7 +1986,7 @@ class Component extends DCLogic {
       isBassOver, bassSum: isBassOver ? bs.sum.lines.map((t, i) => ({ t, style: i === 0 ? { fontSize: sh ? 18 : 'clamp(22px,3vw,30px)', fontWeight: 800, lineHeight: 1.2, letterSpacing: '-0.01em' } : { padding: sh ? '8px 10px' : '12px 14px', border: '1px solid #3a342b', borderRadius: 8, fontSize: sh ? 13 : 16, lineHeight: 1.5, color: '#e8ddcc' } })) : [],
       bassHasNext: isBassOver && BB && lv.i + 1 < BB.LEVELS.length, bassNextLevel: () => this.setState({ bassLevel: lv.i + 1 }, this.start),
       tabGames: () => this.setState({ tab: 'games' }), tabRank: this.loadRanking,
-      rankChips, rankRule, rankGameTitle: this.META[rg].title, rankPlay: () => this.selectGame(rg),
+      rankOffline:rk.status==='off', retryRanking:()=>this.loadRanking(rg), rankChips, rankRule, rankGameTitle: this.META[rg].title, rankPlay: () => this.selectGame(rg),
       tabGamesStyle: tabStyle(s.tab !== 'rank'), tabRankStyle: tabStyle(s.tab === 'rank'),
       todayLabel: s.dailyRec ? 'сегодня: ' + fmt(s.dailyRec.score) : 'сегодня ещё нет',
       chips: ids.map((id) => ({ title: this.META[id].title, press: () => this.selectGame(id), style: chipStyle(g === id) })),

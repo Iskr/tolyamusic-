@@ -39,6 +39,10 @@
     '≈ 2–3 мин':'≈ 2–3 min', 'Разминка и 6 раундов · ≈ 2–3 мин':'Warm-up and 6 rounds · ≈ 2–3 min',
     'После ритма есть 12 секунд, чтобы отметить удары. Пока ритм играет повторно, таймер стоит. Темп соревнования выбирай перед стартом.':'Mark the hits within 12 seconds. Replaying pauses the timer. Choose the competition tempo before starting.'
   });
+  Object.assign(D, {
+    'Таблица сейчас недоступна. Рекорд сохранён на устройстве. В течение семи дней сайт повторит отправку при следующем открытии.':'Leaderboard unavailable. Your record is saved on this device. Reopen the games within seven days to retry.',
+    'Таблица сейчас недоступна.':'Leaderboard unavailable.', 'Пока нет результатов.':'No results yet.', 'Результат ожидает отправки.':'Your result is waiting to sync.', 'Повторить загрузку':'Retry loading'
+  });
   const T = (s) => (D[s] != null ? D[s] : s);
   const CH = {
     'мажорное трезвучие': 'major triad', 'минорное трезвучие': 'minor triad', 'уменьшённое трезвучие': 'diminished triad', 'увеличенное трезвучие': 'augmented triad',
