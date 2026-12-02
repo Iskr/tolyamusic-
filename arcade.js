@@ -46,11 +46,45 @@ window.TM_ARCADE = (() => {
       default: return note+(id==='fake'?'':speed)+(id==='kill'?t(' Промах с первой попытки снимает 100 очков.', ' A first miss costs 100 points.'):'')+' '+standard+' '+t('За босса 2000 очков с первой попытки или 1000 со второй.', 'Boss reward: 2000 on the first attempt or 1000 on the second.');
     }
   }
+  function ShareGame({game}) {
+    const [status, setStatus] = React.useState('idle');
+    const field = React.useRef(null);
+    React.useEffect(() => {
+      if (status === 'manual') {
+        field.current.focus();
+        field.current.select();
+      }
+      if (status !== 'copied') return;
+      const timer = setTimeout(() => setStatus('idle'), 2500);
+      return () => clearTimeout(timer);
+    }, [status]);
+    const url = direct(game).href;
+    async function copy() {
+      try {
+        await navigator.clipboard.writeText(url);
+        setStatus('copied');
+      } catch {
+        setStatus('manual');
+        field.current?.select();
+      }
+    }
+    const copied = status === 'copied';
+    const icon = h('svg', {width:16, height:16, viewBox:'0 0 24 24', fill:'none', stroke:'currentColor',
+      strokeWidth:1.75, strokeLinecap:'round', strokeLinejoin:'round', 'aria-hidden':true},
+      h('path', {d:copied ? 'm4 12 5 5L20 6' : 'M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71 M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71'})
+    );
+    return h(React.Fragment, null,
+      h('button', {type:'button', className:'tm-share', onClick:copy,
+        title:t('Скопировать ссылку на игру','Copy game link')}, icon,
+        h('span', {'aria-live':'polite'}, copied ? t('Скопировано','Copied') : t('Поделиться','Share'))),
+      status === 'manual' && h('label', null, t('Скопируй ссылку','Copy this link'),
+        h('input', {className:'tm-share-url', ref:field, readOnly:true, value:url, onFocus:e=>e.target.select()})));
+  }
   function settings(g){
     const s=g.state;
     return wrap(row(...modes.map(m=>btn(modeName(m),()=>g.setState({chordMode:m}),{key:m,'aria-pressed':s.chordMode===m}))),
       h('small',null,s.chordMode==='practice'?t('Без таймера и рейтинга. Можно повторять задания.', 'No timer or ranking. Retry tasks freely.'):scoreRule(s.game)),
-      h('a',{href:direct(s.game).href},t('Ссылка на игру','Game link')));
+      h(ShareGame,{key:s.game,game:s.game}));
   }
   function audio(g,task,track=false){
     const play = wet => {
