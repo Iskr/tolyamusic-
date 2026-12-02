@@ -217,15 +217,15 @@
       </summary>
       <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:clamp(20px,3vw,36px); margin-top:28px; font-size:15px; line-height:1.65; color:#4a4339">
         <div>
-          <h4 style="margin:0 0 8px; font-size:15px; font-weight:600; color:#1e1b16">Блок 1. Ритм и основы (1–6)</h4>
+          <h4 id="rhythm-lessons" style="margin:0 0 8px; font-size:15px; font-weight:600; color:#1e1b16">Блок 1. Ритм и основы (1–6)</h4>
           <p style="margin:0">1. Первое знакомство через практику: пишем ритм-партию (kick, clap, hi-hat) и параллельно разбираем интерфейс Ableton.<br />2. Развитие ритма: добавляем перкуссии, ghost notes, работаем с Groove Pool.<br />3. Ресемплинг: превращаем готовые биты в новые, делаем уникальные звуки.<br />4. Разбор стилей: пишем ритм-партию в разных жанрах.<br />5. Собственный drum rack: собираем библиотеку ударных, настраиваем Drum Rack.<br />6. Финальная ритм-секция: структурируем и варьируем, готовим под бас.</p>
         </div>
         <div>
-          <h4 style="margin:0 0 8px; font-size:15px; font-weight:600; color:#1e1b16">Блок 2. Бас и грув (7–10)</h4>
+          <h4 id="bass-lessons" style="margin:0 0 8px; font-size:15px; font-weight:600; color:#1e1b16">Блок 2. Бас и грув (7–10)</h4>
           <p style="margin:0">7. Основы синтеза на Wavetable, создание первого баса.<br />8. Басовая партия: пишем грув под ритм.<br />9. Техники баса в различных жанрах.<br />10. Бас + ударные: добиваемся связки и правильного баланса.</p>
         </div>
         <div>
-          <h4 style="margin:0 0 8px; font-size:15px; font-weight:600; color:#1e1b16">Блок 3. Гармония и аккорды (11–14)</h4>
+          <h4 id="harmony-lessons" style="margin:0 0 8px; font-size:15px; font-weight:600; color:#1e1b16">Блок 3. Гармония и аккорды (11–14)</h4>
           <p style="margin:0">11. Простая гармония: основы аккордов.<br />12. Гармонизация: аккорды + бас, связь с ритмом.<br />13. Усложняем: септаккорды, обращения, нестандартные ходы.<br />14. Стиль: аккордовые последовательности в разных жанрах.</p>
         </div>
         <div>
@@ -253,7 +253,7 @@
       </summary>
       <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:clamp(20px,3vw,36px); margin-top:28px; font-size:15px; line-height:1.65; color:#4a4339">
         <div>
-          <h4 style="margin:0 0 8px; font-size:15px; font-weight:600; color:#1e1b16">Блок 1. Продвинутая обработка звука (1–5)</h4>
+          <h4 id="eq-lesson" style="margin:0 0 8px; font-size:15px; font-weight:600; color:#1e1b16">Блок 1. Продвинутая обработка звука (1–5)</h4>
           <p style="margin:0">1. Продвинутая эквализация: динамические фильтры, mid/side, работа с частотным балансом.<br />2. Компрессия в продакшене: разные режимы и их художественное применение.<br />3. Работа с пространством: реверберация и её креативные приёмы.<br />4. Сатурация, дисторшн и другие способы «окрашивания» звука.<br />5. Работа с динамикой: многополосная обработка, transient shaping.</p>
         </div>
         <div>
@@ -492,6 +492,8 @@ class Component extends DCLogic {
       if (stop) return;
       const el = document.getElementById(h);
       if (!el) return;
+      const section = el.closest('details');
+      if (section) section.open = true;
       const top = el.getBoundingClientRect().top + window.scrollY - 64;
       if (Math.abs(window.scrollY - top) > 2) window.scrollTo(0, top);
     };

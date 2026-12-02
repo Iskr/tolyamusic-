@@ -2,6 +2,43 @@
 (function () {
   const D = (window.TM_DICT = window.TM_DICT || {});
   const R = (window.TM_RULES = window.TM_RULES || []);
+  Object.assign(D, {
+    "Музыкальные мини-игры": "Musical mini-games",
+    "Короткие музыкальные аркады на ноты, аккорды, ритм и слух. Начни с двух фрагментов в «А или Б». Ноты знать не нужно.": "Play with notes, chords and rhythm. Start with two clips in A or B. No note reading required.",
+    "Начни здесь · без знания нот": "Start here · no note reading",
+    "Послушай А и Б. Сравни, например, где больше напряжения, и нажми «Выбрать» под своим вариантом.": "Listen to A and B. Compare them, for example to hear which feels more tense, then choose your answer.",
+    "Восемь музыкальных игр": "Eight music games",
+    "УГАДАЙ ЧАСТОТУ": "GUESS THE FREQUENCY",
+    "6 заданий · без таймера": "6 tasks · no timer",
+    "эквализация · слух": "EQ · ear training",
+    "Сравни один фрагмент до и после эквализации и найди усиленную частоту.": "Compare a clip before and after EQ and find the boosted frequency.",
+    "Сравни исходник и тот же фрагмент с подъёмом эквалайзера.": "Compare the original and the same clip with an EQ boost.",
+    "Сначала выбери из трёх полос, затем из шести. На шкале допуск ±¼ октавы.": "Choose among three bands, then six. The continuous scale allows ±¼ octave.",
+    "Каждое десятое задание открывает босса.": "Every tenth task unlocks a boss.",
+    "Каждое десятое задание открывает босса, таймер ждёт.": "Every tenth task unlocks a boss. The timer pauses.",
+    "Четвёртый рисунок — ритм-босс.": "The fourth pattern is the rhythm boss.",
+    "5 уровней · по 2 рисунка · ≈ 2 мин": "5 levels · 2 patterns per level · ≈ 2 min",
+    "Сложность растёт каждые три задания. Каждое десятое задание открывает босса.": "Difficulty rises every three tasks. Every tenth task unlocks a boss.",
+    "На время 60 сек · 12 заданий в тренировке": "60 s timed · 12 practice tasks",
+    "60 сек на время · 12 заданий в тренировке": "60 s timed · 12 practice tasks",
+    "ОЧКИ": "SCORE",
+    "СЕРИЯ": "STREAK",
+    "МАКС. СЕРИЯ": "BEST STREAK",
+    "Бочка": "Kick",
+    "Малый": "Snare",
+    "Бас": "Bass",
+    "бас · ритм": "bass · rhythm",
+    "РАЗМИНКА": "WARM-UP",
+    "Серия растёт.": "Your streak is growing.",
+    "Скорость ответа и серия увеличивают очки.": "Speed and streaks increase your score.",
+    "Ошиблись — есть вторая попытка за половину очков, серия сбрасывается. После неё прозвучит твой вариант и правильный.": "Miss once and retry for half base points. The streak resets. Then hear your answer and the correct one.",
+    "Быстрый ответ — больше очков. Ошибка: −100, сброс серии и вторая попытка.": "Faster answers earn more points. A miss costs 100, resets the streak and gives a second attempt."
+});
+  R.push([/^УР\. (\d+)$/, m => 'LVL ' + m[1]], [/^СЕРИЯ (\d+) · ×([\d.]+) · УР\. (\d+)$/, m => 'STREAK ' + m[1] + ' · ×' + m[2] + ' · LVL ' + m[3]]);
+  Object.assign(D, {
+    '≈ 2–3 мин':'≈ 2–3 min', 'Разминка и 6 раундов · ≈ 2–3 мин':'Warm-up and 6 rounds · ≈ 2–3 min',
+    'После ритма есть 12 секунд, чтобы отметить удары. Пока ритм играет повторно, таймер стоит. Темп соревнования выбирай перед стартом.':'Mark the hits within 12 seconds. Replaying pauses the timer. Choose the competition tempo before starting.'
+  });
   const T = (s) => (D[s] != null ? D[s] : s);
   const CH = {
     'мажорное трезвучие': 'major triad', 'минорное трезвучие': 'minor triad', 'уменьшённое трезвучие': 'diminished triad', 'увеличенное трезвучие': 'augmented triad',
