@@ -40,16 +40,33 @@
 .tm-difficulty-rules { font-size:14px; line-height:1.4; }
 .tm-difficulty-rules summary { text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
 .tm-difficulty-rules ul { margin:6px 0; padding-inline-start:20px; }
-.tm-difficulty-play,.tm-rotation button { justify-self:start; border:1px solid #aa5a3b; border-radius:24px; padding:10px 24px; color:#1e1b16; background:#f4a582; font-weight:800; min-height:42px; }
-.tm-rotation { position:fixed; z-index:1100; inset:0; display:grid; place-items:center; text-align:center; padding:30px; background:#1e1b16; color:#fcf7f1; }
-.tm-rotation-icon { font-size:64px; color:#f4a582; }
-@media(max-width:520px) and (orientation:portrait) {
-  .tm-difficulty-layout { grid-template-columns:minmax(0,1fr); align-items:start; gap:12px; }
-  .tm-difficulty-cat { width:96px; height:106px; }
-  .tm-difficulty-options { grid-template-columns:1fr; }
-  .tm-difficulty-options button { min-height:43px; }
-  .tm-difficulty-bass { grid-template-columns:1fr 1fr; }
+/* Portrait allows browsing the levels but never starts a round. */
+.tm-difficulty-portrait { grid-template-columns:minmax(0,1fr); align-items:start; gap:14px; max-width:540px; }
+.tm-difficulty-portrait .tm-difficulty-cat { width:104px; height:120px; }
+.tm-difficulty-portrait .tm-difficulty-options { grid-template-columns:1fr; }
+.tm-difficulty-portrait .tm-difficulty-options button { min-height:48px; flex-direction:row; align-items:center; padding-inline:10px; }
+.tm-difficulty-portrait .tm-difficulty-options button:disabled { opacity:1; color:#514437; background:#f6eee7; border-color:#c5b4a8; }
+.tm-difficulty-portrait .tm-difficulty-options button[aria-pressed=true] { border-color:#a75839; background:#f9ddcd; }
+.tm-picker-instructions { padding:9px 12px; border-left:3px solid #b9542c; border-radius:4px; background:#f6e8df; }
+.tm-difficulty-tempo button { width:44px; height:44px; }
+.tm-difficulty-rules summary { display:flex; align-items:center; min-height:44px; width:max-content; }
+.tm-difficulty-rules summary::before { content:'▸'; margin-inline-end:7px; }
+.tm-difficulty-rules[open] summary::before { content:'▾'; }
+
+.tm-rotation {
+  position:fixed; inset:0; width:100%; height:100%; max-width:none; max-height:none; margin:0;
+  border:0; padding:max(20px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom));
+  overflow:auto; overscroll-behavior:contain;
+  background:radial-gradient(ellipse at 50% 20%, #413022, #1e1b16 68%); color:#fcf7f1;
 }
+.tm-rotation::backdrop { background:#1e1b16; }
+.tm-rotation[open] { display:grid; place-items:safe center; }
+.tm-rotation-panel { display:grid; justify-items:center; gap:12px; padding:24px 20px; width:min(100%,360px); text-align:center; border-radius:18px; border:1px solid #6c5241; background:#28221c; }
+.tm-rotation-cat { width:min(34vw,120px); aspect-ratio:444/650; border-radius:10px; overflow:hidden; background:#f6ddd0; }
+.tm-rotation-tag { color:#f4a582; font:600 11px/1.3 'IBM Plex Mono',monospace; letter-spacing:.12em; }
+.tm-rotation h2 { margin:0; font-size:clamp(25px,8vw,40px); line-height:1; }
+.tm-rotation p { margin:0; color:#dfcebd; line-height:1.45; }
+.tm-rotation button { border:1px solid #a87c66; border-radius:24px; padding:8px 18px; color:inherit; background:transparent; font-weight:700; min-height:44px; cursor:pointer; }
 @media(max-height:450px) and (orientation:landscape) {
   .tm-difficulty-layout { grid-template-columns:minmax(90px,.55fr) minmax(0,2fr); gap:12px; }
   .tm-difficulty-main { gap:8px; }
@@ -59,7 +76,7 @@
 }
 
 /* Rhythm Bomb: four groups of sixteenth-note pads on one percussion lane. */
-.tm-rseq { width:100%; min-width:0; flex:none; padding:10px; border:1px solid #525254; border-radius:9px; background:#1b1b1f; box-shadow:inset 0 1px #ffffff18; color:#f8f2ed; font:600 11px/1.1 'IBM Plex Mono',monospace; }
+.tm-rseq { width:100%; min-width:0; container-type:inline-size; flex:none; padding:10px; border:1px solid #525254; border-radius:9px; background:#1b1b1f; box-shadow:inset 0 1px #ffffff18; color:#f8f2ed; font:600 11px/1.1 'IBM Plex Mono',monospace; }
 .tm-rseq,.tm-rseq * { box-sizing:border-box; }
 .tm-rseq__top,.tm-rseq__lane,.tm-rseq__ruler { display:flex; align-items:center; gap:7px; min-width:0; }
 .tm-rseq__top { flex-wrap:wrap; padding:0 2px 8px; font-size:10px; letter-spacing:.03em; }
@@ -70,7 +87,8 @@
 .tm-rseq__voice { padding:3px 5px; background:#f4a582; color:#241d1c; border-radius:2px; }
 .tm-rseq__source { font-size:10px; }
 .tm-rseq__bar { font-size:9px; margin-left:auto; color:#d1cfcc; }
-.tm-rseq__quarters { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; margin-top:7px; }
+.tm-rseq__quarters { display:grid; grid-template-columns:repeat(4,minmax(186px,1fr)); gap:6px; margin-top:7px; overflow-x:auto; }
+@container (max-width:780px) { .tm-rseq__quarters { grid-template-columns:repeat(2,minmax(186px,1fr)); } }
 .tm-rseq__beat { min-width:0; padding:3px; border:1px solid #49484d; border-radius:4px; background:#25252a; }
 .tm-rseq__beat:nth-child(even) { background:#2e2d32; }
 .tm-rseq__ruler { height:19px; justify-content:space-between; padding:0 3px 2px; color:#c5c2c2; }
@@ -79,7 +97,7 @@
 .tm-rseq__beat.is-count .tm-rseq__ruler { background:#f4a582; color:#241d1c; }
 .tm-rseq__beat.is-count .tm-rseq__beatno { color:inherit; }
 .tm-rseq__steps { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:2px; }
-.tm-rseq__pad { position:relative; display:grid; grid-template-rows:auto 1fr; justify-items:center; align-items:center; gap:2px; min-width:0; min-height:53px; width:100%; padding:6px 0 3px; background:#36363c; color:#dddbdb; border:1px solid #57575d; border-radius:3px; cursor:pointer; }
+.tm-rseq__pad { position:relative; display:grid; grid-template-rows:auto 1fr; justify-items:center; align-items:center; gap:2px; min-width:44px; min-height:53px; width:100%; padding:6px 0 3px; background:#36363c; color:#dddbdb; border:1px solid #57575d; border-radius:3px; cursor:pointer; }
 .tm-rseq__pad[aria-disabled=true] { cursor:default; }
 .tm-rseq__pad.is-beat { background:#47464c; color:#fff9f4; border-color:#727178; }
 .tm-rseq__stepno { font:600 clamp(8px,1vw,11px)/1 'IBM Plex Mono',monospace; }
@@ -93,9 +111,9 @@
 .tm-rseq__pad.is-playing { box-shadow:inset 0 0 0 1px #adf1bc; }
 .tm-rseq__pad.is-playing .tm-rseq__playhead { display:block; }
 .tm-rseq--shell .tm-rseq__pad { min-height:47px; }
-@media(max-width:850px) {
-  .tm-rseq--shell .tm-rseq__quarters { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .tm-rseq--shell .tm-rseq__pad { min-height:44px; }
+@media(max-width:1100px) {
+  .tm-rseq--shell .tm-rseq__pad { min-height:44px; min-width:44px; }
+  .tm-rseq--shell .tm-rseq__quarters { grid-template-columns:repeat(2,minmax(186px,1fr)); overflow-x:auto; }
   .tm-rseq--shell .tm-rseq__top { padding-bottom:5px; }
 }
 @media(max-height:360px) and (orientation:landscape) {
@@ -103,4 +121,46 @@
   .tm-rseq--shell .tm-rseq__quarters { margin-top:5px; gap:4px; }
   .tm-rseq--shell .tm-rseq__beat { padding:2px; }
   .tm-rseq--shell .tm-rseq__ruler { height:16px; }
+}
+
+
+/* Common controls: predictable touch areas without inflating the game cards. */
+:is(.tm-shell,.tm-desktop-stage) { --tm-hit:44px; }
+:is(.tm-shell,.tm-desktop-stage) button:not(.tm-key,.tm-pad) {
+  min-height:var(--tm-hit) !important;
+  min-width:var(--tm-hit) !important;
+}
+.tm-shell .tm-shell-icon { width:var(--tm-hit) !important; height:var(--tm-hit) !important; }
+:is(.tm-shell,.tm-desktop-stage) :is(.tm-audio-button,.tm-answer) { line-height:1.15; }
+:is(.tm-shell,.tm-desktop-stage) .tm-audio-button { padding:6px 12px; }
+.tm-desktop-stage .tm-answer { min-height:46px !important; }
+.tm-desktop-stage .tm-odd-audio, .tm-desktop-stage .tm-eq-play { max-width:620px; }
+:is(.tm-shell,.tm-desktop-stage) .tm-odd-audio { gap:8px; }
+:is(.tm-shell,.tm-desktop-stage) .tm-odd-audio button:not(:first-child) { padding-inline:9px; }
+.tm-shell .tm-piano-scroll, .tm-bass-scroll { flex:none; min-width:0; overflow-x:auto; }
+.tm-shell .tm-piano-mobile { min-width:360px; }
+.tm-shell .tm-piano-mobile button.tm-key { min-width:44px; }
+.tm-bass-grid.steps { min-width:calc(8 * 44px + 8 * 4px + 44px); }
+.tm-desktop-stage .tm-bass-grid { max-width:720px; }
+:is(.tm-shell,.tm-desktop-stage) .tm-eq-submit { justify-self:start; min-width:118px !important; }
+.tm-shell-portrait .tm-lesson { min-width:0; }
+@media(max-height:370px) and (orientation:landscape) {
+  .tm-shell .tm-piano-mobile { height:110px !important; }
+}
+.tm-results-rotate { display:flex; align-items:center; margin:0; color:#e4c4ae; font-size:14px; }
+.tm-shell-portrait button:disabled { opacity:.55; }
+@media (max-width:600px) and (orientation:landscape) {
+  /* Put Rhythm Bomb's transport below the rack when a side rail would compress the pads. */
+  .tm-shell-rhythm .tm-shell-body { grid-template-columns:minmax(0,1fr) !important; grid-template-rows:minmax(0,1fr) auto !important; gap:5px !important; }
+  .tm-shell-rhythm .tm-shell-rail { display:grid !important; grid-template-columns:minmax(0,1fr) auto auto; align-items:center; gap:4px 8px !important; }
+  .tm-shell-rhythm .tm-shell-rail > div:first-child { grid-column:1; grid-row:1; align-self:end; }
+  .tm-shell-rhythm .tm-shell-rail > div:nth-child(2) { grid-column:1; grid-row:2; align-self:start; }
+  .tm-shell-rhythm .tm-shell-rail > div:nth-child(3) { display:none; }
+  .tm-shell-rhythm .tm-shell-rail > button { grid-row:1 / 3; }
+}
+@media (max-width:640px) and (orientation:landscape) {
+  .tm-shell-bass .tm-shell-body { grid-template-columns:minmax(0,1fr) !important; grid-template-rows:minmax(0,1fr) auto !important; gap:5px !important; }
+  .tm-shell-bass .tm-shell-rail { max-height:105px !important; }
+  .tm-shell-bass .tm-shell-rail > div:first-child { flex:none !important; max-height:46px; }
+  .tm-shell-bass .tm-shell-rail > div:last-child { grid-template-columns:repeat(4,minmax(0,1fr)) !important; }
 }

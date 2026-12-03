@@ -7,10 +7,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="./scores.js"></script>
 <script src="./eq.js?v=20261203.4"></script>
-<script src="./arcade.js?v=20261203.4"></script>
+<script src="./arcade.js?v=20261204.1"></script>
 <script src="./support.js"></script>
 <link rel="stylesheet" href="./site.css">
-<link rel="stylesheet" href="./game-flow.css?v=20261203.4">
+<link rel="stylesheet" href="./game-flow.css?v=20261204.1">
 <script defer src="./i18n-games.js?v=20261203.4"></script>
 <script defer src="./i18n.js"></script>
 </head>
@@ -71,12 +71,12 @@
   .tm-eq-audio{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
   .tm-eq-audio button[data-playing=true]{outline:2px solid #f4a582;outline-offset:-3px;}
   .tm-eq-play button.tm-eq-submit:not(:disabled){background:#f4a582;color:#211d18;font-weight:700;}
-  .tm-eq-play button.tm-eq-center{min-height:36px;padding:3px 8px;border-style:dashed;background:transparent;justify-self:start;font-size:12px;}
+   .tm-eq-play button.tm-eq-center{padding:3px 8px;border-style:dashed;background:transparent;justify-self:start;font-size:12px;}
   .tm-eq-play details.tm-eq-hint{background:#262f30;border:1px dashed #8ea9a8;border-radius:8px;color:#dce8e3;padding:5px 8px;font-size:12px;}
   .tm-eq-play details.tm-eq-hint small{display:block;color:#dce8e3;padding-top:4px;}
   .tm-eq-value {font-family:'IBM Plex Mono',monospace;font-size:12px;}
   .tm-eq-track{position:relative;margin:18px 12px 13px;height:17px;border-top:2px solid #aa9a86;}
-  .tm-eq-track input{position:absolute;inset:-23px -9px auto;width:calc(100% + 18px);height:42px;margin:0;cursor:ew-resize;background:transparent;}
+  .tm-eq-track input{position:absolute;inset:-23px -9px auto;width:calc(100% + 18px);height:44px;margin:0;cursor:ew-resize;background:transparent;}
   .tm-eq-track input:focus-visible{outline:2px solid #f4a582;outline-offset:1px;}
   .tm-eq-tick{position:absolute;top:11px;transform:translateX(-50%);color:#e4d6c6;font:10px 'IBM Plex Mono',monospace;pointer-events:none;}
   .tm-eq-tick:before{content:"";position:absolute;left:50%;top:-10px;width:1px;height:7px;background:#aa9a86;}
@@ -91,9 +91,9 @@
   @media(max-width:460px){.tm-eq-levels button{flex-direction:column;align-items:flex-start;}
     .tm-eq-levels button strong{font-size:13px;}
     .tm-eq-choices button{padding-inline:4px;font-size:13px;}
-    .tm-shell .tm-eq-play button{min-height:43px;}
+
     .tm-shell .tm-eq-levels button{padding-inline:6px;}}
-  .tm-shell .tm-lesson {gap:5px;} .tm-shell .tm-lesson button {min-height:36px;padding:4px 11px;}
+  .tm-shell .tm-lesson {gap:5px;}  .tm-shell .tm-lesson button {padding:4px 11px;}
   @media(max-height:380px) and (orientation:landscape){.tm-shell .tm-eq-play{gap:3px;}}
   button.tm-key:focus-visible,button.tm-pad:focus-visible {outline:3px solid #f4a582 !important;outline-offset:-3px;}
 </style>
@@ -294,7 +294,7 @@
                 </div>
                 <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(96px,1fr)); gap:8px">
                   <sc-for list="{{ opts }}" as="o" hint-placeholder-count="8">
-                    <button type="button" onClick="{{ o.press }}" style="{{ o.style }}" style-hover="border-color:#f4a582">{{ o.name }}</button>
+                    <button class="tm-answer" type="button" onClick="{{ o.press }}" style="{{ o.style }}" style-hover="border-color:#f4a582">{{ o.name }}</button>
                   </sc-for>
                 </div>
               </div>
@@ -377,7 +377,7 @@
                     <span style="font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:0.12em; text-transform:uppercase; color:#f4a582">{{ bgLevelLabel }}</span>
                     <span style="font-size:clamp(18px,2vw,22px); font-weight:700; line-height:1.3">{{ bgTask }}</span>
                   </div>
-                  <div style="{{ bgGridStyle }}">
+                  <div class="tm-bass-scroll"><div class="{{ bassGridClass }}" style="{{ bgGridStyle }}">
                     <span></span>
                     <sc-for list="{{ bgHead }}" as="h" hint-placeholder-count="8"><span style="{{ h.style }}">{{ h.t }}</span></sc-for>
                     <span style="{{ bgLblStyle }}">Бочка</span>
@@ -393,7 +393,7 @@
                         <button type="button" onClick="{{ o.pick }}" style="{{ o.style }}"><span style="{{ o.idStyle }}">{{ o.id }}</span><sc-for list="{{ o.cells }}" as="c" hint-placeholder-count="8"><span style="{{ c.style }}"></span></sc-for></button>
                       </sc-for>
                     </sc-if>
-                  </div>
+                  </div></div>
                 </div>
                 <div style="flex:1 1 260px; min-width:0; display:flex; flex-direction:column; gap:10px">
                   <div style="{{ bgFbStyle }}">
@@ -422,8 +422,8 @@
                   <sc-for list="{{ abTiles }}" as="t" hint-placeholder-count="2">
                     <div style="{{ t.style }}">
                       <div style="font-size:clamp(56px,8vw,96px); font-weight:800; line-height:0.9; letter-spacing:-0.04em">{{ t.letter }}</div>
-                      <button type="button" onClick="{{ t.play }}" style="{{ t.playStyle }}">{{ t.playLabel }}</button>
-                      <button type="button" onClick="{{ t.choose }}" style="{{ t.chooseStyle }}">{{ t.chooseLabel }}</button>
+                      <button class="tm-audio-button" type="button" onClick="{{ t.play }}" aria-label="{{ t.listenName }}" style="{{ t.playStyle }}">{{ t.playLabel }}</button>
+                      <button class="tm-answer" type="button" onClick="{{ t.choose }}" style="{{ t.chooseStyle }}">{{ t.chooseLabel }}</button>
                     </div>
                   </sc-for>
                 </div>
@@ -524,15 +524,16 @@
 
 <sc-if value="{{ pickOpen }}" hint-placeholder-val="{{ false }}">
   <dialog id="tm-difficulty" class="tm-difficulty" aria-labelledby="tm-difficulty-title">
-    <article class="tm-difficulty-layout">
+    <article class="{{ pickerLayoutClass }}">
       <aside class="tm-difficulty-cat" aria-hidden="true">
         <x-import component-from-global-scope="tolya-cat" from="./mascot.js?v=20261203.2" mood="idle" hint-size="100%,100%" style="display:block;width:100%;height:100%"></x-import>
       </aside>
       <div class="tm-difficulty-main">
         <header class="tm-difficulty-head">
-          <div><div class="tm-difficulty-game">{{ gameTitle }}</div><h2 id="tm-difficulty-title">Какую сложность выбираешь?</h2></div>
+          <div><div class="tm-difficulty-game">{{ gameTitle }}</div><h2 id="tm-difficulty-title">{{ pickerTitle }}</h2></div>
           <button type="button" class="tm-difficulty-close" onClick="{{ closePicker }}" aria-label="Закрыть выбор сложности">×</button>
         </header>
+        <sc-if value="{{ pickerOnPhone }}"><p id="tm-picker-instructions" class="tm-difficulty-note tm-picker-instructions">{{ pickerInstruction }}</p></sc-if>
         {{ setupPanel }}
         <sc-if value="{{ isBass }}" hint-placeholder-val="{{ false }}">
           <div class="tm-difficulty-options tm-difficulty-bass">
@@ -548,12 +549,6 @@
             <button type="button" onClick="{{ bpmUp }}" disabled="{{ bpmLocked }}" aria-label="Повысить темп">+</button>
           </div>
         </sc-if>
-        <sc-if value="{{ pickRotate }}" hint-placeholder-val="{{ false }}">
-          <p class="tm-difficulty-note" role="status">Поверни телефон горизонтально, чтобы начать игру.</p>
-        </sc-if>
-        <sc-if value="{{ confirmLevel }}" hint-placeholder-val="{{ false }}">
-          <button type="button" class="tm-difficulty-play" onClick="{{ launchSelection }}">Играть</button>
-        </sc-if>
         <details class="tm-difficulty-rules">
           <summary>Правила</summary>
           <ul><sc-for list="{{ rules }}" as="r" hint-placeholder-count="4"><li>{{ r.t }}</li></sc-for></ul>
@@ -564,20 +559,24 @@
 </sc-if>
 
 <sc-if value="{{ playRotate }}" hint-placeholder-val="{{ false }}">
-  <div class="tm-rotation" role="dialog" aria-modal="true" aria-labelledby="tm-rotation-title">
-    <div><span class="tm-rotation-icon" aria-hidden="true">↻</span>
-      <h2 id="tm-rotation-title">Поверни телефон горизонтально</h2>
-      <p>Поверни телефон, чтобы продолжить игру.</p>
-      <button type="button" onClick="{{ closeShell }}">Все игры</button>
-    </div>
-  </div>
+  <dialog id="tm-pause" class="tm-rotation" aria-labelledby="tm-rotation-title" aria-describedby="tm-rotation-help">
+    <article class="tm-rotation-panel">
+      <aside class="tm-rotation-cat" aria-hidden="true">
+        <x-import component-from-global-scope="tolya-cat" from="./mascot.js?v=20261203.2" mood="idle" hint-size="100%,100%" style="display:block;width:100%;height:100%"></x-import>
+      </aside>
+      <span class="tm-rotation-tag">{{ gameTitle }}</span>
+      <h2 id="tm-rotation-title">{{ rotationTitle }}</h2>
+      <p id="tm-rotation-help">{{ rotationHelp }}</p>
+      <button type="button" onClick="{{ closeShell }}">{{ rotationExit }}</button>
+    </article>
+  </dialog>
 </sc-if>
 
 <sc-if value="{{ shellOn }}" hint-placeholder-val="{{ false }}">
-<div class="tm-shell" style="{{ shellStyle }}">
+<div class="{{ shellClass }}" style="{{ shellStyle }}">
   {{ fx }}
   <div style="display:flex; align-items:center; gap:8px; min-width:0; position:relative; z-index:3">
-    <button type="button" onClick="{{ shClose }}" aria-label="{{ shCloseLabel }}" style="flex:none; width:40px; height:40px; padding:0; border-radius:100px; border:1px solid #4a4238; background:transparent; color:#d8cdbd; font-size:16px; line-height:1; cursor:pointer">✕</button>
+    <button class="tm-shell-icon" type="button" onClick="{{ shClose }}" aria-label="{{ shCloseLabel }}" style="flex:none; width:40px; height:40px; padding:0; border-radius:100px; border:1px solid #4a4238; background:transparent; color:#d8cdbd; font-size:16px; line-height:1; cursor:pointer">✕</button>
     <span style="flex:0 1 auto; max-width:34%; font-size:15px; font-weight:800; letter-spacing:-0.01em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis">{{ gameTitle }}</span>
     <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:4px">
       <sc-if value="{{ isPlay }}" hint-placeholder-val="{{ false }}">
@@ -589,11 +588,11 @@
       <div aria-hidden="true" style="width:34px; height:34px; flex:none; border-radius:8px; overflow:hidden"><x-import component-from-global-scope="tolya-cat" from="./mascot.js?v=20261203.2" compact="1" listenplay="{{ catListening }}" hint-size="100%,100%" style="display:block; width:100%; height:100%"></x-import></div>
     </sc-if>
     <span style="flex:none; min-width:44px; text-align:right; font-size:20px; font-weight:800; letter-spacing:-0.02em">{{ scoreLabel }}</span>
-    <sc-if value="{{ canFull }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ goFull }}" aria-label="Во весь экран" style="flex:none; width:40px; height:40px; padding:0; border-radius:100px; border:1px solid #4a4238; background:transparent; color:#d8cdbd; font-size:16px; line-height:1; cursor:pointer">⛶</button></sc-if>
-    <button type="button" onClick="{{ openRules }}" aria-label="Правила" style="flex:none; width:40px; height:40px; padding:0; border-radius:100px; border:1px solid #4a4238; background:transparent; color:#d8cdbd; font-size:16px; line-height:1; cursor:pointer; font-weight:700">?</button>
+    <sc-if value="{{ canFull }}" hint-placeholder-val="{{ false }}"><button class="tm-shell-icon" type="button" onClick="{{ goFull }}" aria-label="Во весь экран" style="flex:none; width:40px; height:40px; padding:0; border-radius:100px; border:1px solid #4a4238; background:transparent; color:#d8cdbd; font-size:16px; line-height:1; cursor:pointer">⛶</button></sc-if>
+    <button class="tm-shell-icon" type="button" onClick="{{ openRules }}" aria-label="Правила" style="flex:none; width:40px; height:40px; padding:0; border-radius:100px; border:1px solid #4a4238; background:transparent; color:#d8cdbd; font-size:16px; line-height:1; cursor:pointer; font-weight:700">?</button>
   </div>
 
-  <div style="{{ shBodyStyle }}">
+  <div class="tm-shell-body" style="{{ shBodyStyle }}">
     <div style="{{ shMainStyle }}">
       <sc-if value="{{ isPlay }}" hint-placeholder-val="{{ false }}">
         <sc-if value="{{ showBoss }}" hint-placeholder-val="{{ false }}">
@@ -608,7 +607,7 @@
           </div>
           <div style="{{ shOptsStyle }}">
             <sc-for list="{{ opts }}" as="o" hint-placeholder-count="8">
-              <button type="button" onClick="{{ o.press }}" style="{{ o.style }}">{{ o.name }}</button>
+              <button class="tm-answer" type="button" onClick="{{ o.press }}" style="{{ o.style }}">{{ o.name }}</button>
             </sc-for>
           </div>
         </sc-if>
@@ -616,7 +615,7 @@
           <div style="display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; flex:none"><span style="font-size:24px; font-weight:800; line-height:1.1">{{ task.question }}</span><span style="font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:#f4a582">{{ task.sub }}</span></div>
         </sc-if>
         <sc-if value="{{ showPiano }}" hint-placeholder-val="{{ false }}">
-          <div style="{{ shPianoStyle }}">
+          <div class="tm-piano-scroll"><div class="tm-piano-mobile" style="{{ shPianoStyle }}">
             <div style="display:flex; gap:4px; height:100%">
               <sc-for list="{{ whiteKeys }}" as="k" hint-placeholder-count="7">
                 <button type="button" class="tm-key" onClick="{{ k.press }}" style="{{ k.style }}">{{ k.a }}</button>
@@ -625,7 +624,7 @@
             <sc-for list="{{ blackKeys }}" as="k" hint-placeholder-count="5">
               <button type="button" class="tm-key" onClick="{{ k.press }}" style="{{ k.style }}"><span>{{ k.a }}</span><span>{{ k.b }}</span></button>
             </sc-for>
-          </div>
+          </div></div>
         </sc-if>
         <sc-if value="{{ shDrums }}" hint-placeholder-val="{{ false }}">
           {{ rhRack }}
@@ -633,19 +632,19 @@
         {{ extraPlay }}
         <sc-if value="{{ showAB }}" hint-placeholder-val="{{ false }}">
           <div style="font-size:18px; font-weight:800; line-height:1.2; flex:none">{{ abQ }}</div>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; flex:1 1 auto; min-height:0">
+          <div style="display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; flex:none; min-height:0">
             <sc-for list="{{ abTiles }}" as="t" hint-placeholder-count="2">
               <div style="{{ t.shStyle }}">
                 <div style="font-size:30px; font-weight:800; line-height:1">{{ t.letter }}</div>
-                <button type="button" onClick="{{ t.play }}" style="{{ t.playStyle }}">{{ t.playLabel }}</button>
-                <button type="button" onClick="{{ t.choose }}" style="{{ t.chooseStyle }}">{{ t.chooseLabel }}</button>
+                <button class="tm-audio-button" type="button" onClick="{{ t.play }}" aria-label="{{ t.listenName }}" style="{{ t.playStyle }}">{{ t.playLabel }}</button>
+                <button class="tm-answer" type="button" onClick="{{ t.choose }}" style="{{ t.chooseStyle }}">{{ t.chooseLabel }}</button>
               </div>
             </sc-for>
           </div>
         </sc-if>
         <sc-if value="{{ showBass }}" hint-placeholder-val="{{ false }}">
           <div style="display:flex; gap:8px; align-items:baseline; min-width:0; flex:none"><span style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:0.1em; color:#f4a582; white-space:nowrap">{{ bgLevelShort }}</span><span style="font-size:14px; font-weight:600; color:#e8ddcc; overflow:hidden; text-overflow:ellipsis; white-space:nowrap">{{ bgTask }}</span></div>
-          <div style="{{ bgGridStyle }}">
+          <div class="tm-bass-scroll"><div class="{{ bassGridClass }}" style="{{ bgGridStyle }}">
             <span></span>
             <sc-for list="{{ bgHead }}" as="h" hint-placeholder-count="8"><span style="{{ h.style }}">{{ h.t }}</span></sc-for>
             <span style="{{ bgLblStyle }}">Бочка</span>
@@ -661,7 +660,7 @@
                 <button type="button" onClick="{{ o.pick }}" style="{{ o.style }}"><span style="{{ o.idStyle }}">{{ o.id }}</span><sc-for list="{{ o.cells }}" as="c" hint-placeholder-count="8"><span style="{{ c.style }}"></span></sc-for></button>
               </sc-for>
             </sc-if>
-          </div>
+          </div></div>
         </sc-if>
       </sc-if>
 
@@ -702,7 +701,7 @@
       </sc-if>
     </div>
 
-    <div style="{{ shRailStyle }}">
+    <div class="tm-shell-rail" style="{{ shRailStyle }}">
       <sc-if value="{{ isPlay }}" hint-placeholder-val="{{ false }}">
         <sc-if value="{{ shDrums }}" hint-placeholder-val="{{ false }}">
           <div style="display:flex; align-items:baseline; justify-content:space-between; gap:6px; flex:none"><span style="font-size:18px; font-weight:800; line-height:1.1; min-width:0">{{ rhStatus }}</span><span style="font-family:'IBM Plex Mono',monospace; font-size:15px; color:#f4a582; font-variant-numeric:tabular-nums">{{ rhTime }}</span></div>
@@ -739,9 +738,10 @@
         </sc-if>
       </sc-if>
       <sc-if value="{{ isOver }}" hint-placeholder-val="{{ false }}">
+        <sc-if value="{{ portraitResult }}"><p class="tm-results-rotate">{{ resultsRotate }}</p></sc-if>
         <button type="button" onClick="{{ rechoose }}" style="flex:none; min-height:52px; border-radius:100px; background:#f4a582; color:#1e1b16; border:none; font-size:17px; font-weight:800; cursor:pointer">Ещё раз</button>
         <sc-if value="{{ bassHasNext }}" hint-placeholder-val="{{ false }}">
-          <button type="button" onClick="{{ bassNextLevel }}" style="flex:none; min-height:52px; border-radius:100px; background:#fcf7f1; color:#1e1b16; border:none; font-size:15px; font-weight:800; cursor:pointer">Следующий уровень →</button>
+          <button type="button" onClick="{{ bassNextLevel }}" disabled="{{ portraitResult }}" style="flex:none; min-height:52px; border-radius:100px; background:#fcf7f1; color:#1e1b16; border:none; font-size:15px; font-weight:800; cursor:pointer">Следующий уровень →</button>
         </sc-if>
         <button type="button" onClick="{{ closeShell }}" style="flex:none; min-height:46px; border-radius:100px; background:transparent; color:#fcf7f1; border:1px solid #4a4238; font-size:15px; cursor:pointer">Все игры</button>
       </sc-if>
@@ -804,7 +804,7 @@ class Component extends DCLogic {
     this._onVis = () => { if (document.hidden) this.hardStop(true); };
     document.addEventListener('visibilitychange', this._onVis);
     window.addEventListener('pagehide', this._onVis);
-    this._to = [];
+    this._to = new Set();
     const best = {};
     ['ab', 'eq', 'fake', 'rhythm', 'kill', 'chord', 'bass', 'daily'].forEach((g) => { const v = +localStorage.getItem('tm_best_' + g); if (v) best[g] = v; });
     let dailyRec = null;
@@ -821,6 +821,7 @@ class Component extends DCLogic {
       const mob = touch && Math.min(w, h) <= 820;
       const land = mob && w > h;
       const st = this.state;
+      this.setRotationPause(st.phase === 'play' && st.shell && mob && !land);
       if (st.mob !== mob || st.land !== land || st.vw !== w || st.vh !== h) this.setState({ mob, land, vw: w, vh: h });
     };
     this._onVp();
@@ -841,6 +842,17 @@ class Component extends DCLogic {
     });
   }
   componentDidUpdate() {
+    // The modal hides the live arena from focus without resetting its state.
+    const pauseDialog = document.getElementById('tm-pause');
+    if (pauseDialog && !pauseDialog.open) {
+      pauseDialog.oncancel = e => e.preventDefault();
+      pauseDialog.showModal();
+    }
+    if (this.state.pickOpen) {
+      const picker = document.getElementById('tm-difficulty');
+      if (this.state.mob) picker?.setAttribute('aria-describedby', 'tm-picker-instructions');
+      else picker?.removeAttribute('aria-describedby');
+    }
     // Во время игры на телефоне страница под игровым экраном не прокручивается
     const lock = this.state.pickOpen || (!!this.state.mob && !!this.state.shell);
     if (lock === !!this._locked) return;
@@ -860,8 +872,59 @@ class Component extends DCLogic {
   }
 
   dateKey() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
-  stopAll() { TM_EQ.stop(this); this.stopReview(); this.bassStop(); (this._to || []).forEach(clearTimeout); this._to = []; (this._pt || []).forEach(clearTimeout); this._pt = []; if (this._bus) { try { this._bus.disconnect(); } catch (e) {} this._bus = null; } clearInterval(this._ti); clearInterval(this._ri); this._replaying = false; if (this.state && this.state.replaying) this.setState({ replaying: false }); }
-  later(fn, ms) { this._to.push(setTimeout(fn, ms)); }
+  stopAll() {
+    // Cancel callbacks before lifting a rotation pause (exit, restart or visibility loss).
+    this.clearGameTimers(this._to);
+    this.stopPattern();
+    TM_EQ.stop(this); this.stopReview(); this.bassStop();
+    clearInterval(this._ti); clearInterval(this._ri);
+    if (this._rotationAt != null && this._ac) {
+      this._ac.close().catch(() => {});
+      this._ac = this._out = this._nb = null;
+      if (this._el) { this._el.pause(); this._el.srcObject = null; this._el = null; }
+    }
+    this.setRotationPause(false);
+  }
+  clearGameTimers(timers) {
+    timers?.forEach(timer => clearTimeout(timer.id));
+    timers?.clear();
+  }
+  armGameTimer(timers, timer) {
+    timer.due = performance.now() + timer.left;
+    timer.id = setTimeout(() => {
+      timer.id = null;
+      if (this._rotationAt != null) return;
+      timers.delete(timer);
+      timer.fn();
+    }, timer.left);
+  }
+  gameTimer(timers, fn, ms) {
+    const timer = { fn, left: ms, id: null };
+    timers.add(timer);
+    if (this._rotationAt == null) this.armGameTimer(timers, timer);
+  }
+  later(fn, ms) { this.gameTimer(this._to, fn, ms); }
+  setRotationPause(pause) {
+    if (pause === (this._rotationAt != null)) return;
+    const now = performance.now();
+    const timers = [this._to, this._pt];
+    if (pause) {
+      this._rotationAt = now;
+      timers.forEach(group => group?.forEach(timer => {
+        if (timer.id == null) return;
+        clearTimeout(timer.id);
+        timer.id = null;
+        timer.left = Math.max(0, timer.due - now);
+      }));
+      this._ac?.suspend().catch(() => {});
+    } else {
+      if (Number.isFinite(this._t0)) this._t0 += now - this._rotationAt;
+      this._rotationAt = null;
+      // Do not play any scheduled audio here during an exit.
+      if (this.state.phase === 'play' && this.state.shell) this._ac?.resume().catch(() => {});
+      timers.forEach(group => group?.forEach(timer => this.armGameTimer(group, timer)));
+    }
+  }
   mult(c) { return c >= 15 ? 3 : c >= 10 ? 2 : c >= 5 ? 1.5 : c >= 3 ? 1.2 : 1; }
   timed() { const s = this.state; return s.chordMode === 'challenge' && (s.game === 'kill' || s.game === 'chord'); }
   say(mood, custom) { const l = custom || this.LINES[mood] || this.LINES.idle; this.setState((s) => ({ mood, line: l[Math.floor(Math.random() * l.length)], mk: s.mk + 1 })); }
@@ -888,7 +951,7 @@ class Component extends DCLogic {
       }
       this._out = this._ac.createGain(); this._out.gain.value = 0.7; this._out.connect(out);
     }
-    if (this._ac.state === 'suspended') this._ac.resume();
+    if (this._rotationAt == null && this._ac.state === 'suspended') this._ac.resume().catch(() => {});
     return this._ac;
   }
   now() { return this.ac().currentTime + 0.02; }
@@ -990,12 +1053,12 @@ class Component extends DCLogic {
     try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen(); } catch (e) {}
   };
   chooseDifficulty = difficulty => {
-    if (this._shared) return;
+    if ((this.state.mob && !this.state.land) || (this._shared && this._shared.difficulty !== difficulty)) return;
     this.ac(); // The level click is the trusted gesture that unlocks Web Audio on iOS.
     this.setState({difficulty,chordMode:'challenge'},this.launchSelection);
   };
   chooseBassLevel = bassLevel => {
-    if (this._shared) return;
+    if ((this.state.mob && !this.state.land) || (this._shared && this._shared.bassLevel !== bassLevel)) return;
     this.ac();
     this.setState({bassLevel,bassSelected:true,chordMode:'challenge'},this.launchSelection);
   };
@@ -1019,9 +1082,9 @@ class Component extends DCLogic {
       if (pr && pr.then) pr.then(() => this._onVp()).catch(() => {});
     } catch (e) {}
   };
-  paused() { const s = this.state; return !!(s.shell && (s.rulesOpen || (s.mob && !s.land))); }
+  paused() { const s = this.state; return this._rotationAt != null || !!(s.shell && s.rulesOpen); }
   start = () => {
-    if (!window.TM) return;
+    if (!window.TM || (this.state.mob && !this.state.land)) return;
     const g = this.state.game;
     if ((g === 'bass' ? !this.state.bassSelected : !this.state.difficulty) && !this._drill) return;
     this.stopAll(); this.ac();
@@ -1266,7 +1329,7 @@ class Component extends DCLogic {
   }
   stopPattern() {
     if (this._bus) { try { this._bus.gain.setValueAtTime(0, this._ac.currentTime); this._bus.disconnect(); } catch (e) {} this._bus = null; }
-    (this._pt || []).forEach(clearTimeout); this._pt = [];
+    this.clearGameTimers(this._pt);
     this._replaying = false;
     if (this.state.replaying) this.setState({ replaying: false });
     this.patchRh({ pos: -1, count: 0 });
@@ -1276,8 +1339,8 @@ class Component extends DCLogic {
     this.stopPattern();
     const a = this.ac(), step = 60 / (this.state.bpm || 100) / 4, t0 = a.currentTime + 0.08;
     const bus = (this._bus = a.createGain()); bus.connect(this._out);
-    this._pt = [];
-    const ui = (fn, t) => this._pt.push(setTimeout(fn, Math.max(0, (t - a.currentTime) * 1000)));
+    this._pt = new Set();
+    const ui = (fn, t) => this.gameTimer(this._pt, fn, Math.max(0, (t - a.currentTime) * 1000));
     let off = 0;
     if (countIn) {
       for (let i = 0; i < 4; i++) { const t = t0 + i * 4 * step; this.tick(t, i === 0, 0, bus); ui(() => this.patchRh({ count: i + 1 }), t); }
@@ -1289,7 +1352,7 @@ class Component extends DCLogic {
       if (p[s]) this.perc(t, bus);
       ui(() => this.patchRh({ pos: s, count: 0 }), t);
     }
-    ui(() => { this.patchRh({ pos: -1 }); this._replaying = false; this._pt = []; if (done) done(); }, t0 + off + reps * 16 * step);
+    ui(() => { this.patchRh({ pos: -1 }); this._replaying = false; if (done) done(); }, t0 + off + reps * 16 * step);
   }
   rhInput(keepMood) {
     this.patchRh({ sub: 'input' });
@@ -1493,11 +1556,11 @@ class Component extends DCLogic {
     let idx = 0, t = a.currentTime + 0.05;
     this._bt = [];
     const sched = () => {
-      if (this._bbus !== bus) return;
+      if (this._bbus !== bus || this._rotationAt != null) return;
       while (t < a.currentTime + 0.12) {
         const sIdx = idx % total, tt = t;
         this.bassStep(sIdx, t, st);
-        this._bt.push(setTimeout(() => { if (this._bbus === bus) this.setState({ bassPos: sIdx }); }, Math.max(0, (tt - a.currentTime) * 1000)));
+        this._bt.push(setTimeout(() => { if (this._bbus === bus && this._rotationAt == null) this.setState({ bassPos: sIdx }); }, Math.max(0, (tt - a.currentTime) * 1000)));
         idx++; t += st;
       }
       if (this._bt.length > 64) this._bt = this._bt.slice(-32);
@@ -1750,7 +1813,7 @@ class Component extends DCLogic {
     if (this._drill && play) {progLabel='ТРЕНИРОВКА'; progValue='1/1';progPct=0;}
     // pick options
     const optStyle = (st) => ({
-      padding: '18px 8px', borderRadius: 6, cursor: 'pointer', fontFamily: '"IBM Plex Mono", monospace', fontSize: 22, fontWeight: 500,
+      padding: '7px 8px', borderRadius: 6, cursor: 'pointer', fontFamily: '"IBM Plex Mono", monospace', fontSize: 22, fontWeight: 500,
       border: st === 'answer' ? '2px solid #f4a582' : '1px solid #4a4238',
       background: st === 'good' ? '#f4a582' : st === 'bad' ? '#c84b31' : '#2f2a23',
       color: st === 'good' ? '#1e1b16' : st === 'answer' ? '#f4a582' : '#fcf7f1',
@@ -1785,7 +1848,8 @@ class Component extends DCLogic {
     }));
     const blackKeys = octs.flatMap((o) => B.map(([pc, a, b, w]) => {
       const k = o * 12 + pc, wi = o * 7 + w, st = keyState(k);
-      return { a, b, press: press(k), style: { position: 'absolute', top: 0, height: '60%', width: 'calc(' + KW + ' * 0.64)', left: 'calc(' + (wi + 1) + ' * ' + KW + ' + ' + (wi * 4 + 2) + 'px - ' + KW + ' * 0.32)', zIndex: 2,
+      const width = mob ? 'max(44px, calc(' + KW + ' * 0.64))' : 'calc(' + KW + ' * 0.64)';
+      return { a, b, press: press(k), style: { position: 'absolute', top: 0, height: '60%', width, left: 'calc(' + (wi + 1) + ' * ' + KW + ' + ' + (wi * 4 + 2) + 'px - ' + width + ' / 2)', zIndex: 2,
         display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-end', gap: 1, paddingBottom: 6, padding: '0 0 6px', borderRadius: '0 0 4px 4px', cursor: 'pointer', fontFamily: '"IBM Plex Mono", monospace', fontSize: mob ? 11 : 'clamp(7px,1vw,9px)', lineHeight: 1.1, overflow: 'hidden', outline: 'none', touchAction: 'manipulation',
         border: '1px solid #4a4238', background: st === 'sel' || st === 'good' ? '#f4a582' : st === 'bad' ? '#c84b31' : '#141210', color: st === 'sel' || st === 'good' ? '#1e1b16' : '#d8cdbd',
         boxShadow: st === 'answer' ? 'inset 0 0 0 3px #f4a582' : 'none' } };
@@ -1841,11 +1905,12 @@ class Component extends DCLogic {
       const state = picked ? (isC ? 'good' : picked === w ? 'bad' : 'idle') : 'idle';
       return {
         letter: w === 'A' ? 'А' : 'Б', play: () => this.abPlay(w), choose: () => this.abChoose(w),
+        listenName: TM_ARCADE.t('Послушать пример ', 'Listen to example ') + (w === 'A' ? 'A' : 'B'),
         playLabel: playingMe ? '♪ Играет…' : '▶ Слушать', chooseLabel: picked ? (isC ? '✓ Верно' : picked === w ? '✕ Мимо' : '—') : 'Выбрать ' + (w === 'A' ? 'А' : 'Б'),
         style: { display: 'flex', flexDirection: 'column', gap: 12, padding: 'clamp(16px,2vw,24px)', borderRadius: 8, background: state === 'good' ? '#f4a582' : '#2f2a23', color: state === 'good' ? '#1e1b16' : '#fcf7f1', border: state === 'bad' ? '2px solid #c84b31' : '1px solid #4a4238' },
-        playStyle: { padding: '13px 12px', borderRadius: 100, border: 'none', cursor: 'pointer', fontSize: 16, fontWeight: 600, background: playingMe ? '#fcf7f1' : state === 'good' ? '#1e1b16' : '#fcf7f1', color: playingMe ? '#1e1b16' : state === 'good' ? '#fcf7f1' : '#1e1b16', opacity: s.playing && !playingMe ? 0.5 : 1 },
-        chooseStyle: { padding: '13px 12px', borderRadius: 100, cursor: picked ? 'default' : 'pointer', fontSize: 16, fontWeight: 600, background: 'transparent', border: '1px solid ' + (state === 'good' ? '#1e1b16' : '#6a5f50'), color: 'inherit' },
-        shStyle: { display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 8, padding: 10, minHeight: 0, borderRadius: 10, background: state === 'good' ? '#f4a582' : '#2f2a23', color: state === 'good' ? '#1e1b16' : '#fcf7f1', border: state === 'bad' ? '2px solid #c84b31' : '1px solid #4a4238' },
+        playStyle: { padding: '6px 12px', borderRadius: 100, border: 'none', cursor: 'pointer', fontSize: 16, fontWeight: 600, background: playingMe ? '#fcf7f1' : state === 'good' ? '#1e1b16' : '#fcf7f1', color: playingMe ? '#1e1b16' : state === 'good' ? '#fcf7f1' : '#1e1b16', opacity: s.playing && !playingMe ? 0.5 : 1 },
+        chooseStyle: { padding: '6px 12px', borderRadius: 100, cursor: picked ? 'default' : 'pointer', fontSize: 16, fontWeight: 600, background: 'transparent', border: '1px solid ' + (state === 'good' ? '#1e1b16' : '#6a5f50'), color: 'inherit' },
+        shStyle: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', justifyContent: 'center', gap: 8, padding: 10, minHeight: 0, borderRadius: 10, background: state === 'good' ? '#f4a582' : '#2f2a23', color: state === 'good' ? '#1e1b16' : '#fcf7f1', border: state === 'bad' ? '2px solid #c84b31' : '1px solid #4a4238' },
       };
     }) : [];
 
@@ -1876,7 +1941,7 @@ class Component extends DCLogic {
           cells: o.P.map((v, i) => ({ style: { minHeight: 10, borderRadius: 6, background: v ? (on ? '#f4a582' : '#b8957c') : '#2a2620', border: '1px solid ' + (on && bPos === i ? '#fcf7f1' : v ? 'transparent' : '#3a342b') } })),
         };
       }) : [];
-      bgGridStyle = { display: 'grid', gridTemplateColumns: labW + 'px repeat(8, minmax(0,1fr))', gridTemplateRows: 'auto ' + (sh ? '16px 16px' : '22px 22px') + (isChoose ? ' repeat(3, minmax(0,1fr))' : ' minmax(0,1fr)'), columnGap: colGap, rowGap: sh ? 5 : 8, flex: '1 1 auto', minHeight: sh ? (isChoose ? 165 : 116) : isChoose ? 280 : 230, alignItems: 'stretch' };
+      bgGridStyle = { display: 'grid', gridTemplateColumns: labW + 'px repeat(8, minmax(' + (isChoose ? 0 : 44) + 'px,1fr))', gridTemplateRows: 'auto ' + (sh ? '16px 16px' : '22px 22px') + (isChoose ? ' repeat(3, minmax(44px,auto))' : ' minmax(44px,auto)'), columnGap: colGap, rowGap: sh ? 5 : 8, alignItems: 'stretch' };
       if (bs.ev) {
         bgEval = bs.ev;
         bgBadge = { padding: '4px 10px', borderRadius: 100, background: bs.ev.color[0], color: bs.ev.color[1], fontFamily: MONOF, fontSize: 11, letterSpacing: '0.08em', textTransform: 'uppercase' };
@@ -1885,11 +1950,11 @@ class Component extends DCLogic {
       } else bgHint = isChoose ? (bs.choice ? 'Нажми «Выбрать», когда определишься.' : 'Выбери вариант A, B или C') : s.bassPlay ? 'Нажимай шаги в строке баса — изменения слышны сразу.' : 'Сначала включи луп, потом ставь ноты — изменения слышны сразу.';
     }
     const isBassOver = s.phase === 'over' && g === 'bass' && !!(bs && bs.sum) && !!lv;
-    const railW = (s.vw || 800) >= 780 ? 220 : 190, tight = sh && railW < 200;
-    const bgBtn = (primary, on) => ({ minHeight: sh ? 46 : 52, minWidth: 0, padding: tight ? '0 3px' : '0 8px', borderRadius: 100, fontSize: tight ? 13 : sh ? 14 : 16, letterSpacing: tight ? '-0.01em' : 0, overflow: 'hidden', fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap', border: primary ? 'none' : '1px solid ' + (on ? '#fcf7f1' : '#4a4238'), background: primary ? '#f4a582' : on ? '#fcf7f1' : 'transparent', color: primary || on ? '#1e1b16' : '#fcf7f1' });
+    const railW = Math.min(205, Math.max(124, Math.floor((s.vw || 800) * .28))), tight = sh && railW < 200;
+    const bgBtn = (primary, on) => ({ minHeight: sh ? 46 : 52, minWidth: 0, padding: tight ? '0 3px' : '0 8px', borderRadius: 100, fontSize: tight ? 13 : sh ? 14 : 16, letterSpacing: tight ? '-0.01em' : 0, overflow: 'hidden', fontWeight: 700, cursor: 'pointer', whiteSpace: 'normal', lineHeight: 1.15, border: primary ? 'none' : '1px solid ' + (on ? '#fcf7f1' : '#4a4238'), background: primary ? '#f4a582' : on ? '#fcf7f1' : 'transparent', color: primary || on ? '#1e1b16' : '#fcf7f1' });
     const bassLevels = BB ? BB.LEVELS.map((L, i) => {
       const on = (s.bassLevel || 0) === i, done = (s.bassDone || {})[L.id];
-      return { n: String(i + 1).padStart(2, '0'), on: on && !!s.bassSelected, title: EN ? L.title.en : L.title.ru, mark: done ? '✓ ' + done : '', pick: () => this.chooseBassLevel(i), lock:!!this._shared,
+      return { n: String(i + 1).padStart(2, '0'), on: on && !!s.bassSelected, title: EN ? L.title.en : L.title.ru, mark: done ? '✓ ' + done : '', pick: () => this.chooseBassLevel(i), lock:(s.mob && !s.land) || (!!this._shared && this._shared.bassLevel !== i),
         style: { display: 'flex', alignItems: 'center', gap: 10, minHeight: 48, padding: '8px 14px', borderRadius: 10, cursor: 'pointer', textAlign: 'left', fontSize: 16, border: '1px solid ' + (on ? '#f4a582' : '#4a4238'), background: on ? '#f4a582' : 'transparent', color: on ? '#1e1b16' : '#fcf7f1' } };
     }) : [];
     const SHORT = {
@@ -1954,16 +2019,19 @@ class Component extends DCLogic {
       ...window.TM_LANGUAGE_CONTROL,
       oddControls: showPick && task.reference ? TM_ARCADE.oddControls(this,task) : null,
       go, setupPanel: s.pickOpen ? TM_ARCADE.settings(this) : null,
-      pickOpen:s.pickOpen, pickRotate:s.mob&&!s.land, playRotate:sh&&!land,
-      closePicker:this.closePicker, launchSelection:this.launchSelection,
-      confirmLevel:(!s.mob||s.land) && (g==='bass'?s.bassSelected:!!s.difficulty),
+      pickOpen:s.pickOpen, pickerOnPhone:mob, pickerLayoutClass:'tm-difficulty-layout'+(mob&&!land?' tm-difficulty-portrait':''),
+      pickerTitle:TM_ARCADE.t('Какую сложность выбираешь?', 'Which difficulty?'),
+      pickerInstruction:TM_ARCADE.t('Поверни телефон горизонтально и выбери уровень сложности.', 'Turn your phone sideways and choose a difficulty.'),
+      playRotate:sh&&!land&&play, rotationTitle:TM_ARCADE.t('Игра на паузе','Game paused'),
+      rotationHelp:TM_ARCADE.t('Поверни телефон горизонтально, чтобы продолжить с того же места.','Turn your phone sideways to pick up where you left off.'),
+      rotationExit:TM_ARCADE.t('Все игры','All games'), closePicker:this.closePicker,
       reviewPanel: s.phase === 'over' ? TM_ARCADE.review(this) : null,
       extraPlay: play && g==='ab' && practice && s.abPicked && s.abPicked!==s.ab.list[s.ab.i].correct ? h('button',{type:'button',onClick:()=>this.setState({abPicked:null,abRetried:true})},TM_ARCADE.t('Повторить вопрос','Retry question')) : play && g === 'eq' ? TM_ARCADE.frequencyGame(this) : play && s.demoStage ? TM_ARCADE.tutorial(this) : null,
       streakHud: !['bass','eq'].includes(g),
       rewardText: ['eq','bass'].includes(g) ? '' : th.map(n=>n+' → ×'+this.mult(n)).join('  ·  '),
       showRank: s.tab === 'rank', showList: s.tab !== 'rank', rankCards,
       // страница: на телефоне арена внутри страницы скрыта — игра открывается в оболочке
-      stageCls: '',
+      stageCls: 'tm-desktop-stage',
       stageStyle: mob || s.phase === 'intro' ? { display: 'none' } : { position: 'relative', display: 'flex', flexWrap: 'wrap', gap: 'clamp(16px,2.4vw,28px)', padding: 'clamp(14px,2.4vw,28px) clamp(14px,2.4vw,28px) 44px', background: '#26221c', border: '1px solid #3a342b', borderRadius: 8 },
       sideStyle: { flex: '1 1 230px', maxWidth: '100%', display: 'flex', flexWrap: 'wrap', gap: 14, alignContent: 'flex-start' },
       catStyle: { flex: '1 1 150px', maxWidth: 230, aspectRatio: '444/750', background: '#fcf7f1', borderRadius: 6, overflow: 'hidden' },
@@ -1976,27 +2044,29 @@ class Component extends DCLogic {
       pianoStyle: { position: 'relative', width: '100%', maxWidth: 760, height: 'clamp(140px,22vw,200px)', userSelect: 'none' },
       mobOpen: false, openShell: this.openShell,
       // мобильная landscape-оболочка (общая для всех игр)
-      shellOn: sh && land, rulesOpen: sh && land && !!s.rulesOpen, canFull,
+      shellClass: 'tm-shell' + (land ? '' : ' tm-shell-portrait') + (isRh && land ? ' tm-shell-rhythm' : showBass && land ? ' tm-shell-bass' : ''),
+      shellOn: sh && (land || !play), portraitResult:sh && !land && !play,
+      resultsRotate:TM_ARCADE.t('Для следующего раунда поверни телефон горизонтально.','Turn your phone sideways for the next round.'), rulesOpen: sh && land && !!s.rulesOpen, canFull,
       closeShell: this.closeShell, openRules: this.openRules, closeRules: this.closeRules, goFull: this.goFull,
       shClose: play ? this.exit : this.closeShell, shCloseLabel: play ? 'Выйти из раунда' : 'Закрыть игру',
-      shellStyle: { position: 'fixed', top: 0, right: 0, bottom: 0, left: 0, zIndex: 1000, display: 'grid', gridTemplateRows: '40px minmax(0,1fr)', gap: 8, padding: 'max(6px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left))', background: '#1e1b16', color: '#fcf7f1', overflow: 'hidden', overscrollBehavior: 'none', touchAction: 'manipulation' },
+      shellStyle: { position: 'fixed', top: 0, right: 0, bottom: 0, left: 0, zIndex: 1000, display: 'grid', gridTemplateRows: '44px minmax(0,1fr)', gap: 8, padding: 'max(6px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left))', background: '#1e1b16', color: '#fcf7f1', overflow: 'hidden', overscrollBehavior: 'none', touchAction: 'manipulation' },
       shBodyStyle: { display: 'grid', gridTemplateColumns: !land ? '1fr' : 'minmax(0,1fr) ' + railW + 'px', gridTemplateRows: !land ? 'minmax(0,1fr) auto' : 'minmax(0,1fr)', gap: 10, minHeight: 0, minWidth: 0 },
       shMainStyle: { minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', gap: 8, overflowY: 'auto', position: 'relative', zIndex: 2 },
       shRailStyle: { overflowY: 'auto', maxHeight: land ? '100%' : '34dvh', minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', gap: 8, position: 'relative', zIndex: 2 },
       shMeta: g === 'daily' || g === 'ab' || g === 'bass' || g === 'eq' ? '' : (s.combo ? 'СЕРИЯ ' + s.combo + ' · ×' + this.mult(s.combo) + ' · ' : '') + 'УР. ' + s.level,
       shShort: SHORT[g] || this.META[g].rules[0],
       bossLine: s.boss ? s.boss.steps.join(' ') : '',
-      shOptsStyle: { display: 'grid', gridTemplateColumns: 'repeat(' + (opts.length <= 4 ? opts.length || 1 : Math.ceil(opts.length / 2)) + ', minmax(0,1fr))', gridAutoRows: 'minmax(48px, 1fr)', gap: 8, flex: '1 1 auto', minHeight: 0, maxHeight: 180 },
-      shPianoStyle: { position: 'relative', width: '100%', flex: '1 1 auto', minHeight: 90, userSelect: 'none' },
+      shOptsStyle: { display: 'grid', gridTemplateColumns: 'repeat(' + (opts.length <= 4 ? opts.length || 1 : Math.ceil(opts.length / 2)) + ', minmax(0,1fr))', gridAutoRows: 'minmax(46px, auto)', gap: 8, flex: 'none', minHeight: 0 },
+      shPianoStyle: { position: 'relative', width: '100%', flex: 'none', height: 118, userSelect: 'none' },
       shDrums: isRh && sh, rhNoAct, rhMobNote,
       shReplayLabel: s.replaying ? '♪ Играет…' : '↻ Послушать',
       shReplayStyle: { flex: 'none', minHeight: 46, padding: '0 10px', borderRadius: 100, fontSize: 15, fontWeight: 600, whiteSpace: 'nowrap', cursor: rhNoAct ? 'default' : 'pointer', background: s.replaying ? '#fcf7f1' : 'transparent', color: s.replaying ? '#1e1b16' : '#fcf7f1', border: '1px solid ' + (s.replaying ? '#fcf7f1' : '#4a4238'), opacity: rhNoAct ? 0.35 : 1 },
-      shDoneStyle: { flex: 'none', minHeight: 56, padding: '0 10px', borderRadius: 100, border: 'none', fontSize: 18, fontWeight: 800, cursor: rhNoAct ? 'default' : 'pointer', background: '#f4a582', color: '#1e1b16', opacity: rhNoAct ? 0.35 : 1 },
+      shDoneStyle: { flex: 'none', minHeight: 46, padding: '0 10px', borderRadius: 100, border: 'none', fontSize: 18, fontWeight: 800, cursor: rhNoAct ? 'default' : 'pointer', background: '#f4a582', color: '#1e1b16', opacity: rhNoAct ? 0.35 : 1 },
       shExplainOn: play && !isRh && !showBass && !!(explain || (showBuild && buildHint) || s.boss || s.line),
       shExplain: explain || (showBuild ? buildHint : '') || (s.boss ? 'Какая нота получится?' : '') || s.line,
       // bass
       isBass: g === 'bass', bassLevels, bassRoadmap: BB ? (EN ? BB.ROADMAP.en : BB.ROADMAP.ru) : '',
-      showBass, bgGridStyle, bgHead, bgKick, bgSnare, bgPads, bgOpts, bgIsPads: !!R && !isChoose, bgIsChoose: isChoose,
+      showBass, bgGridStyle, bassGridClass: isChoose ? 'tm-bass-grid choices' : 'tm-bass-grid steps', bgHead, bgKick, bgSnare, bgPads, bgOpts, bgIsPads: !!R && !isChoose, bgIsChoose: isChoose,
       bgNotes: R ? R.chords.map((c) => c.name).join(' → ') : '',
       bgLblStyle: { alignSelf: 'center', display: 'flex', flexDirection: 'column', gap: 2, fontFamily: MONOF, fontSize: 11, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#a99d8b', lineHeight: 1.1 },
       bgLevelLabel: showBass ? 'Уровень ' + (lv.i + 1) + ' · ' + lv.title : '', bgLevelShort: showBass ? 'УР. ' + (lv.i + 1) : '', bgTask: showBass ? lv.intro : '',
