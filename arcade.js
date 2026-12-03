@@ -93,11 +93,11 @@ window.TM_ARCADE = (() => {
     return h(React.Fragment,null,
       s.game !== 'bass' && levelOptions(g),
       s.oldEqLink && h('p',{className:'tm-difficulty-note'},t('Это ссылка на старый раунд. Выбери сложность, чтобы начать новый.', 'This link is for an older round. Choose a difficulty to start a new one.')),
-      shared && h('p',{className:'tm-difficulty-note'},t('Уровень задан ссылкой. Нажми «Играть», чтобы повторить тот же раунд.','The link sets the difficulty. Press Play to replay that round.')),
+      shared && h('p',{className:'tm-difficulty-note'},t('Уровень задан ссылкой. Нажми выделенный уровень, чтобы сыграть тот же раунд.','Select the highlighted level to replay the same round.')),
       s.game==='daily' && h('p',{className:'tm-difficulty-note'},t('В рейтинг дня идёт уровень «Мидл».','The daily leaderboard uses the Intermediate level.')));
   }
   function oddControls(g,task) {
-    return row(btn(t('▶ Образец','▶ Example'),()=>g.playOdd(task.reference)),
+    return h('div',{className:'tm-actions tm-odd-audio', role:'group', 'aria-label':t('Образцы звука','Audio examples')},btn(t('▶ Образец','▶ Example'),()=>g.playOdd(task.reference)),
       ...task.options.map((o,i)=>btn('▶ '+(i+1),()=>g.playOdd([o.midi]),{key:i,'aria-label':t('Послушать ','Listen to ')+o.name})));
   }
   function audio(g,task, track = false) {
@@ -139,7 +139,7 @@ window.TM_ARCADE = (() => {
         const [name,details]=levelCopy[level]();
         return btn(h(React.Fragment,null,levelCat(level),h('span',null,h('strong',null,name),h('small',null,copy?.[index] || details))),
           ()=>g.chooseDifficulty(level),
-          {key:level,disabled:!!g._shared,'aria-pressed':s.difficulty===level});
+          {key:level,disabled:(s.mob&&!s.land) || (!!g._shared && g._shared.difficulty!==level),'aria-pressed':s.difficulty===level});
       }));
   }
   const scaleTicks = [60,100,250,500,1000,2500,5000,12000];
