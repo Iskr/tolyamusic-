@@ -6,11 +6,12 @@
 <meta name="description" content="Восемь музыкальных игр для тренировки слуха, ритма и гармонии. Играй, сравнивай результаты и делись играми с друзьями.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="./scores.js"></script>
-<script src="./eq.js?v=20261203.3"></script>
-<script src="./arcade.js?v=20261203.3"></script>
+<script src="./eq.js?v=20261203.4"></script>
+<script src="./arcade.js?v=20261203.4"></script>
 <script src="./support.js"></script>
 <link rel="stylesheet" href="./site.css">
-<script defer src="./i18n-games.js?v=20261203.3"></script>
+<link rel="stylesheet" href="./game-flow.css?v=20261203.4">
+<script defer src="./i18n-games.js?v=20261203.4"></script>
 <script defer src="./i18n.js"></script>
 </head>
 <body>
@@ -136,7 +137,7 @@
       </button>
     <button class="tm-card" type="button" onClick="{{ go.chord }}" style="text-align:left; position:relative; overflow:hidden; isolation:isolate; display:flex; flex-direction:column; background:#fffdfa; border:1px solid #ead9c6; border-radius:8px; color:#1e1b16; cursor:pointer" style-hover="background:#fde6d8; border-color:#1e1b16">
         <svg viewBox="0 0 200 140" aria-hidden="true" style="position:absolute; right:-10px; bottom:-16px; width:42%; max-width:180px; height:auto; z-index:-1; pointer-events:none; opacity:.75"><rect x="22" y="40" width="24" height="88" rx="2" fill="#e0845e" fill-opacity="0.22" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="46" y="40" width="24" height="88" rx="2" fill="none" fill-opacity="0" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="70" y="40" width="24" height="88" rx="2" fill="#e0845e" fill-opacity="0.22" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="94" y="40" width="24" height="88" rx="2" fill="none" fill-opacity="0" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="118" y="40" width="24" height="88" rx="2" fill="#e0845e" fill-opacity="0.22" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="142" y="40" width="24" height="88" rx="2" fill="none" fill-opacity="0" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="166" y="40" width="24" height="88" rx="2" fill="none" fill-opacity="0" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="38" y="40" width="15" height="52" rx="2" fill="#e0845e" fill-opacity=".2" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="62" y="40" width="15" height="52" rx="2" fill="#e0845e" fill-opacity=".2" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="110" y="40" width="15" height="52" rx="2" fill="#e0845e" fill-opacity=".2" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="134" y="40" width="15" height="52" rx="2" fill="#e0845e" fill-opacity=".2" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="158" y="40" width="15" height="52" rx="2" fill="#e0845e" fill-opacity=".2" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M34 30 V18 M82 30 V18 M130 30 V18 M34 18 H130" stroke="#b9542c" stroke-opacity="0.45" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span style="display:flex; justify-content:space-between; width:100%; font-family:'IBM Plex Mono',monospace; font-size:12px; color:#b9542c"><span>60 сек / без времени</span></span>
+        <span style="display:flex; justify-content:space-between; width:100%; font-family:'IBM Plex Mono',monospace; font-size:12px; color:#b9542c"><span>60 сек</span></span>
         <span style="font-size:clamp(24px,2.6vw,30px); font-weight:800; letter-spacing:-0.02em; line-height:1">АККОРДОВЫЙ ЗАБЕГ</span>
         <span style="font-size:15px; line-height:1.5; color:#4a4339">Собирай аккорды из 12 звуков и узнавай их по нотам.</span>
         <span style="margin-top:auto; font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:#8a8172">аккорды · интервалы</span>
@@ -144,8 +145,8 @@
     <button class="tm-card" type="button" onClick="{{ go.eq }}" style="text-align:left; position:relative; overflow:hidden; isolation:isolate; display:flex; flex-direction:column; background:#fffdfa; border:1px solid #ead9c6; border-radius:8px; color:#1e1b16; cursor:pointer" style-hover="background:#fde6d8; border-color:#1e1b16">
         <span style="display:flex; justify-content:space-between; width:100%; font-family:'IBM Plex Mono',monospace; font-size:12px; color:#b9542c"><span>12 заданий · без таймера</span></span>
         <span style="font-size:clamp(24px,2.6vw,30px); font-weight:800; letter-spacing:-0.02em; line-height:1">УГАДАЙ ЧАСТОТУ</span>
-        <span style="font-size:15px; line-height:1.5; color:#4a4339">Сравни один фрагмент до и после эквализации и найди усиленную частоту.</span>
-        <span style="margin-top:auto; font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:#8a8172">эквализация · слух</span>
+        <span style="font-size:15px; line-height:1.5; color:#4a4339">Послушай чистый синус и определи его частоту на слух.</span>
+        <span style="margin-top:auto; font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:#8a8172">частота · слух</span>
       </button>
     <button class="tm-card" type="button" onClick="{{ go.bass }}" style="text-align:left; position:relative; overflow:hidden; isolation:isolate; display:flex; flex-direction:column; background:#fffdfa; border:1px solid #ead9c6; border-radius:8px; color:#1e1b16; cursor:pointer" style-hover="background:#fde6d8; border-color:#1e1b16">
         <svg viewBox="0 0 200 140" aria-hidden="true" style="position:absolute; right:-10px; bottom:-16px; width:42%; max-width:180px; height:auto; z-index:-1; pointer-events:none; opacity:.75"><path d="M14 30 H192 M14 52 H192 M14 74 H192 M14 96 H192" stroke="#e0845e" stroke-opacity="0.22" stroke-width="2" fill="none" stroke-linecap="round"/><rect x="22" y="44" width="48" height="16" rx="4" fill="#e0845e" fill-opacity="0.3" stroke="#e0845e" stroke-opacity="0.35" stroke-width="2"/><rect x="76" y="66" width="30" height="16" rx="4" fill="#e0845e" fill-opacity="0.3" stroke="#e0845e" stroke-opacity="0.35" stroke-width="2"/><rect x="112" y="88" width="40" height="16" rx="4" fill="#b9542c" fill-opacity="0.45" stroke="#b9542c" stroke-opacity="0.5" stroke-width="2"/><rect x="158" y="22" width="30" height="16" rx="4" fill="none" stroke="#b9542c" stroke-opacity="0.5" stroke-width="2" stroke-dasharray="4 4"/><text x="166" y="35" font-family="IBM Plex Mono, monospace" font-size="13" fill="#b9542c" fill-opacity=".6">?</text><path d="M22 122 q8 -12 16 0 t16 0 t16 0 t16 0" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
@@ -257,39 +258,6 @@
 
       <div id="tm-main" style="{{ mainStyle }}">
 
-        <sc-if value="{{ isIntro }}" hint-placeholder-val="{{ true }}">
-          <div style="display:flex; flex-direction:column; gap:22px; align-items:flex-start; padding:clamp(4px,1vw,12px) 0">
-            <div style="font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:#f4a582">{{ gameMeta }}</div>
-            <details><summary style="cursor:pointer">Правила</summary><ol style="margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:12px; max-width:620px">
-              <sc-for list="{{ rules }}" as="r" hint-placeholder-count="4">
-                <li style="display:flex; gap:14px; font-size:clamp(16px,1.8vw,19px); line-height:1.45; color:#e8ddcc"><span style="flex:none; width:26px; font-family:'IBM Plex Mono',monospace; font-size:13px; color:#f4a582; padding-top:3px">{{ r.n }}</span><span>{{ r.t }}</span></li>
-              </sc-for>
-            </ol></details>
-            {{ setupPanel }}
-            <sc-if value="{{ isBass }}" hint-placeholder-val="{{ false }}">
-              <div style="width:100%; max-width:640px; display:flex; flex-direction:column; gap:10px">
-                <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); gap:8px">
-                  <sc-for list="{{ bassLevels }}" as="l" hint-placeholder-count="4">
-                    <button type="button" onClick="{{ l.pick }}" aria-pressed="{{ l.on }}" style="{{ l.style }}"><span style="font-family:'IBM Plex Mono',monospace; font-size:12px; opacity:.75; flex:none">{{ l.n }}</span><span style="flex:1; min-width:0; font-weight:700">{{ l.title }}</span><span style="font-family:'IBM Plex Mono',monospace; font-size:12px; flex:none">{{ l.mark }}</span></button>
-                  </sc-for>
-                </div>
-                <div style="font-family:'IBM Plex Mono',monospace; font-size:12px; line-height:1.5; color:#8a7f70">{{ bassRoadmap }}</div>
-              </div>
-            </sc-if>
-            <sc-if value="{{ isRhythmGame }}" hint-placeholder-val="{{ false }}">
-              <div style="display:flex; align-items:center; gap:4px; padding:4px; background:#1e1b16; border-radius:100px">
-                <button type="button" onClick="{{ bpmDown }}" disabled="{{ bpmLocked }}" style="width:44px; height:44px; border:none; border-radius:100px; background:transparent; color:#fcf7f1; font-size:20px; cursor:pointer" style-hover="background:#3a342b">−</button>
-                <span style="min-width:96px; text-align:center; font-family:'IBM Plex Mono',monospace; font-size:15px; color:#fcf7f1">{{ bpm }} BPM</span>
-                <button type="button" onClick="{{ bpmUp }}" disabled="{{ bpmLocked }}" style="width:44px; height:44px; border:none; border-radius:100px; background:transparent; color:#fcf7f1; font-size:20px; cursor:pointer" style-hover="background:#3a342b">+</button>
-              </div>
-            </sc-if>
-            <div style="{{ startRowStyle }}">
-              <button type="button" class="tm-start" onClick="{{ start }}" disabled="{{ cannotStart }}" style="{{ startBtnStyle }}" style-hover="background:#fcf7f1">СТАРТ</button>
-              <span style="font-family:'IBM Plex Mono',monospace; font-size:13px; color:#a99d8b">{{ bestLabel }}</span>
-            </div>
-          </div>
-        </sc-if>
-
         <sc-if value="{{ isPlay }}" hint-placeholder-val="{{ false }}">
           <div style="{{ playStyle }}">
             <sc-if value="{{ deskHud }}" hint-placeholder-val="{{ true }}">
@@ -372,20 +340,7 @@
                   <span style="font-family:'IBM Plex Mono',monospace; font-size:20px; color:#f4a582">{{ rhTime }}</span>
                 </div>
                 <div style="height:8px; background:#3a342b; border-radius:4px; overflow:hidden"><div style="{{ rhTimerStyle }}"></div></div>
-                <div style="display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:clamp(6px,1.2vw,12px)">
-                  <sc-for list="{{ rhBeats }}" as="b" hint-placeholder-count="4">
-                    <div style="display:flex; flex-direction:column; gap:6px">
-                      <div style="display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:3px">
-                        <sc-for list="{{ b.cells }}" as="c" hint-placeholder-count="4">
-                          <div style="display:flex; flex-direction:column; gap:5px; min-width:0">
-                            <button type="button" class="tm-pad" aria-label="{{ c.lbl }}" onPointerDown="{{ c.down }}" onClick="{{ c.click }}" style="{{ c.style }}"></button>
-                            <span style="{{ c.lblStyle }}">{{ c.lbl }}</span>
-                          </div>
-                        </sc-for>
-                      </div>
-                    </div>
-                  </sc-for>
-                </div>
+                {{ rhRack }}
                 <sc-if value="{{ rhFixNote }}" hint-placeholder-val="{{ false }}"><div style="font-family:'IBM Plex Mono',monospace; font-size:13px; color:#a99d8b">{{ rhFixNote }}</div></sc-if>
                 <details style="border:1px solid #3a342b; border-radius:6px; padding:12px 16px; color:#d8cdbd">
                   <summary style="cursor:pointer; font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:#f4a582">Памятка · сильные и слабые доли</summary>
@@ -529,7 +484,7 @@
             </sc-if>
 
             <div style="display:flex; gap:10px; flex-wrap:wrap">
-              <button type="button" onClick="{{ start }}" style="padding:16px 36px; background:#f4a582; color:#1e1b16; border:none; border-radius:100px; font-size:17px; font-weight:800; cursor:pointer" style-hover="background:#fcf7f1">Ещё раз</button>
+              <button type="button" onClick="{{ rechoose }}" style="padding:16px 36px; background:#f4a582; color:#1e1b16; border:none; border-radius:100px; font-size:17px; font-weight:800; cursor:pointer" style-hover="background:#fcf7f1">Ещё раз</button>
               <a href="#games" style="padding:15px 30px; border:1px solid #4a4238; border-radius:100px; font-size:17px; color:#fcf7f1" style-hover="border-color:#fcf7f1; color:#fcf7f1">Другая игра</a>
             </div>
           </div>
@@ -567,6 +522,57 @@
   </div>
 </footer>
 
+<sc-if value="{{ pickOpen }}" hint-placeholder-val="{{ false }}">
+  <dialog id="tm-difficulty" class="tm-difficulty" aria-labelledby="tm-difficulty-title">
+    <article class="tm-difficulty-layout">
+      <aside class="tm-difficulty-cat" aria-hidden="true">
+        <x-import component-from-global-scope="tolya-cat" from="./mascot.js?v=20261203.2" mood="idle" hint-size="100%,100%" style="display:block;width:100%;height:100%"></x-import>
+      </aside>
+      <div class="tm-difficulty-main">
+        <header class="tm-difficulty-head">
+          <div><div class="tm-difficulty-game">{{ gameTitle }}</div><h2 id="tm-difficulty-title">Какую сложность выбираешь?</h2></div>
+          <button type="button" class="tm-difficulty-close" onClick="{{ closePicker }}" aria-label="Закрыть выбор сложности">×</button>
+        </header>
+        {{ setupPanel }}
+        <sc-if value="{{ isBass }}" hint-placeholder-val="{{ false }}">
+          <div class="tm-difficulty-options tm-difficulty-bass">
+            <sc-for list="{{ bassLevels }}" as="l" hint-placeholder-count="5">
+              <button type="button" onClick="{{ l.pick }}" aria-pressed="{{ l.on }}" disabled="{{ l.lock }}"><span>{{ l.n }}</span><strong>{{ l.title }}</strong><small>{{ l.mark }}</small></button>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{ isRhythmGame }}" hint-placeholder-val="{{ false }}">
+          <div class="tm-difficulty-tempo">
+            <button type="button" onClick="{{ bpmDown }}" disabled="{{ bpmLocked }}" aria-label="Снизить темп">−</button>
+            <span>{{ bpm }} BPM</span>
+            <button type="button" onClick="{{ bpmUp }}" disabled="{{ bpmLocked }}" aria-label="Повысить темп">+</button>
+          </div>
+        </sc-if>
+        <sc-if value="{{ pickRotate }}" hint-placeholder-val="{{ false }}">
+          <p class="tm-difficulty-note" role="status">Поверни телефон горизонтально, чтобы начать игру.</p>
+        </sc-if>
+        <sc-if value="{{ confirmLevel }}" hint-placeholder-val="{{ false }}">
+          <button type="button" class="tm-difficulty-play" onClick="{{ launchSelection }}">Играть</button>
+        </sc-if>
+        <details class="tm-difficulty-rules">
+          <summary>Правила</summary>
+          <ul><sc-for list="{{ rules }}" as="r" hint-placeholder-count="4"><li>{{ r.t }}</li></sc-for></ul>
+        </details>
+      </div>
+    </article>
+  </dialog>
+</sc-if>
+
+<sc-if value="{{ playRotate }}" hint-placeholder-val="{{ false }}">
+  <div class="tm-rotation" role="dialog" aria-modal="true" aria-labelledby="tm-rotation-title">
+    <div><span class="tm-rotation-icon" aria-hidden="true">↻</span>
+      <h2 id="tm-rotation-title">Поверни телефон горизонтально</h2>
+      <p>Поверни телефон, чтобы продолжить игру.</p>
+      <button type="button" onClick="{{ closeShell }}">Все игры</button>
+    </div>
+  </div>
+</sc-if>
+
 <sc-if value="{{ shellOn }}" hint-placeholder-val="{{ false }}">
 <div class="tm-shell" style="{{ shellStyle }}">
   {{ fx }}
@@ -589,28 +595,6 @@
 
   <div style="{{ shBodyStyle }}">
     <div style="{{ shMainStyle }}">
-      <sc-if value="{{ isIntro }}" hint-placeholder-val="{{ true }}">
-        <div style="display:flex; flex-direction:column; gap:10px; min-height:0">
-          <div style="font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:0.12em; text-transform:uppercase; color:#f4a582">{{ gameMeta }}</div>
-          <div style="font-size:18px; font-weight:600; line-height:1.35; color:#e8ddcc; max-width:560px; text-wrap:pretty">{{ shShort }}</div>
-          {{ setupPanel }}
-          <sc-if value="{{ isRhythmGame }}" hint-placeholder-val="{{ false }}">
-            <div style="display:flex; align-items:center; gap:4px; padding:4px; background:#26221c; border-radius:100px; align-self:flex-start">
-              <button type="button" onClick="{{ bpmDown }}" disabled="{{ bpmLocked }}" style="width:44px; height:44px; border:none; border-radius:100px; background:transparent; color:#fcf7f1; font-size:20px; cursor:pointer">−</button>
-              <span style="min-width:96px; text-align:center; font-family:'IBM Plex Mono',monospace; font-size:15px; color:#fcf7f1">{{ bpm }} BPM</span>
-              <button type="button" onClick="{{ bpmUp }}" disabled="{{ bpmLocked }}" style="width:44px; height:44px; border:none; border-radius:100px; background:transparent; color:#fcf7f1; font-size:20px; cursor:pointer">+</button>
-            </div>
-          </sc-if>
-          <sc-if value="{{ isBass }}" hint-placeholder-val="{{ false }}">
-            <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:6px">
-              <sc-for list="{{ bassLevels }}" as="l" hint-placeholder-count="5">
-                <button type="button" onClick="{{ l.pick }}" aria-pressed="{{ l.on }}" style="{{ l.style }}"><span style="font-family:'IBM Plex Mono',monospace; font-size:11px; opacity:.75; flex:none">{{ l.n }}</span><span style="flex:1; min-width:0; font-weight:700; font-size:14px; line-height:1.2">{{ l.title }}</span><span style="font-family:'IBM Plex Mono',monospace; font-size:11px; flex:none">{{ l.mark }}</span></button>
-              </sc-for>
-            </div>
-          </sc-if>
-        </div>
-      </sc-if>
-
       <sc-if value="{{ isPlay }}" hint-placeholder-val="{{ false }}">
         <sc-if value="{{ showBoss }}" hint-placeholder-val="{{ false }}">
           <div style="display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 10px; flex:none"><span style="padding:3px 10px; background:#f4a582; color:#1e1b16; border-radius:100px; font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:0.12em">БОСС · +2000</span><span style="font-size:16px; font-weight:600; line-height:1.35">{{ bossLine }}</span></div>
@@ -644,11 +628,7 @@
           </div>
         </sc-if>
         <sc-if value="{{ shDrums }}" hint-placeholder-val="{{ false }}">
-          <div style="{{ drGridStyle }}">
-            <sc-for list="{{ drPads }}" as="c" hint-placeholder-count="16">
-              <button type="button" class="tm-pad" aria-label="{{ c.aria }}" onPointerDown="{{ c.down }}" onClick="{{ c.click }}" style="{{ c.style }}"><span style="{{ c.vis }}"><span style="{{ c.lblStyle }}">{{ c.lbl }}</span></span></button>
-            </sc-for>
-          </div>
+          {{ rhRack }}
         </sc-if>
         {{ extraPlay }}
         <sc-if value="{{ showAB }}" hint-placeholder-val="{{ false }}">
@@ -723,11 +703,6 @@
     </div>
 
     <div style="{{ shRailStyle }}">
-      <sc-if value="{{ isIntro }}" hint-placeholder-val="{{ true }}">
-        <button type="button" class="tm-start" onClick="{{ start }}" disabled="{{ cannotStart }}" style="flex:1 1 auto; min-height:64px; max-height:150px; border-radius:16px; background:#f4a582; color:#1e1b16; border:none; font-size:22px; font-weight:800; letter-spacing:0.02em; cursor:pointer">СТАРТ</button>
-        <button type="button" onClick="{{ openRules }}" style="flex:none; min-height:46px; border-radius:100px; background:transparent; color:#fcf7f1; border:1px solid #4a4238; font-size:15px; font-weight:600; cursor:pointer">Правила</button>
-        <span style="flex:none; text-align:center; font-family:'IBM Plex Mono',monospace; font-size:11px; color:#a99d8b">{{ bestLabel }}</span>
-      </sc-if>
       <sc-if value="{{ isPlay }}" hint-placeholder-val="{{ false }}">
         <sc-if value="{{ shDrums }}" hint-placeholder-val="{{ false }}">
           <div style="display:flex; align-items:baseline; justify-content:space-between; gap:6px; flex:none"><span style="font-size:18px; font-weight:800; line-height:1.1; min-width:0">{{ rhStatus }}</span><span style="font-family:'IBM Plex Mono',monospace; font-size:15px; color:#f4a582; font-variant-numeric:tabular-nums">{{ rhTime }}</span></div>
@@ -764,7 +739,7 @@
         </sc-if>
       </sc-if>
       <sc-if value="{{ isOver }}" hint-placeholder-val="{{ false }}">
-        <button type="button" onClick="{{ start }}" style="flex:none; min-height:52px; border-radius:100px; background:#f4a582; color:#1e1b16; border:none; font-size:17px; font-weight:800; cursor:pointer">Ещё раз</button>
+        <button type="button" onClick="{{ rechoose }}" style="flex:none; min-height:52px; border-radius:100px; background:#f4a582; color:#1e1b16; border:none; font-size:17px; font-weight:800; cursor:pointer">Ещё раз</button>
         <sc-if value="{{ bassHasNext }}" hint-placeholder-val="{{ false }}">
           <button type="button" onClick="{{ bassNextLevel }}" style="flex:none; min-height:52px; border-radius:100px; background:#fcf7f1; color:#1e1b16; border:none; font-size:15px; font-weight:800; cursor:pointer">Следующий уровень →</button>
         </sc-if>
@@ -795,7 +770,7 @@
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {
   state = {
-    game: 'ab', phase: 'intro', score: 0, combo: 0, maxCombo: 0, level: 1, streak: 0, right: 0, total: 0,
+    game: 'ab', phase: 'intro', pickOpen:false, score: 0, combo: 0, maxCombo: 0, level: 1, streak: 0, right: 0, total: 0,
     task: null, fb: null, sel: [], marks: null, time: 60, round: 0, boss: null, bossFb: null,
     mood: 'idle', line: 'Готов? Выбери игру и жми старт.', mk: 0, bursts: [], rh: null,
     chordMode: 'challenge', difficulty:null, ab: null, abPicked: null, playing: null, dq: null, di: 0,
@@ -804,11 +779,11 @@ class Component extends DCLogic {
   };
 
   META = {
-    eq: { title: 'УГАДАЙ ЧАСТОТУ', meta: '12 заданий · без таймера', rules: ['Сравни исходник и тот же фрагмент с подъёмом эквалайзера.', 'Выбери один из вариантов или укажи частоту на шкале. На уровне «Гений» допуск ±⅓ октавы.'] },
+    eq: { title: 'УГАДАЙ ЧАСТОТУ', meta: '12 заданий · без таймера', rules: ['Послушай неизвестный тон и сравни его высоту с опорным тоном 440 Гц.', 'Выбери один из вариантов или укажи частоту на шкале. На уровне «Гений» допуск ±⅓ октавы.'] },
     fake: { title: 'ЛИШНЯЯ НОТА', meta: '12 заданий · без таймера', rules: ['Слушай образец и варианты. Выбери звук, которого не было в образце.', 'Первые восемь заданий — с одним опорным звуком. Потом появятся два звука и трезвучие.'] },
-    rhythm: { title: 'РИТМ-БОМБА', meta: 'Разминка и 6 раундов · ≈ 2–3 мин', rules: ['Сначала отсчёт, потом ритм. Он прозвучит дважды.', 'Сетка — один такт: четыре четверти по четыре шага. Счёт «1 e & a, 2 e & a…»: цифра — сильная доля, «&» — полусильная, «e» и «a» — слабые.', 'На компьютере шаги подписаны «четверть.часть»: 2.3 — третий шаг второй четверти. Подробнее — в памятке под сеткой.', 'После ритма есть 12 секунд, чтобы отметить удары. Пока ритм играет повторно, таймер стоит. Темп соревнования выбирай перед стартом.', 'Четвёртый рисунок — ритм-босс.'] },
-    kill: { title: 'НОТНЫЙ ТИР', meta: '60 сек на время · 12 заданий в тренировке', rules: ['Наборы нот идут один за другим без пауз.', 'Бей ноту, которая не подходит к аккорду или гамме.', 'Быстрый ответ — больше очков. Ошибка: −100, сброс серии и вторая попытка.', 'Каждое десятое задание открывает босса, таймер ждёт.'] },
-    chord: { title: 'АККОРДОВЫЙ ЗАБЕГ', meta: 'На время 60 сек · 12 заданий в тренировке', rules: ['«Собери Dm» — отметь нужные звуки на клавиатуре.', 'Иногда наоборот: по нотам назови аккорд.', 'Тренировка: исправляй сколько угодно. На время: 60 секунд, на ошибку даётся одно исправление, потом звучит твой аккорд и правильный.', 'Сложность растёт каждые три задания. Каждое десятое задание открывает босса.'] },
+    rhythm: { title: 'РИТМ-БОМБА', meta: '6 раундов · ≈ 2–3 мин', rules: ['Сначала отсчёт, потом ритм. Он прозвучит дважды.', 'Сетка — один такт: четыре четверти по четыре шага. Счёт «1 e & a, 2 e & a…»: цифра — сильная доля, «&» — полусильная, «e» и «a» — слабые.', 'На компьютере шаги подписаны «четверть.часть»: 2.3 — третий шаг второй четверти. Подробнее — в памятке под сеткой.', 'После ритма есть 12 секунд, чтобы отметить удары. Пока ритм играет повторно, таймер стоит. Темп выбирай перед стартом.', 'Четвёртый рисунок — ритм-босс.'] },
+    kill: { title: 'НОТНЫЙ ТИР', meta: '60 сек на раунд', rules: ['Наборы нот идут один за другим без пауз.', 'Бей ноту, которая не подходит к аккорду или гамме.', 'Быстрый ответ — больше очков. Ошибка: −100, сброс серии и вторая попытка.', 'Каждое десятое задание открывает босса, таймер ждёт.'] },
+    chord: { title: 'АККОРДОВЫЙ ЗАБЕГ', meta: '60 сек на раунд', rules: ['«Собери Dm» — отметь нужные звуки на клавиатуре.', 'Иногда наоборот: по нотам назови аккорд.', 'На раунд даётся 60 секунд. На ошибку есть одно исправление, потом звучат твой аккорд и правильный.', 'Сложность растёт каждые три задания. Каждое десятое задание открывает босса.'] },
     ab: { title: 'ПОСЛУШАЙ A ИЛИ B', meta: '6 вопросов · ≈ 90 сек', rules: ['Два коротких фрагмента, А и Б. Слушай сколько угодно.', 'Выбери тот, что подходит под условие.', 'После ответа — короткое объяснение.', 'Нужны наушники или нормальные колонки.'] },
     bass: { title: 'СОБЕРИ БАС', meta: '5 уровней · по 2 рисунка · ≈ 2 мин', rules: ['Звучат барабаны и аккорды. Высота баса уже задана — ты решаешь только, КОГДА он играет.', 'Нажимай шаги в строке баса. Луп не останавливается: изменения слышны со следующего шага.', '«Проверить» разбирает рисунок: связь с бочкой, плотность, паузы, синкопы. Ошибок нет — есть эффект решения.', 'В зачёт идёт первая проверка раунда. Потом можно экспериментировать сколько угодно.'] },
     daily: { title: 'ЗАДАНИЕ ДНЯ', meta: '16 заданий · одинаковые для всех сегодня', rules: ['10 заданий на ноты, 3 ритма, 3 гармонии.', 'Скорость ответа и серия увеличивают очки.', 'В зачёт идёт лучший результат за день.', 'Попал в ТОП-3 — оставь никнейм.'] },
@@ -843,7 +818,7 @@ class Component extends DCLogic {
       // телефон = сенсорный экран с короткой стороной до 540px; узкое окно на компьютере остаётся десктопом
       let touch = false;
       try { touch = window.matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0; } catch (e) {}
-      const mob = touch && Math.min(w, h) <= 540;
+      const mob = touch && Math.min(w, h) <= 820;
       const land = mob && w > h;
       const st = this.state;
       if (st.mob !== mob || st.land !== land || st.vw !== w || st.vh !== h) this.setState({ mob, land, vw: w, vh: h });
@@ -862,12 +837,12 @@ class Component extends DCLogic {
       const p = TM_ARCADE.read(this);
       if (!p) return;
       this._shared = p.seed === null ? null : p;
-      this.setState({game:p.game, shell:this.state.mob, chordMode:p.mode, difficulty:p.difficulty, oldEqLink:p.oldEqLink, bassSelected:!!this._shared && p.game === 'bass', ...(this._shared ? {bpm:p.bpm,bassLevel:p.bassLevel} : {})}, () => { if (!this.state.mob) this.scrollArcade(); });
+      this.setState({game:p.game, pickOpen:true, shell:false, chordMode:'challenge', difficulty:p.difficulty, oldEqLink:p.oldEqLink, bassSelected:!!this._shared && p.game === 'bass', ...(this._shared ? {bpm:p.bpm,bassLevel:p.bassLevel} : {})}, this.showPicker);
     });
   }
   componentDidUpdate() {
     // Во время игры на телефоне страница под игровым экраном не прокручивается
-    const lock = !!this.state.mob && !!this.state.shell;
+    const lock = this.state.pickOpen || (!!this.state.mob && !!this.state.shell);
     if (lock === !!this._locked) return;
     this._locked = lock;
     const de = document.documentElement, bd = document.body;
@@ -881,7 +856,7 @@ class Component extends DCLogic {
     if (this._ac) { try { this._ac.close(); } catch (e) {} this._ac = null; this._out = null; this._nb = null; }
     if (!keepPhase) return;
     const s = this.state;
-    if (s.phase === 'play') this.setState({ phase: 'intro', eqPlaying:null, demoStage:null, rh: null, boss: null, playing: null });
+    if (s.phase === 'play') this.setState({phase:'intro',shell:false,pickOpen:true,eqPlaying:null,demoStage:null,rh:null,boss:null,playing:null},this.showPicker);
   }
 
   dateKey() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
@@ -984,21 +959,55 @@ class Component extends DCLogic {
   }
 
   // ---------- flow ----------
+  showPicker = () => {
+    const dlg = document.getElementById('tm-difficulty');
+    if (!dlg) return;
+    dlg.oncancel = e => { e.preventDefault(); this.closePicker(); };
+    if (!dlg.open) dlg.showModal();
+  };
+  closePicker = () => {
+    document.getElementById('tm-difficulty')?.close();
+    this._shared = null;
+    const url = new URL(location.href);
+    ['game','v','seed','mode','difficulty','bpm','level','day'].forEach(k => url.searchParams.delete(k));
+    url.hash = 'games';
+    history.replaceState(null,'',url);
+    this.setState({pickOpen:false, shell:false});
+  };
   selectGame(id) {
     this.stopAll();
-    // на телефоне игра открывается в полноэкранной оболочке; правила показываются сами при первом запуске
-    const sh = !!this.state.mob;
     this._shared = null; this._drill = null;
     history.replaceState(null, '', TM_ARCADE.direct(id));
-    this.setState({ game: id, phase: 'intro', boss: null, task: null, rh: null, ab: null, fb: null, playing: null, bass: null, shell: sh, rulesOpen: false, chordMode: id === 'eq' ? 'practice' : 'challenge', difficulty:null, bassSelected:false, oldEqLink:false, demoStage: null });
-    this.say('idle', ['Готов? Жми старт.']);
-    if (!sh) this.scrollArcade();
+    this.setState({game:id,phase:'intro',pickOpen:true,boss:null,task:null,rh:null,ab:null,fb:null,playing:null,
+      bass:null,shell:false,rulesOpen:false,chordMode:'challenge',difficulty:null,bassSelected:false,oldEqLink:false,demoStage:null},this.showPicker);
   }
   openShell = () => this.selectGame(this.state.game);
   closeShell = () => {
     this.stopAll();
-    this.setState({ shell: false, phase: 'intro', boss: null, rh: null, task: null, fb: null, playing: null, rulesOpen: false });
+    this.closePicker();
+    this.setState({phase:'intro',boss:null,rh:null,task:null,fb:null,playing:null,rulesOpen:false});
+    document.getElementById('games')?.scrollIntoView({block:'start'});
     try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen(); } catch (e) {}
+  };
+  chooseDifficulty = difficulty => {
+    if (this._shared) return;
+    this.ac(); // The level click is the trusted gesture that unlocks Web Audio on iOS.
+    this.setState({difficulty,chordMode:'challenge'},this.launchSelection);
+  };
+  chooseBassLevel = bassLevel => {
+    if (this._shared) return;
+    this.ac();
+    this.setState({bassLevel,bassSelected:true,chordMode:'challenge'},this.launchSelection);
+  };
+  launchSelection = () => {
+    const s = this.state;
+    if ((s.mob && !s.land) || (s.game === 'bass' ? !s.bassSelected : !s.difficulty)) return;
+    this.ac();
+    document.getElementById('tm-difficulty')?.close();
+    this.setState({pickOpen:false,shell:s.mob,rulesOpen:false,chordMode:'challenge'}, () => {
+      this.start();
+      if (!this.state.mob) requestAnimationFrame(() => this.scrollArcade());
+    });
   };
   openRules = () => this.setState({ rulesOpen: true });
   closeRules = () => { try { localStorage.setItem('tm_rules_' + this.state.game, '1'); } catch (e) {} this.setState({ rulesOpen: false }); };
@@ -1010,7 +1019,7 @@ class Component extends DCLogic {
       if (pr && pr.then) pr.then(() => this._onVp()).catch(() => {});
     } catch (e) {}
   };
-  paused() { const s = this.state; return !!(s.shell && s.rulesOpen); }
+  paused() { const s = this.state; return !!(s.shell && (s.rulesOpen || (s.mob && !s.land))); }
   start = () => {
     if (!window.TM) return;
     const g = this.state.game;
@@ -1025,7 +1034,7 @@ class Component extends DCLogic {
     this._roundLink = drill ? null : TM_ARCADE.roundUrl(this._round);
     this.r = TM.rng(seed);
     this._misses = []; this._taskIndex = 0; this._bossIndex = 0;
-    const base = { shareNote:'', bpm, abRetried:false, eqIndex:0, eqAnswer:null, eqChoice:null,  eqTried:false, eqDry:false, eqWet:false, eqPlaying:null, demoStage:g === 'rhythm' && !drill ? 'ready' : null, demoPads:0, phase: 'play', score: 0, combo: 0, maxCombo: 0, level: 1, streak: 0, right: 0, total: 0, task: null, fb: null, sel: [], marks: null, round: 0, boss: null, bossFb: null, rh: null, ab: null, abPicked: null, playing: null, di: 0, isBest: false, bursts: [], time: 60 };
+    const base = { shareNote:'', bpm, abRetried:false, eqIndex:0, eqAnswer:null, eqChoice:null,  eqTried:false, eqDry:false, eqWet:false, eqPlaying:null, demoStage:null, demoPads:0, phase: 'play', score: 0, combo: 0, maxCombo: 0, level: 1, streak: 0, right: 0, total: 0, task: null, fb: null, sel: [], marks: null, round: 0, boss: null, bossFb: null, rh: null, ab: null, abPicked: null, playing: null, di: 0, isBest: false, bursts: [], time: 60 };
     this._seen = new Set();
     if (g === 'eq') base.eqDeck = drill ? [drill.task] : TM_EQ.deck(this.r,this.state.difficulty);
     if (g === 'daily') base.dq = this.buildDaily(this.state.difficulty);
@@ -1034,20 +1043,14 @@ class Component extends DCLogic {
     this.setState(base, () => {
       this.say('idle', [g === 'bass' ? 'Слушай аккорды и выбирай бас.' : 'Поехали.']);
       if (drill?.kind === 'boss') this.setState({boss:drill.task,bossWrong:null});
-      else if (g === 'rhythm') { if (drill) this.rhRound(false); }
+      else if (g === 'rhythm') this.rhRound(false);
       else if (g === 'eq') return;
       else if (g === 'daily') this.runDaily();
       else if (g !== 'ab' && g !== 'bass') this.nextTask();
       if (this.timed()) this.startClock();
     });
   };
-  exit = () => {
-    const s = this.state;
-    if (s.chordMode === 'practice') return this.finish();
-    this.stopAll();
-    this.setState({ phase: 'intro', boss: null, rh: null, task: null, fb: null, combo: 0, playing: null });
-    this.say('idle');
-  };
+  exit = () => this.closeShell();
   startClock() {
     clearInterval(this._ti);
     this._ti = setInterval(() => {
@@ -1682,7 +1685,7 @@ class Component extends DCLogic {
     this.setState({ phase: 'over', best, isBest, boss: null, playing: null, lb: null, ...extra });
     if (this._lb) this.syncBoard(s.score);
     const acc = s.total ? s.right / s.total : 0;
-    this.say('over', [acc >= 0.85 ? 'Это было мощно.' : acc >= 0.6 ? 'Неплохо. Ещё заход?' : 'Разминка засчитана. Давай ещё.']);
+    this.say('over', [acc >= 0.85 ? 'Это было мощно.' : acc >= 0.6 ? 'Неплохо. Ещё заход?' : 'Давай ещё?']);
   }
   saveNick = () => {
     const n = (this.state.nick || '').trim().slice(0, 16);
@@ -1801,37 +1804,32 @@ class Component extends DCLogic {
 
     // rhythm
     const rh = s.rh;
-    const cellStyle = (i) => {
-      const base = { height: 'clamp(40px,6vw,58px)', padding: 0, borderRadius: 4, outline: 'none', cursor: rh.sub === 'input' ? 'pointer' : 'default', borderWidth: 1, borderStyle: 'solid', borderColor: i % 4 === 0 ? '#6a5f50' : '#4a4238', background: '#2f2a23', boxShadow: 'none', opacity: 1, transition: 'background .06s' };
-      const miss = () => { base.background = 'transparent'; base.borderWidth = 2; base.borderStyle = 'dashed'; base.borderColor = '#f4a582'; };
-      if (rh.sub === 'listen') { if (rh.pos === i) base.background = '#fcf7f1'; }
-      else if (rh.sub === 'input') {
-        if (rh.input[i]) { base.background = '#f4a582'; base.borderColor = '#f4a582'; }
-        const hn = rh.hint && rh.hint[i];
-        if (hn === 'miss' && !rh.input[i]) miss();
-        if (hn === 'extra' && rh.input[i]) { base.background = '#c84b31'; base.borderColor = '#c84b31'; }
-        if (rh.pos === i) base.boxShadow = 'inset 0 0 0 2px #fcf7f1';
-      }
-      else { const r = rh.res[i]; if (r === 'hit') { base.background = '#f4a582'; base.borderColor = '#f4a582'; } else if (r === 'miss') miss(); else if (r === 'extra') { base.background = '#c84b31'; base.borderColor = '#c84b31'; } else base.opacity = 0.5; if (rh.pos === i) { base.boxShadow = 'inset 0 0 0 2px #fcf7f1'; base.opacity = 1; } }
-      return base;
-    };
-    // pointerdown — удар засчитывается в момент касания; click остаётся только для клавиатуры (detail === 0)
-    const tapDown = (i) => (e) => { if (e && e.button > 0) return; this.rhTap(i); };
-    const tapKey = (i) => (e) => { if (e && e.detail) return; this.rhTap(i); };
-    const rhBeats = isRh && !mp ? [0, 1, 2, 3].map((b) => ({ n: String(b + 1), cells: [0, 1, 2, 3].map((k) => { const i = b * 4 + k; return { down: tapDown(i), click: tapKey(i), style: cellStyle(i), lbl: (b + 1) + '.' + (k + 1), lblStyle: { textAlign: 'center', fontFamily: '"IBM Plex Mono", monospace', fontSize: 'clamp(9px,1.2vw,12px)', lineHeight: 1, whiteSpace: 'nowrap', color: k === 0 ? '#fcf7f1' : k === 2 ? '#f4a582' : '#8a7f70', fontWeight: k === 0 ? 700 : k === 2 ? 500 : 400 } }; }) })) : [];
-    // landscape-раскладка ритма: 2 ряда по 8 (по две четверти в ряду), вся ячейка — зона нажатия, визуал с отступом
-    const DRL = ['1', 'e', '&', 'a'];
-    const drPads = isRh && sh ? Array.from({ length: 16 }, (_, i) => {
-      const b = Math.floor(i / 4), k = i % 4, st = cellStyle(i), row = Math.floor(i / (land ? 8 : 4)), col = i % (land ? 8 : 4);
-      const on = rh.input[i] || (rh.res && rh.res[i] === 'hit') || (rh.sub === 'listen' && rh.pos === i);
-      return {
-        lbl: k === 0 ? String(b + 1) : DRL[k], aria: b + 1 + '.' + (k + 1), down: tapDown(i), click: tapKey(i),
-        style: { gridRow: row + 1, gridColumn: col < 4 ? col + 1 : col + 2, display: 'block', width: '100%', height: '100%', minWidth: 0, minHeight: 0, margin: 0, padding: 4, border: 'none', background: 'transparent', cursor: st.cursor, outline: 'none' },
-        vis: { ...st, display: 'flex', alignItems: 'flex-start', justifyContent: 'flex-start', width: '100%', height: '100%', padding: '8px 9px', borderRadius: 12, borderWidth: st.borderWidth === 1 ? (k === 0 ? 2 : 1) : st.borderWidth, pointerEvents: 'none' },
-        lblStyle: { fontFamily: '"IBM Plex Mono", monospace', fontSize: k === 0 ? 17 : 14, lineHeight: 1, color: on ? '#1e1b16' : k === 0 ? '#fcf7f1' : k === 2 ? '#f4a582' : '#8a7f70', fontWeight: k === 0 ? 700 : 500 },
-      };
-    }) : [];
-    const drGridStyle = { display: 'grid', gridTemplateColumns: land ? 'repeat(4, minmax(0,1fr)) 10px repeat(4, minmax(0,1fr))' : 'repeat(4,minmax(0,1fr))', gridTemplateRows: land ? 'repeat(2,minmax(42px,1fr))' : 'repeat(4,minmax(44px,1fr))', flex: '1 1 auto', minHeight: land ? 84 : 176, touchAction: 'none' };
+    const rackEn = window.TM_LANG === 'en';
+    const rackEditable = isRh && rh.sub === 'input';
+    const rackTransport = !isRh ? '' : rh.count > 0 ? (rackEn ? 'COUNT-IN' : 'ОТСЧЁТ') : rh.sub === 'listen' || s.replaying ? (rackEn ? 'PLAYBACK' : 'ПРОСЛУШИВАНИЕ') : rackEditable ? (rackEn ? 'EDIT' : 'ВВОД') : (rackEn ? 'RESULT' : 'РЕЗУЛЬТАТ');
+    const rackNode = (tag, cls, ...children) => h(tag, {className: cls}, ...children);
+    // The transport follows the existing audio clock; it must not reveal the hidden hits.
+    const rhRack = isRh ? h('section', {className: 'tm-rseq' + (sh ? ' tm-rseq--shell' : ''), 'aria-label': rackEn ? 'Rhythm sequencer' : 'Ритм-секвенсор'},
+      rackNode('div', 'tm-rseq__top',
+        rackNode('span', 'tm-rseq__brand', 'DRUM RACK'),
+        rackNode('span', 'tm-rseq__mode', rackTransport),
+        rackNode('span', 'tm-rseq__info', (s.bpm || 100) + ' BPM · 4/4 · 1/16')),
+      rackNode('div', 'tm-rseq__lane', rackNode('span', 'tm-rseq__voice', '01'), rackNode('span','tm-rseq__source',rackEn ? 'PERCUSSION' : 'ПЕРКУССИЯ'),rackNode('span','tm-rseq__bar',rackEn ? '1 BAR / 16 STEPS' : '1 ТАКТ / 16 ШАГОВ')),
+      h('div', {className:'tm-rseq__quarters', role:'group', 'aria-label':rackEn ? 'Four beats' : 'Четыре четверти'},
+        Array.from({length:4}, (_, beat) => h('div',{className:'tm-rseq__beat' + (rh.count === beat+1 ? ' is-count' : ''),key:beat},
+          h('div',{className:'tm-rseq__ruler','aria-hidden':true}, rackNode('b','tm-rseq__beatno','0'+(beat+1)), rackNode('span','tm-rseq__ticks','·  ·  ·')),
+          h('div',{className:'tm-rseq__steps'},Array.from({length:4},(_,part)=>{
+            const i = beat*4+part, mark = rh.sub === 'result' ? rh.res?.[i] : rh.sub === 'input' ? rh.hint?.[i] : '';
+            const hit = rh.sub === 'result' ? mark === 'hit' : rackEditable && !!rh.input[i];
+            const state = mark === 'extra' ? 'extra' : mark === 'miss' && !hit ? 'miss' : hit ? 'hit' : 'idle';
+            const label = (beat+1) + '.' + (part+1);
+            return h('button', {key:i,type:'button',className:'tm-pad tm-rseq__pad is-'+state+(part===0?' is-beat':'')+(rh.pos===i?' is-playing':''),
+              'aria-label':(rackEn ? 'Step ' : 'Шаг ') + label, 'aria-pressed':rackEditable ? hit : undefined, 'aria-disabled':!rackEditable,
+              onPointerDown:e=>{if(e.button===0)this.rhTap(i);}, onClick:e=>{if(e.detail===0)this.rhTap(i);}},
+              h('span',{'aria-hidden':true,className:'tm-rseq__stepno'},label),
+              h('span',{'aria-hidden':true,className:'tm-rseq__led'}),
+              h('span',{'aria-hidden':true,className:'tm-rseq__playhead'}));
+          })))))) : null;
     const rhNoAct = !(isRh && rh.sub === 'input');
     const rhMobNote = isRh && sh ? (rh.sub === 'listen' ? 'Слушай: ритм прозвучит два раза.' : rh.sub === 'input' ? (rh.fix ? 'Пунктир — сюда нужен удар, красным — лишний. За исправление половина очков.' : 'Жми зоны, где был удар. Повторное нажатие убирает удар.') : rh.ok ? '' : 'Пунктир — пропущенный удар, красным — лишний.') : '';
     const rhStatus = isRh ? (rh.sub === 'listen' ? (rh.count ? 'Отсчёт ' + rh.count : 'Слушай') : rh.sub === 'input' ? (rh.fix ? 'Исправь ошибки' : 'Твой ход') : rh.playLbl ? '♪ ' + rh.playLbl : rh.ok ? 'Точно в ритм' : 'Не совпало') : '';
@@ -1891,7 +1889,7 @@ class Component extends DCLogic {
     const bgBtn = (primary, on) => ({ minHeight: sh ? 46 : 52, minWidth: 0, padding: tight ? '0 3px' : '0 8px', borderRadius: 100, fontSize: tight ? 13 : sh ? 14 : 16, letterSpacing: tight ? '-0.01em' : 0, overflow: 'hidden', fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap', border: primary ? 'none' : '1px solid ' + (on ? '#fcf7f1' : '#4a4238'), background: primary ? '#f4a582' : on ? '#fcf7f1' : 'transparent', color: primary || on ? '#1e1b16' : '#fcf7f1' });
     const bassLevels = BB ? BB.LEVELS.map((L, i) => {
       const on = (s.bassLevel || 0) === i, done = (s.bassDone || {})[L.id];
-      return { n: String(i + 1).padStart(2, '0'), on: on && !!s.bassSelected, title: EN ? L.title.en : L.title.ru, mark: done ? '✓ ' + done : '', pick: () => this.setState({ bassLevel: i, bassSelected:true }),
+      return { n: String(i + 1).padStart(2, '0'), on: on && !!s.bassSelected, title: EN ? L.title.en : L.title.ru, mark: done ? '✓ ' + done : '', pick: () => this.chooseBassLevel(i), lock:!!this._shared,
         style: { display: 'flex', alignItems: 'center', gap: 10, minHeight: 48, padding: '8px 14px', borderRadius: 10, cursor: 'pointer', textAlign: 'left', fontSize: 16, border: '1px solid ' + (on ? '#f4a582' : '#4a4238'), background: on ? '#f4a582' : 'transparent', color: on ? '#1e1b16' : '#fcf7f1' } };
     }) : [];
     const SHORT = {
@@ -1927,7 +1925,7 @@ class Component extends DCLogic {
     }
     const rankChips = ['daily', 'eq', 'fake', 'rhythm', 'kill', 'chord', 'ab', 'bass'].map((id) => ({ title: this.META[id].title, selected: (s.rankGame || 'daily') === id, press: () => this.loadRanking(id), style: { flex: 'none', whiteSpace: 'nowrap', padding: '8px 14px', borderRadius: 100, cursor: 'pointer', fontFamily: '"IBM Plex Mono", monospace', fontSize: 11, letterSpacing: '0.08em', border: '1px solid ' + ((s.rankGame || 'daily') === id ? '#1e1b16' : '#ead9c6'), background: (s.rankGame || 'daily') === id ? '#1e1b16' : 'transparent', color: (s.rankGame || 'daily') === id ? '#fcf7f1' : '#4a4339' } }));
     const rg = s.rankGame || 'daily';
-    const rankRule = rg === 'daily' ? 'Складываются лучшие результаты за каждый день. Чем чаще играешь, тем выше поднимаешься.' : rg === 'bass' ? 'В зачёт идёт лучший результат за одну игру.' : TM_ARCADE.t('В зачёт идёт лучший результат на уровне «Мидл» в режиме «Соревнование».', 'Your best Intermediate score in Competition mode counts.');
+    const rankRule = rg === 'daily' ? 'Складываются лучшие результаты за каждый день. Чем чаще играешь, тем выше поднимаешься.' : rg === 'bass' ? 'В зачёт идёт лучший результат за одну игру.' : TM_ARCADE.t('В зачёт идёт лучший результат на уровне «Мидл».', 'Your best Intermediate score counts.');
     const tabStyle = (on) => ({ padding: '10px 20px', borderRadius: 100, border: 'none', cursor: 'pointer', fontSize: 15, fontWeight: 600, background: on ? '#1e1b16' : 'transparent', color: on ? '#fcf7f1' : '#4a4339' });
     const rk = s.rank || {};
     const MONTHS = ['ЯНВАРЬ', 'ФЕВРАЛЬ', 'МАРТ', 'АПРЕЛЬ', 'МАЙ', 'ИЮНЬ', 'ИЮЛЬ', 'АВГУСТ', 'СЕНТЯБРЬ', 'ОКТЯБРЬ', 'НОЯБРЬ', 'ДЕКАБРЬ'];
@@ -1955,7 +1953,10 @@ class Component extends DCLogic {
     return {
       ...window.TM_LANGUAGE_CONTROL,
       oddControls: showPick && task.reference ? TM_ARCADE.oddControls(this,task) : null,
-      go, setupPanel: s.phase === 'intro' ? TM_ARCADE.settings(this) : null,
+      go, setupPanel: s.pickOpen ? TM_ARCADE.settings(this) : null,
+      pickOpen:s.pickOpen, pickRotate:s.mob&&!s.land, playRotate:sh&&!land,
+      closePicker:this.closePicker, launchSelection:this.launchSelection,
+      confirmLevel:(!s.mob||s.land) && (g==='bass'?s.bassSelected:!!s.difficulty),
       reviewPanel: s.phase === 'over' ? TM_ARCADE.review(this) : null,
       extraPlay: play && g==='ab' && practice && s.abPicked && s.abPicked!==s.ab.list[s.ab.i].correct ? h('button',{type:'button',onClick:()=>this.setState({abPicked:null,abRetried:true})},TM_ARCADE.t('Повторить вопрос','Retry question')) : play && g === 'eq' ? TM_ARCADE.frequencyGame(this) : play && s.demoStage ? TM_ARCADE.tutorial(this) : null,
       streakHud: !['bass','eq'].includes(g),
@@ -1963,7 +1964,7 @@ class Component extends DCLogic {
       showRank: s.tab === 'rank', showList: s.tab !== 'rank', rankCards,
       // страница: на телефоне арена внутри страницы скрыта — игра открывается в оболочке
       stageCls: '',
-      stageStyle: mob ? { display: 'none' } : { position: 'relative', display: 'flex', flexWrap: 'wrap', gap: 'clamp(16px,2.4vw,28px)', padding: 'clamp(14px,2.4vw,28px) clamp(14px,2.4vw,28px) 44px', background: '#26221c', border: '1px solid #3a342b', borderRadius: 8 },
+      stageStyle: mob || s.phase === 'intro' ? { display: 'none' } : { position: 'relative', display: 'flex', flexWrap: 'wrap', gap: 'clamp(16px,2.4vw,28px)', padding: 'clamp(14px,2.4vw,28px) clamp(14px,2.4vw,28px) 44px', background: '#26221c', border: '1px solid #3a342b', borderRadius: 8 },
       sideStyle: { flex: '1 1 230px', maxWidth: '100%', display: 'flex', flexWrap: 'wrap', gap: 14, alignContent: 'flex-start' },
       catStyle: { flex: '1 1 150px', maxWidth: 230, aspectRatio: '444/750', background: '#fcf7f1', borderRadius: 6, overflow: 'hidden' },
       hudStyle: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 },
@@ -1973,9 +1974,9 @@ class Component extends DCLogic {
       startBtnStyle: { minHeight: 56, padding: '18px 46px', background: '#f4a582', color: '#1e1b16', border: 'none', borderRadius: 100, fontSize: 18, fontWeight: 800, letterSpacing: '0.02em', cursor: 'pointer' },
       deskHud: true,
       pianoStyle: { position: 'relative', width: '100%', maxWidth: 760, height: 'clamp(140px,22vw,200px)', userSelect: 'none' },
-      mobOpen: mob, openShell: this.openShell,
+      mobOpen: false, openShell: this.openShell,
       // мобильная landscape-оболочка (общая для всех игр)
-      shellOn: sh, rulesOpen: sh && !!s.rulesOpen, canFull,
+      shellOn: sh && land, rulesOpen: sh && land && !!s.rulesOpen, canFull,
       closeShell: this.closeShell, openRules: this.openRules, closeRules: this.closeRules, goFull: this.goFull,
       shClose: play ? this.exit : this.closeShell, shCloseLabel: play ? 'Выйти из раунда' : 'Закрыть игру',
       shellStyle: { position: 'fixed', top: 0, right: 0, bottom: 0, left: 0, zIndex: 1000, display: 'grid', gridTemplateRows: '40px minmax(0,1fr)', gap: 8, padding: 'max(6px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left))', background: '#1e1b16', color: '#fcf7f1', overflow: 'hidden', overscrollBehavior: 'none', touchAction: 'manipulation' },
@@ -1987,7 +1988,7 @@ class Component extends DCLogic {
       bossLine: s.boss ? s.boss.steps.join(' ') : '',
       shOptsStyle: { display: 'grid', gridTemplateColumns: 'repeat(' + (opts.length <= 4 ? opts.length || 1 : Math.ceil(opts.length / 2)) + ', minmax(0,1fr))', gridAutoRows: 'minmax(48px, 1fr)', gap: 8, flex: '1 1 auto', minHeight: 0, maxHeight: 180 },
       shPianoStyle: { position: 'relative', width: '100%', flex: '1 1 auto', minHeight: 90, userSelect: 'none' },
-      shDrums: isRh && sh, drPads, drGridStyle, rhNoAct, rhMobNote,
+      shDrums: isRh && sh, rhNoAct, rhMobNote,
       shReplayLabel: s.replaying ? '♪ Играет…' : '↻ Послушать',
       shReplayStyle: { flex: 'none', minHeight: 46, padding: '0 10px', borderRadius: 100, fontSize: 15, fontWeight: 600, whiteSpace: 'nowrap', cursor: rhNoAct ? 'default' : 'pointer', background: s.replaying ? '#fcf7f1' : 'transparent', color: s.replaying ? '#1e1b16' : '#fcf7f1', border: '1px solid ' + (s.replaying ? '#fcf7f1' : '#4a4238'), opacity: rhNoAct ? 0.35 : 1 },
       shDoneStyle: { flex: 'none', minHeight: 56, padding: '0 10px', borderRadius: 100, border: 'none', fontSize: 18, fontWeight: 800, cursor: rhNoAct ? 'default' : 'pointer', background: '#f4a582', color: '#1e1b16', opacity: rhNoAct ? 0.35 : 1 },
@@ -2023,7 +2024,7 @@ class Component extends DCLogic {
       isChord: g === 'chord',
       setChallenge: () => this.setState({ chordMode: 'challenge' }), setPractice: () => this.setState({ chordMode: 'practice' }),
       modeChallengeStyle: modeStyle(!practice), modePracticeStyle: modeStyle(practice),
-      start: this.start, cannotStart: g === 'bass' ? !s.bassSelected : !s.difficulty, exit: this.exit, exitLabel: practice ? 'Завершить' : 'Выйти',
+      rechoose:()=>this.selectGame(g), start: this.start, cannotStart: g === 'bass' ? !s.bassSelected : !s.difficulty, exit: this.exit, exitLabel: practice ? 'Завершить' : 'Выйти',
       isIntro: s.phase === 'intro', isPlay: play, isOver: s.phase === 'over',
       mood, mk: s.mk, fx, line: s.line, catListening, shListeningCat,
       scoreLabel: fmt(s.score), combo: s.combo, multLabel: '×' + this.mult(s.combo),
@@ -2039,7 +2040,7 @@ class Component extends DCLogic {
       showRhythm: isRh && !sh, rhBoss: isRh && rh.boss, rhStatus, rhTime: isRh && s.chordMode !== 'practice' && rh.sub === 'input' ? rh.t.toFixed(1) + ' с' : '',
       rhTimerStyle: { height: '100%', width: rhPct + '%', background: rhPct < 30 && rh && rh.sub === 'input' ? '#e8806a' : '#f4a582', borderRadius: 4, transition: 'width .1s linear' },
       rhFixNote: isRh && rh.fix && rh.sub === 'input' ? 'Пунктир — сюда нужен удар, красным — лишний удар. За исправление половина очков.' : '',
-      rhBeats, rhCanAct: isRh && rh.sub === 'input', rhCheck: this.rhCheck, rhReplay: this.rhReplay,
+      rhRack, rhCanAct: isRh && rh.sub === 'input', rhCheck: this.rhCheck, rhReplay: this.rhReplay,
       rhReplayLabel: mp ? (s.replaying ? '♪ Играет…' : '↻ Послушать') : s.replaying ? '♪ Играет… таймер на паузе' : 'Послушать ещё раз',
       rhReplayStyle: { padding: '13px 24px', background: s.replaying ? '#fcf7f1' : 'transparent', color: s.replaying ? '#1e1b16' : '#fcf7f1', border: '1px solid ' + (s.replaying ? '#fcf7f1' : '#4a4238'), borderRadius: 100, fontSize: 16, cursor: s.replaying ? 'default' : 'pointer' },
       bpmLocked:g==='daily'||(play && !practice), bpm: s.bpm || 100, bpmUp: () => this.setBpm(5), bpmDown: () => this.setBpm(-5), isRhythmGame: g === 'rhythm',
