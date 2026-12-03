@@ -6,11 +6,11 @@
 <meta name="description" content="Восемь музыкальных игр для тренировки слуха, ритма и гармонии. Играй, сравнивай результаты и делись играми с друзьями.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="./scores.js"></script>
-<script src="./eq.js"></script>
-<script src="./arcade.js"></script>
+<script src="./eq.js?v=20261203.3"></script>
+<script src="./arcade.js?v=20261203.3"></script>
 <script src="./support.js"></script>
 <link rel="stylesheet" href="./site.css">
-<script defer src="./i18n-games.js"></script>
+<script defer src="./i18n-games.js?v=20261203.3"></script>
 <script defer src="./i18n.js"></script>
 </head>
 <body>
@@ -59,10 +59,39 @@
   .tm-lesson details { padding:8px; border-bottom:1px solid #67594b; }
   .tm-lesson summary { cursor:pointer; }
   .tm-actions,.eq-ends { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
-  .eq-ends { justify-content:space-between; }
-  .eq-scale { position:relative; margin:4px 10px; height:18px; border-bottom:2px solid #998c78; }
-  .eq-mark { position:absolute; transform:translateX(-50%); bottom:0; color:#f4a582; }
-  .eq-mark.answer { color:#fcf7f1; bottom:-9px; }
+  .tm-eq-levels,.tm-eq-choices {display:grid; grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}
+  .tm-eq-levels button{display:flex;align-items:center;gap:5px;border-radius:10px;text-align:left;padding:6px 8px;min-width:0;}
+  .tm-eq-levels button svg{flex:none;}
+  .tm-eq-levels button span{display:flex;flex-direction:column;min-width:0;}
+  .tm-eq-levels button small,.tm-eq-choices button small{display:block;font-size:11px;color:inherit;}
+  .tm-eq-choices{grid-template-columns:repeat(4,minmax(0,1fr));}
+  .tm-eq-choices:has(button:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr));}
+  .tm-eq-choices button{border-radius:8px;padding:6px;min-width:0;min-height:44px;font-weight:700;}
+  .tm-eq-audio{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+  .tm-eq-audio button[data-playing=true]{outline:2px solid #f4a582;outline-offset:-3px;}
+  .tm-eq-play button.tm-eq-submit:not(:disabled){background:#f4a582;color:#211d18;font-weight:700;}
+  .tm-eq-play button.tm-eq-center{min-height:36px;padding:3px 8px;border-style:dashed;background:transparent;justify-self:start;font-size:12px;}
+  .tm-eq-play details.tm-eq-hint{background:#262f30;border:1px dashed #8ea9a8;border-radius:8px;color:#dce8e3;padding:5px 8px;font-size:12px;}
+  .tm-eq-play details.tm-eq-hint small{display:block;color:#dce8e3;padding-top:4px;}
+  .tm-eq-value {font-family:'IBM Plex Mono',monospace;font-size:12px;}
+  .tm-eq-track{position:relative;margin:18px 12px 13px;height:17px;border-top:2px solid #aa9a86;}
+  .tm-eq-track input{position:absolute;inset:-23px -9px auto;width:calc(100% + 18px);height:42px;margin:0;cursor:ew-resize;background:transparent;}
+  .tm-eq-track input:focus-visible{outline:2px solid #f4a582;outline-offset:1px;}
+  .tm-eq-tick{position:absolute;top:11px;transform:translateX(-50%);color:#e4d6c6;font:10px 'IBM Plex Mono',monospace;pointer-events:none;}
+  .tm-eq-tick:before{content:"";position:absolute;left:50%;top:-10px;width:1px;height:7px;background:#aa9a86;}
+  .tm-eq-marker{position:absolute;z-index:1;width:12px;height:12px;transform:translateX(-50%);display:block;}
+  .tm-eq-marker.answer{top:-14px;border:2px solid #fcf7f1;border-radius:50%;background:#26221c;}
+  .tm-eq-marker.target{top:-6px;background:#f4a582;transform:translateX(-50%) rotate(45deg);width:10px;height:10px;}
+  .tm-eq-result{display:grid;gap:4px;}
+  .tm-eq-legend{display:flex;flex-wrap:wrap;gap:8px 12px;font-size:12px;padding-top:2px;}
+  .tm-eq-legend .answer:before{content:"○ ";color:#fcf7f1;}
+  .tm-eq-legend .target:before{content:"◆ ";color:#f4a582;}
+  .tm-start:disabled{opacity:.55;cursor:not-allowed!important;}
+  @media(max-width:460px){.tm-eq-levels button{flex-direction:column;align-items:flex-start;}
+    .tm-eq-levels button strong{font-size:13px;}
+    .tm-eq-choices button{padding-inline:4px;font-size:13px;}
+    .tm-shell .tm-eq-play button{min-height:43px;}
+    .tm-shell .tm-eq-levels button{padding-inline:6px;}}
   .tm-shell .tm-lesson {gap:5px;} .tm-shell .tm-lesson button {min-height:36px;padding:4px 11px;}
   button.tm-key:focus-visible,button.tm-pad:focus-visible {outline:3px solid #f4a582 !important;outline-offset:-3px;}
 </style>
@@ -82,7 +111,7 @@
   </nav>
   <div class="tm-header-actions">
     <button type="button" class="tm-lang" onClick="{{ switchLanguage }}" aria-label="{{ languageLabel }}" title="{{ languageLabel }}">{{ otherLanguage }}</button>
-    <a href="./index.html#pricing" style="padding:9px 20px; background:#1e1b16; color:#fcf7f1; border-radius:100px; font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:0.07em; text-transform:uppercase" style-hover="background:#e0794f; color:#1e1b16">Записаться</a>
+    <a href="./index.html#contact" style="padding:9px 20px; background:#1e1b16; color:#fcf7f1; border-radius:100px; font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:0.07em; text-transform:uppercase" style-hover="background:#e0794f; color:#1e1b16">Записаться</a>
   </div>
 </header>
 
@@ -112,9 +141,9 @@
         <span style="margin-top:auto; font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:#8a8172">аккорды · интервалы</span>
       </button>
     <button class="tm-card" type="button" onClick="{{ go.eq }}" style="text-align:left; position:relative; overflow:hidden; isolation:isolate; display:flex; flex-direction:column; background:#fffdfa; border:1px solid #ead9c6; border-radius:8px; color:#1e1b16; cursor:pointer" style-hover="background:#fde6d8; border-color:#1e1b16">
-        <span style="display:flex; justify-content:space-between; width:100%; font-family:'IBM Plex Mono',monospace; font-size:12px; color:#b9542c"><span>4 этапа · без таймера</span></span>
+        <span style="display:flex; justify-content:space-between; width:100%; font-family:'IBM Plex Mono',monospace; font-size:12px; color:#b9542c"><span>12 заданий · без таймера</span></span>
         <span style="font-size:clamp(24px,2.6vw,30px); font-weight:800; letter-spacing:-0.02em; line-height:1">УГАДАЙ ЧАСТОТУ</span>
-        <span style="font-size:15px; line-height:1.5; color:#4a4339">Узнай высоту чистого тона, затем найди усиленную частоту в смеси.</span>
+        <span style="font-size:15px; line-height:1.5; color:#4a4339">Сравни один фрагмент до и после эквализации и найди усиленную частоту.</span>
         <span style="margin-top:auto; font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:#8a8172">эквализация · слух</span>
       </button>
     <button class="tm-card" type="button" onClick="{{ go.bass }}" style="text-align:left; position:relative; overflow:hidden; isolation:isolate; display:flex; flex-direction:column; background:#fffdfa; border:1px solid #ead9c6; border-radius:8px; color:#1e1b16; cursor:pointer" style-hover="background:#fde6d8; border-color:#1e1b16">
@@ -240,7 +269,7 @@
               <div style="width:100%; max-width:640px; display:flex; flex-direction:column; gap:10px">
                 <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); gap:8px">
                   <sc-for list="{{ bassLevels }}" as="l" hint-placeholder-count="4">
-                    <button type="button" onClick="{{ l.pick }}" style="{{ l.style }}"><span style="font-family:'IBM Plex Mono',monospace; font-size:12px; opacity:.75; flex:none">{{ l.n }}</span><span style="flex:1; min-width:0; font-weight:700">{{ l.title }}</span><span style="font-family:'IBM Plex Mono',monospace; font-size:12px; flex:none">{{ l.mark }}</span></button>
+                    <button type="button" onClick="{{ l.pick }}" aria-pressed="{{ l.on }}" style="{{ l.style }}"><span style="font-family:'IBM Plex Mono',monospace; font-size:12px; opacity:.75; flex:none">{{ l.n }}</span><span style="flex:1; min-width:0; font-weight:700">{{ l.title }}</span><span style="font-family:'IBM Plex Mono',monospace; font-size:12px; flex:none">{{ l.mark }}</span></button>
                   </sc-for>
                 </div>
                 <div style="font-family:'IBM Plex Mono',monospace; font-size:12px; line-height:1.5; color:#8a7f70">{{ bassRoadmap }}</div>
@@ -254,7 +283,7 @@
               </div>
             </sc-if>
             <div style="{{ startRowStyle }}">
-              <button type="button" onClick="{{ start }}" style="{{ startBtnStyle }}" style-hover="background:#fcf7f1">СТАРТ</button>
+              <button type="button" class="tm-start" onClick="{{ start }}" disabled="{{ cannotStart }}" style="{{ startBtnStyle }}" style-hover="background:#fcf7f1">СТАРТ</button>
               <span style="font-family:'IBM Plex Mono',monospace; font-size:13px; color:#a99d8b">{{ bestLabel }}</span>
             </div>
           </div>
@@ -574,7 +603,7 @@
           <sc-if value="{{ isBass }}" hint-placeholder-val="{{ false }}">
             <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:6px">
               <sc-for list="{{ bassLevels }}" as="l" hint-placeholder-count="5">
-                <button type="button" onClick="{{ l.pick }}" style="{{ l.style }}"><span style="font-family:'IBM Plex Mono',monospace; font-size:11px; opacity:.75; flex:none">{{ l.n }}</span><span style="flex:1; min-width:0; font-weight:700; font-size:14px; line-height:1.2">{{ l.title }}</span><span style="font-family:'IBM Plex Mono',monospace; font-size:11px; flex:none">{{ l.mark }}</span></button>
+                <button type="button" onClick="{{ l.pick }}" aria-pressed="{{ l.on }}" style="{{ l.style }}"><span style="font-family:'IBM Plex Mono',monospace; font-size:11px; opacity:.75; flex:none">{{ l.n }}</span><span style="flex:1; min-width:0; font-weight:700; font-size:14px; line-height:1.2">{{ l.title }}</span><span style="font-family:'IBM Plex Mono',monospace; font-size:11px; flex:none">{{ l.mark }}</span></button>
               </sc-for>
             </div>
           </sc-if>
@@ -694,7 +723,7 @@
 
     <div style="{{ shRailStyle }}">
       <sc-if value="{{ isIntro }}" hint-placeholder-val="{{ true }}">
-        <button type="button" onClick="{{ start }}" style="flex:1 1 auto; min-height:64px; max-height:150px; border-radius:16px; background:#f4a582; color:#1e1b16; border:none; font-size:22px; font-weight:800; letter-spacing:0.02em; cursor:pointer">СТАРТ</button>
+        <button type="button" class="tm-start" onClick="{{ start }}" disabled="{{ cannotStart }}" style="flex:1 1 auto; min-height:64px; max-height:150px; border-radius:16px; background:#f4a582; color:#1e1b16; border:none; font-size:22px; font-weight:800; letter-spacing:0.02em; cursor:pointer">СТАРТ</button>
         <button type="button" onClick="{{ openRules }}" style="flex:none; min-height:46px; border-radius:100px; background:transparent; color:#fcf7f1; border:1px solid #4a4238; font-size:15px; font-weight:600; cursor:pointer">Правила</button>
         <span style="flex:none; text-align:center; font-family:'IBM Plex Mono',monospace; font-size:11px; color:#a99d8b">{{ bestLabel }}</span>
       </sc-if>
@@ -768,13 +797,13 @@ class Component extends DCLogic {
     game: 'ab', phase: 'intro', score: 0, combo: 0, maxCombo: 0, level: 1, streak: 0, right: 0, total: 0,
     task: null, fb: null, sel: [], marks: null, time: 60, round: 0, boss: null, bossFb: null,
     mood: 'idle', line: 'Готов? Выбери игру и жми старт.', mk: 0, bursts: [], rh: null,
-    chordMode: 'challenge', ab: null, abPicked: null, playing: null, dq: null, di: 0,
+    chordMode: 'challenge', difficulty:null, ab: null, abPicked: null, playing: null, dq: null, di: 0,
     nick: '', saved: false, best: {}, isBest: false, dailyRec: null,
     bassLevel: 0, bass: null, bassPlay: null, bassPos: -1, bassDone: {}, mob: false, land: false, vw: 0, vh: 0, shell: false, rulesOpen: false,
   };
 
   META = {
-    eq: { title: 'УГАДАЙ ЧАСТОТУ', meta: '4 этапа · без таймера', rules: ['Три верных ответа на каждом этапе. Сначала один тон: выбор частоты, затем ввод в герцах с допуском ±300 Гц.', 'Затем сравни две версии смеси из двух и трёх тонов. В обработанной версии усилена одна частота.'] },
+    eq: { title: 'УГАДАЙ ЧАСТОТУ', meta: '12 заданий · без таймера', rules: ['Сравни исходник и тот же фрагмент с подъёмом эквалайзера.', 'Выбери один из вариантов или укажи частоту на шкале. На уровне «Гений» допуск ±⅓ октавы.'] },
     fake: { title: 'ЛИШНЯЯ НОТА', meta: '12 заданий · без таймера', rules: ['Слушай образец и варианты. Выбери звук, которого не было в образце.', 'Первые восемь заданий — с одним опорным звуком. Потом появятся два звука и трезвучие.'] },
     rhythm: { title: 'РИТМ-БОМБА', meta: 'Разминка и 6 раундов · ≈ 2–3 мин', rules: ['Сначала отсчёт, потом ритм. Он прозвучит дважды.', 'Сетка — один такт: четыре четверти по четыре шага. Счёт «1 e & a, 2 e & a…»: цифра — сильная доля, «&» — полусильная, «e» и «a» — слабые.', 'На компьютере шаги подписаны «четверть.часть»: 2.3 — третий шаг второй четверти. Подробнее — в памятке под сеткой.', 'После ритма есть 12 секунд, чтобы отметить удары. Пока ритм играет повторно, таймер стоит. Темп соревнования выбирай перед стартом.', 'Четвёртый рисунок — ритм-босс.'] },
     kill: { title: 'НОТНЫЙ ТИР', meta: '60 сек на время · 12 заданий в тренировке', rules: ['Наборы нот идут один за другим без пауз.', 'Бей ноту, которая не подходит к аккорду или гамме.', 'Быстрый ответ — больше очков. Ошибка: −100, сброс серии и вторая попытка.', 'Каждое десятое задание открывает босса, таймер ждёт.'] },
@@ -832,7 +861,7 @@ class Component extends DCLogic {
       const p = TM_ARCADE.read(this);
       if (!p) return;
       this._shared = p.seed === null ? null : p;
-      this.setState({game:p.game, shell:this.state.mob, chordMode:p.mode, ...(this._shared ? {bpm:p.bpm,bassLevel:p.bassLevel} : {})}, () => { if (!this.state.mob) this.scrollArcade(); });
+      this.setState({game:p.game, shell:this.state.mob, chordMode:p.mode, difficulty:p.difficulty, oldEqLink:p.oldEqLink, bassSelected:!!this._shared && p.game === 'bass', ...(this._shared ? {bpm:p.bpm,bassLevel:p.bassLevel} : {})}, () => { if (!this.state.mob) this.scrollArcade(); });
     });
   }
   componentDidUpdate() {
@@ -960,7 +989,7 @@ class Component extends DCLogic {
     const sh = !!this.state.mob;
     this._shared = null; this._drill = null;
     history.replaceState(null, '', TM_ARCADE.direct(id));
-    this.setState({ game: id, phase: 'intro', boss: null, task: null, rh: null, ab: null, fb: null, playing: null, bass: null, shell: sh, rulesOpen: false, chordMode: 'challenge', demoStage: null });
+    this.setState({ game: id, phase: 'intro', boss: null, task: null, rh: null, ab: null, fb: null, playing: null, bass: null, shell: sh, rulesOpen: false, chordMode: id === 'eq' ? 'practice' : 'challenge', difficulty:null, bassSelected:false, oldEqLink:false, demoStage: null });
     this.say('idle', ['Готов? Жми старт.']);
     if (!sh) this.scrollArcade();
   }
@@ -983,20 +1012,22 @@ class Component extends DCLogic {
   paused() { const s = this.state; return !!(s.shell && s.rulesOpen); }
   start = () => {
     if (!window.TM) return;
-    this.stopAll(); this.ac();
     const g = this.state.game;
+    if ((g === 'bass' ? !this.state.bassSelected : !this.state.difficulty) && !this._drill) return;
+    this.stopAll(); this.ac();
     const shared = this._shared, drill = this._drill;
     const day = shared?.day || this.dateKey();
     const seed = g === 'daily' ? TM.hash('tm-daily-' + day) >>> 0 : shared?.seed ?? crypto.getRandomValues(new Uint32Array(1))[0];
     const bpm = g === 'daily' ? 100 : this.state.bpm || 100;
-    this._round = {v:1,game:g,seed,mode:this.state.chordMode,bpm,level:this.state.bassLevel || 0,day};
+    const mode = this.state.chordMode;
+    this._round = {v:g === 'bass' ? 1 : 2,game:g,seed,mode,bpm,level:this.state.bassLevel || 0,difficulty:this.state.difficulty || 'mid',day};
     this._roundLink = drill ? null : TM_ARCADE.roundUrl(this._round);
     this.r = TM.rng(seed);
     this._misses = []; this._taskIndex = 0; this._bossIndex = 0;
     const base = { shareNote:'', bpm, abRetried:false, eqIndex:0, eqAnswer:null, eqChoice:null,  eqTried:false, eqDry:false, eqWet:false, eqPlaying:null, demoStage:g === 'rhythm' && !drill ? 'ready' : null, demoPads:0, phase: 'play', score: 0, combo: 0, maxCombo: 0, level: 1, streak: 0, right: 0, total: 0, task: null, fb: null, sel: [], marks: null, round: 0, boss: null, bossFb: null, rh: null, ab: null, abPicked: null, playing: null, di: 0, isBest: false, bursts: [], time: 60 };
     this._seen = new Set();
-    if (g === 'eq') base.eqDeck = drill ? [drill.task] : TM_EQ.deck(this.r);
-    if (g === 'daily') base.dq = this.buildDaily();
+    if (g === 'eq') base.eqDeck = drill ? [drill.task] : TM_EQ.deck(this.r,this.state.difficulty);
+    if (g === 'daily') base.dq = this.buildDaily(this.state.difficulty);
     if (g === 'ab') base.ab = drill ? {list:[drill.task],i:0} : this.buildAB();
     if (g === 'bass') { if (!window.TM_BASS) return; base.bass = this.bassSetup(); if (drill) base.bass = this.bassRound(this._lv, drill.ri, []); }
     this.setState(base, () => {
@@ -1031,11 +1062,14 @@ class Component extends DCLogic {
   markTask(t) { if (!this._seen) this._seen = new Set(); this._seen.add(this.taskKey(t)); }
   nextTask() {
     const s = this.state, g = s.game;
-    const level = g === 'fake' ? TM.oddLevel(this._taskIndex) : Math.min(4, 1 + Math.floor(this._taskIndex / 3));
+    const tier = s.difficulty;
+    const standard = Math.min(4, 1 + Math.floor(this._taskIndex / 3));
+    const level = g === 'fake' ? tier === 'easy' ? 1 : tier === 'hard' ? 3 : TM.oddLevel(this._taskIndex) :
+      tier === 'easy' ? Math.min(2,standard) : tier === 'hard' ? Math.min(4,standard+2) : standard;
     const index = this._taskIndex++;
     let task;
     const gen = () => {
-      if (g === 'fake') return TM.oddTask(index, this.r);
+      if (g === 'fake') return TM.oddTask(tier === 'easy' ? (index%8) : tier === 'hard' ? 10 + index%2 : index, this.r);
       if (g === 'kill') return TM.wrongNoteTask(level, this.r, { shuffle: true, verb: 'Какая нота не подходит к' });
       if (g === 'chord') return this.r() < 0.3 ? TM.chordNameTask(level, this.r) : TM.chordBuildTask(level, this.r, s.task && s.task.label);
     };
@@ -1048,7 +1082,7 @@ class Component extends DCLogic {
     const s = this.state, g = s.game;
     if (s.phase !== 'play') return;
     if (this._drill || (s.chordMode === 'practice' && ['kill','chord'].includes(g) && s.total >= 12)) return this.finish();
-    if (!this._drill && ['kill','chord'].includes(g) && s.total > 0 && s.total % 10 === 0 && this._bossIndex < s.total / 10) {
+    if (!this._drill && s.difficulty !== 'easy' && ['kill','chord'].includes(g) && s.total > 0 && s.total % 10 === 0 && this._bossIndex < s.total / 10) {
       this._bossIndex++; return this.startBoss();
     }
     if (g === 'fake') return s.total >= 12 ? this.finish() : this.nextTask();
@@ -1218,7 +1252,9 @@ class Component extends DCLogic {
   rhRound(boss) {
     const s = this.state;
     let target;
-    for (let i = 0; i < 25; i++) { target = this._drill?.task || TM.rhythmTask(boss ? 6 : Math.min(5,s.round+1), this.r, s.rh && s.rh.target); if (!this.seenTask(target)) break; }
+    const standard = boss ? 6 : Math.min(5,s.round+1);
+    const level = s.difficulty==='easy' ? Math.min(2,standard) : s.difficulty==='hard' ? Math.min(6,standard+2) : standard;
+    for (let i = 0; i < 25; i++) { target = this._drill?.task || TM.rhythmTask(level, this.r, s.rh && s.rh.target); if (!this.seenTask(target)) break; }
     this.markTask(target);
     this.setState({ level:Math.min(5,s.round+1), rh: this.freshRh(target, boss) });
     if (boss) { this.say('boss', ['Ритм-босс. 14 секунд.']); this.riser(); } else this.say('listen');
@@ -1338,12 +1374,13 @@ class Component extends DCLogic {
   };
 
   // DAILY
-  buildDaily() {
+  buildDaily(difficulty = 'mid') {
     const r = this.r;
+    const level = l => difficulty==='easy' ? Math.min(2,l) : difficulty==='hard' ? Math.min(4,l+1) : l;
     const uniq = (fn) => { let t; for (let i = 0; i < 25; i++) { t = fn(); if (!this.seenTask(t)) break; } this.markTask(t); return t; };
-    const N = (l) => ({ kind: 'pick', task: uniq(() => TM.wrongNoteTask(l, r)) });
-    const H = (l) => ({ kind: 'pick', task: uniq(() => TM.chordNameTask(l, r)) });
-    const R = (l) => ({ kind: 'rhythm', target: uniq(() => TM.rhythmTask(l, r)) });
+    const N = (l) => ({ kind: 'pick', task: uniq(() => TM.wrongNoteTask(level(l), r)) });
+    const H = (l) => ({ kind: 'pick', task: uniq(() => TM.chordNameTask(level(l), r)) });
+    const R = (l) => ({ kind: 'rhythm', target: uniq(() => TM.rhythmTask(level(l), r)) });
     return [N(1), N(1), N(1), N(2), R(2), N(2), H(2), N(2), N(3), R(3), N(3), H(3), N(3), N(4), R(4), H(4)];
   }
   runDaily() {
@@ -1574,7 +1611,10 @@ class Component extends DCLogic {
     ];
   }
   buildAB() {
-    const list = TM.shuffle(this.r, this.abTypes()).map((fn) => {
+    const all = this.abTypes();
+    const indices = this.state.difficulty==='easy' ? [0,1,4] : this.state.difficulty==='hard' ? [2,3,5] : null;
+    const variants = indices ? [...indices,...indices].map(i=>all[i]) : all;
+    const list = TM.shuffle(this.r, variants).map((fn) => {
       const q = fn(Math.floor(this.r() * 8) - 3);
       const yesA = this.r() < 0.5, c = yesA ? 'A' : 'B';
       return { q: q.q, A: yesA ? q.yes : q.no, B: yesA ? q.no : q.yes, correct: c, explain: q.explain(yesA ? 'А' : 'Б') };
@@ -1610,7 +1650,7 @@ class Component extends DCLogic {
     this._drill = entry;
     this._shared = null;
     const game = {pick:entry.task.wide ? 'chord' : 'fake',build:'chord',boss:'chord'}[entry.kind] || entry.kind;
-    this.setState({game,chordMode:'practice',bassLevel:entry.level ?? this.state.bassLevel}, this.start);
+    this.setState({game,chordMode:'practice',difficulty:entry.kind === 'eq' ? entry.task.level : 'mid',bassSelected:true,bassLevel:entry.level ?? this.state.bassLevel}, this.start);
   }
   stopReview() {
     if (this._reviewBus) { this._reviewBus.disconnect(); this._reviewBus=null; }
@@ -1625,7 +1665,7 @@ class Component extends DCLogic {
     this.stopAll();
     const s = this.state, g = s.game;
     const best = { ...s.best };
-    const ranked = s.chordMode === 'challenge' && !this._drill && (g !== 'daily' || this._round.day === this.dateKey());
+    const ranked = s.chordMode === 'challenge' && !this._drill && (g === 'bass' || s.difficulty === 'mid') && (g !== 'daily' || this._round.day === this.dateKey());
     const isBest = ranked && s.score > 0 && s.score > (best[g] || 0);
     if (isBest) { best[g] = s.score; localStorage.setItem('tm_best_' + g, String(s.score)); }
     const extra = {};
@@ -1850,7 +1890,7 @@ class Component extends DCLogic {
     const bgBtn = (primary, on) => ({ minHeight: sh ? 46 : 52, minWidth: 0, padding: tight ? '0 3px' : '0 8px', borderRadius: 100, fontSize: tight ? 13 : sh ? 14 : 16, letterSpacing: tight ? '-0.01em' : 0, overflow: 'hidden', fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap', border: primary ? 'none' : '1px solid ' + (on ? '#fcf7f1' : '#4a4238'), background: primary ? '#f4a582' : on ? '#fcf7f1' : 'transparent', color: primary || on ? '#1e1b16' : '#fcf7f1' });
     const bassLevels = BB ? BB.LEVELS.map((L, i) => {
       const on = (s.bassLevel || 0) === i, done = (s.bassDone || {})[L.id];
-      return { n: String(i + 1).padStart(2, '0'), title: EN ? L.title.en : L.title.ru, mark: done ? '✓ ' + done : '', pick: () => this.setState({ bassLevel: i }),
+      return { n: String(i + 1).padStart(2, '0'), on: on && !!s.bassSelected, title: EN ? L.title.en : L.title.ru, mark: done ? '✓ ' + done : '', pick: () => this.setState({ bassLevel: i, bassSelected:true }),
         style: { display: 'flex', alignItems: 'center', gap: 10, minHeight: 48, padding: '8px 14px', borderRadius: 10, cursor: 'pointer', textAlign: 'left', fontSize: 16, border: '1px solid ' + (on ? '#f4a582' : '#4a4238'), background: on ? '#f4a582' : 'transparent', color: on ? '#1e1b16' : '#fcf7f1' } };
     }) : [];
     const SHORT = {
@@ -1886,7 +1926,7 @@ class Component extends DCLogic {
     }
     const rankChips = ['daily', 'eq', 'fake', 'rhythm', 'kill', 'chord', 'ab', 'bass'].map((id) => ({ title: this.META[id].title, selected: (s.rankGame || 'daily') === id, press: () => this.loadRanking(id), style: { flex: 'none', whiteSpace: 'nowrap', padding: '8px 14px', borderRadius: 100, cursor: 'pointer', fontFamily: '"IBM Plex Mono", monospace', fontSize: 11, letterSpacing: '0.08em', border: '1px solid ' + ((s.rankGame || 'daily') === id ? '#1e1b16' : '#ead9c6'), background: (s.rankGame || 'daily') === id ? '#1e1b16' : 'transparent', color: (s.rankGame || 'daily') === id ? '#fcf7f1' : '#4a4339' } }));
     const rg = s.rankGame || 'daily';
-    const rankRule = rg === 'daily' ? 'Складываются лучшие результаты за каждый день. Чем чаще играешь, тем выше поднимаешься.' : rg === 'chord' ? 'В зачёт идёт лучший результат одной игры в режиме «На время».' : 'В зачёт идёт лучший результат за одну игру.';
+    const rankRule = rg === 'daily' ? 'Складываются лучшие результаты за каждый день. Чем чаще играешь, тем выше поднимаешься.' : rg === 'bass' ? 'В зачёт идёт лучший результат за одну игру.' : TM_ARCADE.t('В зачёт идёт лучший результат на уровне «Мидл» в режиме «Соревнование».', 'Your best Intermediate score in Competition mode counts.');
     const tabStyle = (on) => ({ padding: '10px 20px', borderRadius: 100, border: 'none', cursor: 'pointer', fontSize: 15, fontWeight: 600, background: on ? '#1e1b16' : 'transparent', color: on ? '#fcf7f1' : '#4a4339' });
     const rk = s.rank || {};
     const MONTHS = ['ЯНВАРЬ', 'ФЕВРАЛЬ', 'МАРТ', 'АПРЕЛЬ', 'МАЙ', 'ИЮНЬ', 'ИЮЛЬ', 'АВГУСТ', 'СЕНТЯБРЬ', 'ОКТЯБРЬ', 'НОЯБРЬ', 'ДЕКАБРЬ'];
@@ -1975,12 +2015,14 @@ class Component extends DCLogic {
       todayLabel: s.dailyRec ? 'сегодня: ' + fmt(s.dailyRec.score) : 'сегодня ещё нет',
       chips: ids.map((id) => ({ title: this.META[id].title, press: () => this.selectGame(id), style: chipStyle(g === id) })),
       gameTitle: this.META[g].title, gameMeta: this.META[g].meta,
-      rules: this.META[g].rules.filter(line => !practice || !(line.includes('12 секунд') || line.includes('Скорость ответа') || line.includes('Быстрый ответ'))).map((t, i) => ({ n: '0' + (i + 1), t })),
+      rules: this.META[g].rules.filter(line => (!practice || !(line.includes('12 секунд') || line.includes('Скорость ответа') || line.includes('Быстрый ответ'))) &&
+        !(s.difficulty==='easy' && ['kill','chord'].includes(g) && line.includes('босса')) &&
+        !(s.difficulty && s.difficulty!=='mid' && g==='fake' && line.startsWith('Первые восемь'))).map((t, i) => ({ n: '0' + (i + 1), t })),
       bestLabel: best ? 'Рекорд: ' + fmt(best) : 'Рекорда пока нет',
       isChord: g === 'chord',
       setChallenge: () => this.setState({ chordMode: 'challenge' }), setPractice: () => this.setState({ chordMode: 'practice' }),
       modeChallengeStyle: modeStyle(!practice), modePracticeStyle: modeStyle(practice),
-      start: this.start, exit: this.exit, exitLabel: practice ? 'Завершить' : 'Выйти',
+      start: this.start, cannotStart: g === 'bass' ? !s.bassSelected : !s.difficulty, exit: this.exit, exitLabel: practice ? 'Завершить' : 'Выйти',
       isIntro: s.phase === 'intro', isPlay: play, isOver: s.phase === 'over',
       mood, mk: s.mk, fx, line: s.line, catListening, shListeningCat,
       scoreLabel: fmt(s.score), combo: s.combo, multLabel: '×' + this.mult(s.combo),
@@ -2003,7 +2045,7 @@ class Component extends DCLogic {
       showAB, abQ: showAB ? s.ab.list[s.ab.i].q : '', abTiles, showAbNext: showAB && !!s.abPicked, abNext: this.abNext,
       explain,
       overTag: this._drill ? TM_ARCADE.t('Тренировка','Practice')+' · '+this.META[g].title : s.isBest ? 'НОВЫЙ РЕКОРД · ' + this.META[g].title : 'ИТОГ · ' + this.META[g].title,
-      overStats: g==='eq' ? [{k:'ПРАВИЛЬНО',v:s.right+' / '+s.total},{k:'ОЧКИ',v:s.score+' / '+((s.eqDeck?.length || 12)*50)}] : isBassOver ? [{ k: 'ОТЛИЧНЫХ РИСУНКОВ', v: bs.sum.great + ' / ' + lv.rounds.length }, { k: 'ОЧКИ УРОВНЯ', v: bs.sum.total + ' / ' + bs.sum.max }, { k: 'РЕКОРД', v: best ? fmt(best) : '—' }] : [{ k: 'ПРАВИЛЬНО', v: s.right + ' / ' + s.total }, { k: 'МАКС. СЕРИЯ', v: String(s.maxCombo) }, { k: 'РЕКОРД', v: best ? fmt(best) : '—' }],
+      overStats: g==='eq' ? [{k:TM_ARCADE.t('С ПЕРВОЙ ПОПЫТКИ','FIRST TRY'),v:s.right+' / '+s.total},{k:'ОЧКИ',v:s.score+' / '+((s.eqDeck?.length || TM_EQ.rounds)*TM_EQ.points)}] : isBassOver ? [{ k: 'ОТЛИЧНЫХ РИСУНКОВ', v: bs.sum.great + ' / ' + lv.rounds.length }, { k: 'ОЧКИ УРОВНЯ', v: bs.sum.total + ' / ' + bs.sum.max }, { k: 'РЕКОРД', v: best ? fmt(best) : '—' }] : [{ k: 'ПРАВИЛЬНО', v: s.right + ' / ' + s.total }, { k: 'МАКС. СЕРИЯ', v: String(s.maxCombo) }, { k: 'РЕКОРД', v: best ? fmt(best) : '—' }],
       isDailyOver, board, boardNote, boardTitle: this._lb && this._lb.game !== 'daily' ? 'ТОП МЕСЯЦА · ' + this.META[this._lb.game].title : 'ТОП ДНЯ', myBestLabel: fmt(myBest), toTopLabel, showNick, nick: s.nick,
       setNick: (e) => this.setState({ nick: e.target.value }), saveNick: this.saveNick,
       showNickSaved: isDailyOver && s.saved && !!s.nick, nickSavedLabel: 'В таблице ты — «' + (s.nick || '') + '»',
