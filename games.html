@@ -201,7 +201,7 @@
     <div class="{{ stageCls }}" style="{{ stageStyle }}">
       {{ fx }}
       <div style="{{ sideStyle }}">
-        <div style="{{ catStyle }}"><x-import component-from-global-scope="tolya-cat" from="./mascot.js" mood="{{ mood }}" pulse="{{ mk }}" hint-size="100%,100%" style="display:block; width:100%; height:100%"></x-import></div>
+        <div style="{{ catStyle }}"><x-import component-from-global-scope="tolya-cat" from="./mascot.js?v=20261203.1" mood="{{ mood }}" pulse="{{ mk }}" listenplay="{{ catListening }}" hint-size="100%,100%" style="display:block; width:100%; height:100%"></x-import></div>
         <div style="flex:1 1 170px; display:flex; flex-direction:column; gap:12px">
           <div style="position:relative; padding:12px 16px; background:#fcf7f1; color:#1e1b16; border-radius:6px; font-size:17px; font-weight:600; line-height:1.3; min-height:48px">{{ line }}</div>
           <div style="{{ hudStyle }}">
@@ -549,6 +549,9 @@
         <div style="height:4px; background:#3a342b; border-radius:2px; overflow:hidden"><div style="{{ progStyle }}"></div></div>
       </sc-if>
     </div>
+    <sc-if value="{{ shListeningCat }}" hint-placeholder-val="{{ false }}">
+      <div aria-hidden="true" style="width:34px; height:34px; flex:none; border-radius:8px; overflow:hidden"><x-import component-from-global-scope="tolya-cat" from="./mascot.js?v=20261203.1" compact="1" listenplay="{{ catListening }}" hint-size="100%,100%" style="display:block; width:100%; height:100%"></x-import></div>
+    </sc-if>
     <span style="flex:none; min-width:44px; text-align:right; font-size:20px; font-weight:800; letter-spacing:-0.02em">{{ scoreLabel }}</span>
     <sc-if value="{{ canFull }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ goFull }}" aria-label="Во весь экран" style="flex:none; width:40px; height:40px; padding:0; border-radius:100px; border:1px solid #4a4238; background:transparent; color:#d8cdbd; font-size:16px; line-height:1; cursor:pointer">⛶</button></sc-if>
     <button type="button" onClick="{{ openRules }}" aria-label="Правила" style="flex:none; width:40px; height:40px; padding:0; border-radius:100px; border:1px solid #4a4238; background:transparent; color:#d8cdbd; font-size:16px; line-height:1; cursor:pointer; font-weight:700">?</button>
@@ -1666,6 +1669,12 @@ class Component extends DCLogic {
 
     // mascot + fx
     const mood = s.mood;
+    const catListening = play && !bossActive && (
+      (showAB && !s.abPicked && !!s.playing) || (g === 'eq' && !!s.eqPlaying) ||
+      (showBass && !!s.bassPlay && !['correct', 'combo', 'wrong'].includes(mood)) ||
+      (isRh && (s.rh.count > 0 || s.rh.pos >= 0))
+    ) ? 'yes' : 'no';
+    const shListeningCat = sh && play && (['ab','eq','bass','rhythm'].includes(g) || isRh);
     const tier = bossActive ? 4 : s.combo >= 15 ? 3 : s.combo >= 10 ? 2 : s.combo >= 5 ? 1 : 0;
     const fxKids = [];
     if (tier && play) {
@@ -1973,7 +1982,7 @@ class Component extends DCLogic {
       modeChallengeStyle: modeStyle(!practice), modePracticeStyle: modeStyle(practice),
       start: this.start, exit: this.exit, exitLabel: practice ? 'Завершить' : 'Выйти',
       isIntro: s.phase === 'intro', isPlay: play, isOver: s.phase === 'over',
-      mood, mk: s.mk, fx, line: s.line,
+      mood, mk: s.mk, fx, line: s.line, catListening, shListeningCat,
       scoreLabel: fmt(s.score), combo: s.combo, multLabel: '×' + this.mult(s.combo),
       meterStyle: { height: '100%', width: meterPct + '%', background: '#f4a582', borderRadius: 3, transition: 'width .2s' },
       meterLabel: next ? 'до ×' + this.mult(next) + ': ещё ' + (next - s.combo) : '×' + this.mult(th[th.length-1]),

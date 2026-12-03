@@ -4,6 +4,19 @@
   if (customElements.get('tolya-cat')) return;
   const INK = '#1e1b16', PEACH = '#f4a582';
   const POSES = { f1: 'img/cat-f1.png', f2: 'img/cat-f2.png', f3: 'img/cat-f3.png', f4: 'img/cat-f4.png', w2: 'img/cat-w2.png', w3: 'img/cat-w3.png', w4: 'img/cat-w4.png', c2: 'img/cat-c2.png', c3: 'img/cat-c3.png', c4: 'img/cat-c4.png', b1: 'img/cat-b1.png', b2: 'img/cat-b2.png', b3: 'img/cat-b3.png', b4: 'img/cat-b4.png' };
+  const LISTEN_ART = 'img/cat-listen-v1.webp';
+  const LIFT = [[0, 35], [1, 80], [2, 70], [3, 170], [4, 190], [5, 0]];
+  const LOWER = [[6, 80], [1, 80], [7, 85]];
+  const FEEDBACK = new Set(['correct','wrong','combo','boss','bosswin','over']);
+  let listenAsset;
+  function loadListeningArt() {
+    if (!listenAsset) {
+      const image = new Image();
+      image.src = LISTEN_ART;
+      listenAsset = image.decode().then(() => true, () => false);
+    }
+    return listenAsset;
+  }
   const SEQ = {
     correct: [['f2', 160], ['f3', 0]],
     over: [['f3', 700], ['f4', 0]],
@@ -22,6 +35,16 @@
 .pose{position:absolute;inset:0;opacity:0;transform-origin:50% 92%}
 .pose img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;user-select:none;-webkit-user-drag:none;transform-origin:50% 92%}
 .wrap.old{background:transparent}
+.listen-window{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .09s linear;overflow:hidden;background:#fcf7f1}
+.listen-sheet{position:absolute;top:11.5%;left:-2%;width:104%;height:82%;background-size:400% 200%;background-repeat:no-repeat;mask-image:linear-gradient(transparent,#000 3%,#000 97%,transparent)}
+.wrap.painted .listen-window{opacity:1}
+.wrap.painted .cam,.wrap.painted .notes,.wrap.painted .eq,.wrap.painted .flash{visibility:hidden}
+:host([compact]) .wrap{border-radius:8px;background:#fcf7f1}
+:host([compact]) .cam,:host([compact]) .listen-window{width:72px;height:121.62px;left:-19px;top:-16px;right:auto;bottom:auto}
+:host([compact]) .cam{animation:none}
+:host([compact]) .pose.on.in{animation:none}
+:host([compact]) svg,:host([compact]) .flash{display:none}
+@media (prefers-reduced-motion: reduce){.listen-window{transition:none}:host([listenplay]) .s-listen .cam,:host([listenplay]) .s-listen .n,:host([listenplay]) .s-listen .bar{animation:none}}
 .pose.op img{object-fit:contain;object-position:50% 50%}
 .pose[data-p=b3] img,.pose[data-p=b4] img{object-fit:cover;object-position:50% 50%}
 .pose[data-p=f3] img{transform:scale(.97)}
@@ -109,14 +132,19 @@ svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-ev
 </svg>`;
 
   class TolyaCat extends HTMLElement {
-    static get observedAttributes() { return ['mood', 'pulse', 'loop']; }
+    static get observedAttributes() { return ['mood', 'pulse', 'loop', 'listenplay']; }
     constructor() {
       super();
       this._root = this.attachShadow({ mode: 'open' });
       const poses = Object.keys(POSES).map((k) => `<div class="pose${k.length > 2 ? ' op' : ''}" data-p="${k}"><img src="${POSES[k]}" alt=""${k === 'f1' ? '' : ' loading="lazy"'} draggable="false"/></div>`).join('');
-      this._root.innerHTML = `<style>${CSS}</style><div class="wrap s-idle"><div class="cam">${poses}</div><div class="vig"></div><div class="flash"></div>${FX}</div>`;
+      this._root.innerHTML = `<style>${CSS}</style><div class="wrap s-idle"><div class="cam">${poses}</div><div class="listen-window"><div class="listen-sheet"></div></div><div class="vig"></div><div class="flash"></div>${FX}</div>`;
       this._wrap = this._root.querySelector('.wrap');
       this._flash = this._root.querySelector('.flash');
+      this._sheet = this._root.querySelector('.listen-sheet');
+      this._motion = matchMedia('(prefers-reduced-motion: reduce)');
+      this._syncMotion = () => this._syncListening(true);
+      this._listenSerial = 0;
+      this._listenFrame = -1;
       this._poses = [...this._root.querySelectorAll('.pose')];
       this._pose = null; this._state = null;
       this._f1 = this._root.querySelector('[data-p=f1] img');
@@ -128,19 +156,92 @@ svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-ev
       this._wrap.classList.add('rd');
       requestAnimationFrame(() => this.dispatchEvent(new CustomEvent('catready', { bubbles: true, composed: true })));
     }
-    connectedCallback() { this._apply(); this._ready(); }
-    disconnectedCallback() { clearTimeout(this._lt); clearTimeout(this._wt); }
+    connectedCallback() {
+      this._apply(); this._ready();
+      if (this.hasAttribute('listenplay')) {
+        this._motion.addEventListener('change', this._syncMotion);
+        this._loadListen();
+      }
+    }
+    disconnectedCallback() {
+      clearTimeout(this._lt); clearTimeout(this._wt);
+      this._motion.removeEventListener('change', this._syncMotion);
+      this._hideListening();
+      this._listening = false;
+    }
     get mood() { return this.getAttribute('mood') || 'idle'; }
     set mood(v) { this.setAttribute('mood', String(v)); }
     get pulse() { return this.getAttribute('pulse'); }
     set pulse(v) { this.setAttribute('pulse', String(v)); }
     get loop() { return this.getAttribute('loop'); }
     set loop(v) { if (v && v !== 'false') this.setAttribute('loop', '1'); else this.removeAttribute('loop'); }
-    attributeChangedCallback() { this._apply(); }
+    get listenplay() { return this.getAttribute('listenplay') === 'yes' ? 'yes' : 'no'; }
+    set listenplay(v) { const next = v === 'yes' ? 'yes' : 'no'; if (next !== this.getAttribute('listenplay')) this.setAttribute('listenplay', next); }
+    attributeChangedCallback(name, oldValue, value) {
+      if (name === 'listenplay') {
+        if (oldValue === value || !this.isConnected) return;
+        this._motion.addEventListener('change', this._syncMotion);
+        this._loadListen();
+        this._syncListening();
+        return;
+      }
+      this._apply();
+    }
+    _loadListen() {
+      if (this._listenLoadStarted) { this._syncListening(); return; }
+      this._listenLoadStarted = true;
+      loadListeningArt().then(ready => {
+        if (!ready) return;
+        this._listenReady = true;
+        this._sheet.style.backgroundImage = 'url("' + LISTEN_ART + '")';
+        if (this.isConnected) this._syncListening(true);
+      });
+    }
+    _hideListening() {
+      clearTimeout(this._listenTimer);
+      this._listenSerial++;
+      this._listenFrame = -1;
+      delete this._sheet.dataset.frame;
+      this._wrap.classList.remove('painted');
+    }
+    _setListenFrame(frame) {
+      this._listenFrame = frame;
+      this._sheet.dataset.frame = String(frame);
+      this._sheet.style.backgroundPosition = (frame % 4) * 100 / 3 + '% ' + (frame >= 4 ? 100 : 0) + '%';
+      this._wrap.classList.add('painted');
+    }
+    _syncListening(force = false) {
+      if (!this.isConnected || !this._listenReady || this._looping) return;
+      const wanted = this.listenplay === 'yes';
+      if (!force && wanted === this._listening) return;
+      this._listening = wanted;
+      const current = this._listenFrame;
+      if (!wanted && current < 0) return;
+      clearTimeout(this._listenTimer);
+      const serial = ++this._listenSerial;
+      if (this._motion.matches) {
+        if (wanted) this._setListenFrame(5); else this._hideListening();
+        return;
+      }
+      const sequence = wanted ? LIFT : (current <= 0 ? [] : current < 3 ? LOWER.slice(1) : LOWER);
+      let i = 0;
+      const next = () => {
+        if (!this.isConnected || serial !== this._listenSerial) return;
+        if (i === sequence.length) { if (!wanted) this._hideListening(); return; }
+        const [pose, delay] = sequence[i++];
+        this._setListenFrame(pose);
+        if (delay) this._listenTimer = setTimeout(next, delay);
+      };
+      next();
+    }
     _apply() {
       if (!this._wrap) return;
       clearTimeout(this._lt); clearTimeout(this._wt);
       const m = this.mood;
+      if (this._listenFrame >= 0 && this._state !== m && FEEDBACK.has(m)) {
+        this._hideListening();
+        this._listening = false;
+      }
       this._looping = this.hasAttribute('loop');
       if (this._looping) { this._li = 0; return this._runLoop(); }
       if (SEQ[m]) return this._seq(m);
@@ -176,7 +277,7 @@ svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-ev
       if (!poseOnly) {
         const baseCls = 'wrap' + (this._looping ? ' lp' : ' old') + (this._isReady ? ' rd' : '');
         if (restart || this._state !== state) { this._wrap.className = baseCls; void this._wrap.offsetWidth; }
-        this._wrap.className = baseCls + ' s-' + (state === 'wink' ? 'idle' : state);
+        this._wrap.className = baseCls + ' s-' + (state === 'wink' ? 'idle' : state) + (this._listenFrame >= 0 ? ' painted' : '');
       }
       const changed = this._pose !== p;
       this._poses.forEach((el) => {
