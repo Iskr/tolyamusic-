@@ -264,9 +264,6 @@
 @media (prefers-reduced-motion:no-preference) {
   .tm-radio-enter .tm-radio-task { animation:tm-radio-question-in 160ms ease-out both; }
 }
-.tm-eq-summary { background:#322c25; border:1px solid #67594b; border-radius:10px; padding:8px 12px; }
-.tm-eq-summary ul { margin:4px 0 0; padding:0; list-style:none; }
-.tm-eq-summary li { display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 12px; }
 
 .tm-radio-announcement {
   position:absolute;
@@ -317,5 +314,43 @@
   .tm-radio[data-feedback=correct] .tm-radio-reaction .tm-radio-pose { animation:tm-radio-mascot-hop 450ms ease-out both; }
   .tm-radio[data-feedback=incorrect] .tm-radio-reaction .tm-radio-pose { animation:tm-radio-mascot-tilt 390ms ease-out both; }
 }
-.tm-eq-theory-links { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
-.tm-eq-theory-links a[data-suggested=true] { color:#2c2320; background:#f6d2a2; border-color:#c99468; }
+
+.tm-radio-result {
+  width:min(100%,760px);
+  margin:0 auto;
+  padding:clamp(10px,2.4vw,22px);
+  border:1px solid #ddcfc1;
+  border-radius:16px;
+  background:#fffaf3;
+  color:#33292e;
+  gap:10px;
+}
+.tm-radio-result-head {
+  display:grid;
+  grid-template-columns:clamp(70px,19vw,145px) minmax(0,1fr);
+  align-items:center;
+  gap:12px;
+}
+.tm-radio-result-head img { width:100%; height:auto; }
+.tm-radio-result-head h2 { margin:4px 0; line-height:1.12; font-size:clamp(19px,4vw,31px); }
+.tm-radio-result-head p,.tm-radio-misses p { margin:0; }
+.tm-radio-result-count { color:#744630; font-weight:750; font-size:14px; }
+.tm-radio-result-actions { display:flex; flex-wrap:wrap; gap:6px; }
+.tm-lesson.tm-radio-result .tm-radio-result-link,
+.tm-lesson.tm-radio-result .tm-radio-result-actions button {
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
+  padding:5px 11px;
+  border-color:#bb9c86;
+  background:#fffdf9;
+  color:#432c25;
+  font-size:14px;
+  font-weight:700;
+}
+.tm-lesson.tm-radio-result .tm-radio-result-link.theory { background:#874a37; border-color:#874a37; color:#fffaf3; }
+.tm-lesson.tm-radio-result .tm-radio-result-link:focus-visible,
+.tm-lesson.tm-radio-result .tm-radio-result-actions button:focus-visible { outline:2px solid #8b4a35; outline-offset:2px; }
+.tm-radio-result .tm-radio-misses,
+.tm-radio-result .tm-radio-misses details { padding:6px 0; border-color:#e4d5c7; }
+.tm-radio-result .tm-radio-misses button { background:#f7ede2; color:#432c25; }
