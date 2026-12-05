@@ -29,9 +29,33 @@ window.TM_EQ = (() => {
       return {level,hz,choices};
     });
   }
+  const startingStep = 1;
+  const maxStep = 4;
+  const streakToAdvance = 3;
+  function progression(step, streak, correct) {
+    if (!correct) return {eqStep:Math.max(0,step-1),eqStreak:0};
+    if (streak + 1 === streakToAdvance) return {eqStep:Math.min(maxStep,step+1),eqStreak:0};
+    return {eqStep:step,eqStreak:streak+1};
+  }
+  function adaptiveTask(random, level, step, previous) {
+    if (level === 'hard') {
+      let hz = Math.round(90 * Math.pow(9500 / 90, random()));
+      if (previous && octaves(hz,previous.hz) < .45) hz = Math.round(hz < 950 ? hz * 2 : hz / 2);
+      return {level,hz,choices:null,tolerance:[.5,.42,1/3,.28,.23][step]};
+    }
+    const easy = level === 'easy';
+    const count = easy ? 3 : 4;
+    const spacing = (easy ? [2.5,2.15,1.85,1.5,1.2] : [1.95,1.65,1.25,.9,.58])[step];
+    const offset = (count - 1) * spacing;
+    const start = Math.log2(80) + random() * (Math.log2(11000 / 80) - offset);
+    const choices = Array.from({length:count}, (_, i) => Math.round(2 ** (start + i * spacing) / 10) * 10);
+    const pool = choices.filter(hz => hz !== previous?.hz);
+    return {level,hz:pool[Math.floor(random() * pool.length)],choices};
+  }
+
   function matches(task, answer) {
     if (!Number.isFinite(answer) || answer <= 0) return false;
-    return task.level === 'hard' ? octaves(answer, task.hz) <= tolerance + 1e-9 : answer === task.hz;
+    return task.level === 'hard' ? octaves(answer, task.hz) <= (task.tolerance ?? tolerance) + 1e-9 : answer === task.hz;
   }
   function stop(game) {
     const voice = game._eqVoice;
@@ -66,5 +90,5 @@ window.TM_EQ = (() => {
     source.stop(end+.004);
     game.setState({eqPlaying:useReference ? 'reference' : 'target'});
   }
-  return {levels,min,max,steps,position,fromStep,octaves,tolerance,points,rounds,reference,deck,matches,play,stop};
+  return {levels,min,max,steps,position,fromStep,octaves,tolerance,points,rounds,reference,deck,adaptiveTask,progression,startingStep,matches,play,stop};
 })();
