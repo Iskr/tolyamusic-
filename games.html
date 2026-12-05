@@ -6,12 +6,12 @@
 <meta name="description" content="Восемь музыкальных игр для тренировки слуха, ритма и гармонии. Играй, сравнивай результаты и делись играми с друзьями.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="./scores.js"></script>
-<script src="./eq.js?v=20261203.4"></script>
-<script src="./arcade.js?v=20261204.1"></script>
+<script src="./eq.js?v=20261205.5"></script>
+<script src="./arcade.js?v=20261205.10"></script>
 <script src="./support.js"></script>
 <link rel="stylesheet" href="./site.css">
-<link rel="stylesheet" href="./game-flow.css?v=20261204.1">
-<script defer src="./i18n-games.js?v=20261203.4"></script>
+<link rel="stylesheet" href="./game-flow.css?v=20261205.10">
+<script defer src="./i18n-games.js?v=20261205.9"></script>
 <script defer src="./i18n.js"></script>
 </head>
 <body>
@@ -72,21 +72,12 @@
   .tm-eq-audio button[data-playing=true]{outline:2px solid #f4a582;outline-offset:-3px;}
   .tm-eq-play button.tm-eq-submit:not(:disabled){background:#f4a582;color:#211d18;font-weight:700;}
    .tm-eq-play button.tm-eq-center{padding:3px 8px;border-style:dashed;background:transparent;justify-self:start;font-size:12px;}
-  .tm-eq-play details.tm-eq-hint{background:#262f30;border:1px dashed #8ea9a8;border-radius:8px;color:#dce8e3;padding:5px 8px;font-size:12px;}
-  .tm-eq-play details.tm-eq-hint small{display:block;color:#dce8e3;padding-top:4px;}
   .tm-eq-value {font-family:'IBM Plex Mono',monospace;font-size:12px;}
   .tm-eq-track{position:relative;margin:18px 12px 13px;height:17px;border-top:2px solid #aa9a86;}
   .tm-eq-track input{position:absolute;inset:-23px -9px auto;width:calc(100% + 18px);height:44px;margin:0;cursor:ew-resize;background:transparent;}
   .tm-eq-track input:focus-visible{outline:2px solid #f4a582;outline-offset:1px;}
   .tm-eq-tick{position:absolute;top:11px;transform:translateX(-50%);color:#e4d6c6;font:10px 'IBM Plex Mono',monospace;pointer-events:none;}
   .tm-eq-tick:before{content:"";position:absolute;left:50%;top:-10px;width:1px;height:7px;background:#aa9a86;}
-  .tm-eq-marker{position:absolute;z-index:1;width:12px;height:12px;transform:translateX(-50%);display:block;}
-  .tm-eq-marker.answer{top:-14px;border:2px solid #fcf7f1;border-radius:50%;background:#26221c;}
-  .tm-eq-marker.target{top:-6px;background:#f4a582;transform:translateX(-50%) rotate(45deg);width:10px;height:10px;}
-  .tm-eq-result{display:grid;gap:4px;}
-  .tm-eq-legend{display:flex;flex-wrap:wrap;gap:8px 12px;font-size:12px;padding-top:2px;}
-  .tm-eq-legend .answer:before{content:"○ ";color:#fcf7f1;}
-  .tm-eq-legend .target:before{content:"◆ ";color:#f4a582;}
   .tm-start:disabled{opacity:.55;cursor:not-allowed!important;}
   @media(max-width:460px){.tm-eq-levels button{flex-direction:column;align-items:flex-start;}
     .tm-eq-levels button strong{font-size:13px;}
@@ -110,6 +101,7 @@
     <a href="./index.html#pricing" style="color:#6b6255">Стоимость</a>
     <a href="./index.html#contact" style="color:#6b6255">Контакты</a>
     <a href="#games" style="color:#b9542c">Игры</a>
+    <a href="./theory.html">Теория</a>
   </nav>
   <div class="tm-header-actions">
     <button type="button" class="tm-lang" onClick="{{ switchLanguage }}" aria-label="{{ languageLabel }}" title="{{ languageLabel }}">{{ otherLanguage }}</button>
@@ -525,14 +517,14 @@
 <sc-if value="{{ pickOpen }}" hint-placeholder-val="{{ false }}">
   <dialog id="tm-difficulty" class="tm-difficulty" aria-labelledby="tm-difficulty-title">
     <article class="{{ pickerLayoutClass }}">
+      <header class="tm-difficulty-head">
+        <div><div class="tm-difficulty-game">{{ gameTitle }}</div><h2 id="tm-difficulty-title">{{ pickerTitle }}</h2></div>
+        <button type="button" class="tm-difficulty-close" onClick="{{ closePicker }}" aria-label="Закрыть выбор сложности">×</button>
+      </header>
       <aside class="tm-difficulty-cat" aria-hidden="true">
         <x-import component-from-global-scope="tolya-cat" from="./mascot.js?v=20261203.2" mood="idle" hint-size="100%,100%" style="display:block;width:100%;height:100%"></x-import>
       </aside>
       <div class="tm-difficulty-main">
-        <header class="tm-difficulty-head">
-          <div><div class="tm-difficulty-game">{{ gameTitle }}</div><h2 id="tm-difficulty-title">{{ pickerTitle }}</h2></div>
-          <button type="button" class="tm-difficulty-close" onClick="{{ closePicker }}" aria-label="Закрыть выбор сложности">×</button>
-        </header>
         <sc-if value="{{ pickerOnPhone }}"><p id="tm-picker-instructions" class="tm-difficulty-note tm-picker-instructions">{{ pickerInstruction }}</p></sc-if>
         {{ setupPanel }}
         <sc-if value="{{ isBass }}" hint-placeholder-val="{{ false }}">
@@ -575,7 +567,7 @@
 <sc-if value="{{ shellOn }}" hint-placeholder-val="{{ false }}">
 <div class="{{ shellClass }}" style="{{ shellStyle }}">
   {{ fx }}
-  <div style="display:flex; align-items:center; gap:8px; min-width:0; position:relative; z-index:3">
+  <div class="tm-shell-toolbar" style="display:flex; align-items:center; gap:8px; min-width:0; position:relative; z-index:3">
     <button class="tm-shell-icon" type="button" onClick="{{ shClose }}" aria-label="{{ shCloseLabel }}" style="flex:none; width:40px; height:40px; padding:0; border-radius:100px; border:1px solid #4a4238; background:transparent; color:#d8cdbd; font-size:16px; line-height:1; cursor:pointer">✕</button>
     <span style="flex:0 1 auto; max-width:34%; font-size:15px; font-weight:800; letter-spacing:-0.01em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis">{{ gameTitle }}</span>
     <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:4px">
@@ -779,7 +771,7 @@ class Component extends DCLogic {
   };
 
   META = {
-    eq: { title: 'УГАДАЙ ЧАСТОТУ', meta: '12 заданий · без таймера', rules: ['Послушай неизвестный тон и сравни его высоту с опорным тоном 440 Гц.', 'Выбери один из вариантов или укажи частоту на шкале. На уровне «Гений» допуск ±⅓ октавы.'] },
+    eq: { title: 'УГАДАЙ ЧАСТОТУ', meta: '12 заданий · без таймера', rules: ['Послушай неизвестный тон и сравни его высоту с опорным тоном 440 Гц.', 'Выбери один из вариантов или укажи частоту на шкале. После трёх верных ответов подряд станет сложнее, после ошибки — проще.'] },
     fake: { title: 'ЛИШНЯЯ НОТА', meta: '12 заданий · без таймера', rules: ['Слушай образец и варианты. Выбери звук, которого не было в образце.', 'Первые восемь заданий — с одним опорным звуком. Потом появятся два звука и трезвучие.'] },
     rhythm: { title: 'РИТМ-БОМБА', meta: '6 раундов · ≈ 2–3 мин', rules: ['Сначала отсчёт, потом ритм. Он прозвучит дважды.', 'Сетка — один такт: четыре четверти по четыре шага. Счёт «1 e & a, 2 e & a…»: цифра — сильная доля, «&» — полусильная, «e» и «a» — слабые.', 'На компьютере шаги подписаны «четверть.часть»: 2.3 — третий шаг второй четверти. Подробнее — в памятке под сеткой.', 'После ритма есть 12 секунд, чтобы отметить удары. Пока ритм играет повторно, таймер стоит. Темп выбирай перед стартом.', 'Четвёртый рисунок — ритм-босс.'] },
     kill: { title: 'НОТНЫЙ ТИР', meta: '60 сек на раунд', rules: ['Наборы нот идут один за другим без пауз.', 'Бей ноту, которая не подходит к аккорду или гамме.', 'Быстрый ответ — больше очков. Ошибка: −100, сброс серии и вторая попытка.', 'Каждое десятое задание открывает босса, таймер ждёт.'] },
@@ -1094,12 +1086,21 @@ class Component extends DCLogic {
     const bpm = g === 'daily' ? 100 : this.state.bpm || 100;
     const mode = this.state.chordMode;
     this._round = {v:g === 'bass' ? 1 : 2,game:g,seed,mode,bpm,level:this.state.bassLevel || 0,difficulty:this.state.difficulty || 'mid',day};
-    this._roundLink = drill ? null : TM_ARCADE.roundUrl(this._round);
+    const adaptiveEq = g === 'eq' && !shared && !drill;
+    this._roundLink = drill || adaptiveEq ? null : TM_ARCADE.roundUrl(this._round);
     this.r = TM.rng(seed);
     this._misses = []; this._taskIndex = 0; this._bossIndex = 0;
-    const base = { shareNote:'', bpm, abRetried:false, eqIndex:0, eqAnswer:null, eqChoice:null,  eqTried:false, eqDry:false, eqWet:false, eqPlaying:null, demoStage:null, demoPads:0, phase: 'play', score: 0, combo: 0, maxCombo: 0, level: 1, streak: 0, right: 0, total: 0, task: null, fb: null, sel: [], marks: null, round: 0, boss: null, bossFb: null, rh: null, ab: null, abPicked: null, playing: null, di: 0, isBest: false, bursts: [], time: 60 };
+    const base = { shareNote:'', bpm, abRetried:false, eqIndex:0, eqAnswer:null, eqChoice:null,  eqDry:false, eqPlaying:null, demoStage:null, demoPads:0, phase: 'play', score: 0, combo: 0, maxCombo: 0, level: 1, streak: 0, right: 0, total: 0, task: null, fb: null, sel: [], marks: null, round: 0, boss: null, bossFb: null, rh: null, ab: null, abPicked: null, playing: null, di: 0, isBest: false, bursts: [], time: 60 };
     this._seen = new Set();
-    if (g === 'eq') base.eqDeck = drill ? [drill.task] : TM_EQ.deck(this.r,this.state.difficulty);
+    if (g === 'eq') {
+      base.eqAdaptive = adaptiveEq;
+      base.eqStep = TM_EQ.startingStep;
+      base.eqStreak = 0;
+      base.eqCount = drill ? 1 : TM_EQ.rounds;
+      base.eqDeck = drill ? [drill.task] : adaptiveEq
+        ? [TM_EQ.adaptiveTask(this.r,this.state.difficulty,base.eqStep)]
+        : TM_EQ.deck(this.r,this.state.difficulty);
+    }
     if (g === 'daily') base.dq = this.buildDaily(this.state.difficulty);
     if (g === 'ab') base.ab = drill ? {list:[drill.task],i:0} : this.buildAB();
     if (g === 'bass') { if (!window.TM_BASS) return; base.bass = this.bassSetup(); if (drill) base.bass = this.bassRound(this._lv, drill.ri, []); }
@@ -1732,7 +1733,7 @@ class Component extends DCLogic {
     this.stopAll();
     const s = this.state, g = s.game;
     const best = { ...s.best };
-    const ranked = s.chordMode === 'challenge' && !this._drill && (g === 'bass' || s.difficulty === 'mid') && (g !== 'daily' || this._round.day === this.dateKey());
+    const ranked = s.chordMode === 'challenge' && !this._drill && (g !== 'eq' || !s.eqAdaptive) && (g === 'bass' || s.difficulty === 'mid') && (g !== 'daily' || this._round.day === this.dateKey());
     const isBest = ranked && s.score > 0 && s.score > (best[g] || 0);
     if (isBest) { best[g] = s.score; localStorage.setItem('tm_best_' + g, String(s.score)); }
     const extra = {};
@@ -1781,7 +1782,8 @@ class Component extends DCLogic {
       (showBass && !!s.bassPlay && !['correct', 'combo', 'wrong'].includes(mood)) ||
       (isRh && (s.rh.count > 0 || s.rh.pos >= 0))
     ) ? 'yes' : 'no';
-    const shListeningCat = sh && play && (['ab','eq','bass','rhythm'].includes(g) || isRh);
+    const radioPlay = play && g === 'eq';
+    const shListeningCat = sh && play && (['ab','bass','rhythm'].includes(g) || isRh);
     const tier = bossActive ? 4 : s.combo >= 15 ? 3 : s.combo >= 10 ? 2 : s.combo >= 5 ? 1 : 0;
     const fxKids = [];
     if (tier && play) {
@@ -1808,7 +1810,7 @@ class Component extends DCLogic {
     else if (g === 'bass' && showBass) { const n = this._lv.rounds.length; progLabel = 'РАУНД'; progValue = s.bass.ri + 1 + '/' + n; progPct = ((s.bass.ri + (s.bass.first ? 1 : 0)) / n) * 100; }
     else if (g === 'daily' && s.dq) { progValue = s.di + 1 + '/' + s.dq.length; progPct = (s.di / s.dq.length) * 100; }
 
-    if (g === 'eq' && s.eqDeck) { progLabel='ВОПРОС'; progValue=(s.eqIndex+1)+'/'+s.eqDeck.length; progPct=100*s.eqIndex/s.eqDeck.length; }
+    if (g === 'eq' && s.eqDeck) { progLabel='ВОПРОС'; progValue=(s.eqIndex+1)+'/'+s.eqCount; progPct=100*s.eqIndex/s.eqCount; }
     if (g === 'rhythm' && s.demoStage) { progLabel='РАЗМИНКА'; progValue=''; progPct=0; }
     if (this._drill && play) {progLabel='ТРЕНИРОВКА'; progValue='1/1';progPct=0;}
     // pick options
@@ -2044,15 +2046,15 @@ class Component extends DCLogic {
       pianoStyle: { position: 'relative', width: '100%', maxWidth: 760, height: 'clamp(140px,22vw,200px)', userSelect: 'none' },
       mobOpen: false, openShell: this.openShell,
       // мобильная landscape-оболочка (общая для всех игр)
-      shellClass: 'tm-shell' + (land ? '' : ' tm-shell-portrait') + (isRh && land ? ' tm-shell-rhythm' : showBass && land ? ' tm-shell-bass' : ''),
+      shellClass: 'tm-shell' + (radioPlay ? ' tm-shell-radio' : '') + (land ? '' : ' tm-shell-portrait') + (isRh && land ? ' tm-shell-rhythm' : showBass && land ? ' tm-shell-bass' : ''),
       shellOn: sh && (land || !play), portraitResult:sh && !land && !play,
       resultsRotate:TM_ARCADE.t('Для следующего раунда поверни телефон горизонтально.','Turn your phone sideways for the next round.'), rulesOpen: sh && land && !!s.rulesOpen, canFull,
       closeShell: this.closeShell, openRules: this.openRules, closeRules: this.closeRules, goFull: this.goFull,
       shClose: play ? this.exit : this.closeShell, shCloseLabel: play ? 'Выйти из раунда' : 'Закрыть игру',
-      shellStyle: { position: 'fixed', top: 0, right: 0, bottom: 0, left: 0, zIndex: 1000, display: 'grid', gridTemplateRows: '44px minmax(0,1fr)', gap: 8, padding: 'max(6px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left))', background: '#1e1b16', color: '#fcf7f1', overflow: 'hidden', overscrollBehavior: 'none', touchAction: 'manipulation' },
-      shBodyStyle: { display: 'grid', gridTemplateColumns: !land ? '1fr' : 'minmax(0,1fr) ' + railW + 'px', gridTemplateRows: !land ? 'minmax(0,1fr) auto' : 'minmax(0,1fr)', gap: 10, minHeight: 0, minWidth: 0 },
+      shellStyle: { position: 'fixed', top: 0, right: 0, bottom: 0, left: 0, zIndex: 1000, display: 'grid', gridTemplateRows: radioPlay ? '40px minmax(0,1fr)' : '44px minmax(0,1fr)', gap: radioPlay ? 4 : 8, padding: 'max(6px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left))', background: radioPlay ? '#fffaf4' : '#1e1b16', color: radioPlay ? '#33292e' : '#fcf7f1', overflow: 'hidden', overscrollBehavior: 'none', touchAction: 'manipulation' },
+      shBodyStyle: { display: 'grid', gridTemplateColumns: radioPlay || !land ? '1fr' : 'minmax(0,1fr) ' + railW + 'px', gridTemplateRows: !land ? 'minmax(0,1fr) auto' : 'minmax(0,1fr)', gap: 10, minHeight: 0, minWidth: 0 },
       shMainStyle: { minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', gap: 8, overflowY: 'auto', position: 'relative', zIndex: 2 },
-      shRailStyle: { overflowY: 'auto', maxHeight: land ? '100%' : '34dvh', minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', gap: 8, position: 'relative', zIndex: 2 },
+      shRailStyle: { display: radioPlay ? 'none' : 'flex', overflowY: 'auto', maxHeight: land ? '100%' : '34dvh', minWidth: 0, minHeight: 0, flexDirection: 'column', gap: 8, position: 'relative', zIndex: 2 },
       shMeta: g === 'daily' || g === 'ab' || g === 'bass' || g === 'eq' ? '' : (s.combo ? 'СЕРИЯ ' + s.combo + ' · ×' + this.mult(s.combo) + ' · ' : '') + 'УР. ' + s.level,
       shShort: SHORT[g] || this.META[g].rules[0],
       bossLine: s.boss ? s.boss.steps.join(' ') : '',
@@ -2117,7 +2119,7 @@ class Component extends DCLogic {
       showAB, abQ: showAB ? s.ab.list[s.ab.i].q : '', abTiles, showAbNext: showAB && !!s.abPicked, abNext: this.abNext,
       explain,
       overTag: this._drill ? TM_ARCADE.t('Тренировка','Practice')+' · '+this.META[g].title : s.isBest ? 'НОВЫЙ РЕКОРД · ' + this.META[g].title : 'ИТОГ · ' + this.META[g].title,
-      overStats: g==='eq' ? [{k:TM_ARCADE.t('С ПЕРВОЙ ПОПЫТКИ','FIRST TRY'),v:s.right+' / '+s.total},{k:'ОЧКИ',v:s.score+' / '+((s.eqDeck?.length || TM_EQ.rounds)*TM_EQ.points)}] : isBassOver ? [{ k: 'ОТЛИЧНЫХ РИСУНКОВ', v: bs.sum.great + ' / ' + lv.rounds.length }, { k: 'ОЧКИ УРОВНЯ', v: bs.sum.total + ' / ' + bs.sum.max }, { k: 'РЕКОРД', v: best ? fmt(best) : '—' }] : [{ k: 'ПРАВИЛЬНО', v: s.right + ' / ' + s.total }, { k: 'МАКС. СЕРИЯ', v: String(s.maxCombo) }, { k: 'РЕКОРД', v: best ? fmt(best) : '—' }],
+      overStats: g==='eq' ? [{k:TM_ARCADE.t('С ПЕРВОЙ ПОПЫТКИ','FIRST TRY'),v:s.right+' / '+s.total},{k:'ОЧКИ',v:s.score+' / '+((s.eqCount || TM_EQ.rounds)*TM_EQ.points)}] : isBassOver ? [{ k: 'ОТЛИЧНЫХ РИСУНКОВ', v: bs.sum.great + ' / ' + lv.rounds.length }, { k: 'ОЧКИ УРОВНЯ', v: bs.sum.total + ' / ' + bs.sum.max }, { k: 'РЕКОРД', v: best ? fmt(best) : '—' }] : [{ k: 'ПРАВИЛЬНО', v: s.right + ' / ' + s.total }, { k: 'МАКС. СЕРИЯ', v: String(s.maxCombo) }, { k: 'РЕКОРД', v: best ? fmt(best) : '—' }],
       isDailyOver, board, boardNote, boardTitle: this._lb && this._lb.game !== 'daily' ? 'ТОП МЕСЯЦА · ' + this.META[this._lb.game].title : 'ТОП ДНЯ', myBestLabel: fmt(myBest), toTopLabel, showNick, nick: s.nick,
       setNick: (e) => this.setState({ nick: e.target.value }), saveNick: this.saveNick,
       showNickSaved: isDailyOver && s.saved && !!s.nick, nickSavedLabel: 'В таблице ты — «' + (s.nick || '') + '»',

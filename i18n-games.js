@@ -14,7 +14,7 @@
   "АККОРДОВЫЙ ЗАБЕГ": "CHORD RUSH",
   "12 заданий · без таймера": "12 tasks · untimed",
   "Сравни варианты с образцом и найди лишний звук.": "Compare the choices with the example and find the odd sound.",
-  "Выбери один из вариантов или укажи частоту на шкале. На уровне «Гений» допуск ±⅓ октавы.": "Choose an answer or mark the frequency on the scale. Expert tolerance: ±⅓ octave.",
+  "Выбери один из вариантов или укажи частоту на шкале. После трёх верных ответов подряд станет сложнее, после ошибки — проще.": "Choose an answer or mark the frequency on the scale. Three correct answers in a row raise the difficulty. A miss lowers it.",
   "Слушай образец и варианты. Выбери звук, которого не было в образце.": "Listen to the example and the choices. Pick the sound missing from the example.",
   "Первые восемь заданий — с одним опорным звуком. Потом появятся два звука и трезвучие.": "The first eight tasks have one reference tone, followed by pairs and triads.",
   "Слушай образец и найди лишний звук. 12 заданий.": "Listen to the example and find the odd sound. 12 tasks."
@@ -218,3 +218,5 @@
     [/^([\d.]+) с$/, (m) => m[1] + ' s'],
   );
 })();
+
+window.TM_DICT['Теория'] = 'Theory';

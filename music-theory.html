@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Музыкальная теория — Толя Музыка</title>
+  <link rel="stylesheet" href="./site.css">
+  <link rel="stylesheet" href="./theory.css?v=3">
+  <script defer src="./theory.js?v=2"></script>
+  <script defer src="./i18n.js"></script>
+</head>
+<body class="theory-page">
+  <header class="theory-site-header">
+    <a class="theory-brand" href="./index.html">Tolya<span>•</span>Music</a>
+    <nav aria-label="Разделы сайта"><a href="./index.html">Главная</a><a href="./theory.html">Все главы</a></nav>
+    <button type="button" class="tm-lang" hidden></button>
+  </header>
+  <main class="theory">
+    <header class="theory-intro">
+      <div>
+        <h1>Музыкальная теория</h1>
+        <p>Частоты на слух</p>
+      </div>
+      <img src="./img/theory-scientist.webp" alt="" width="160" height="160">
+    </header>
+    <nav class="theory-tabs" aria-label="Карточки о частотах">
+      <a href="#basics">Герцы и октавы</a> <a href="#reference">Ля = 440 Гц</a> <a href="#low">Ниже 220 Гц</a> <a href="#mid">220–880 Гц</a> <a href="#high">Выше 880 Гц</a>
+    </nav>
+    <div class="theory-cards">
+    <article id="basics" class="theory-slide" aria-labelledby="title-basics">
+      <header class="theory-slide-head">
+        <div>
+          <p class="theory-range">Герцы и октавы</p>
+          <h2 id="title-basics" tabindex="-1">Что такое частота</h2>
+        </div>
+        <div class="theory-object" aria-hidden="true"></div>
+      </header>
+      <div class="theory-notes">
+        <p>Звук начинается с колебания. Например, струна отклоняется в одну сторону, возвращается и повторяет движение. Один полный повтор — один цикл. Частота показывает, сколько таких циклов происходит за секунду. Один цикл в секунду — это 1 герц (Гц). Считаем за секунду, чтобы сравнивать высоту коротких и длинных звуков по одной мерке.</p>
+        <p>У чистого тона больше колебаний в секунду — выше звук. Если удвоить частоту, высота поднимется на октаву, а название ноты останется тем же. 55 → 110 → 220 → 440 → 880 Гц — это пять разных ля. Деление частоты пополам даёт октаву вниз.</p>
+      </div>
+      <div class="theory-listen">
+        <h3>Послушать примеры</h3>
+        <div class="theory-tones">
+          <button type="button" data-frequency="55"><strong>55 Гц</strong><span>Ля (A1)</span></button>
+<button type="button" data-frequency="110"><strong>110 Гц</strong><span>Ля (A2)</span></button>
+<button type="button" data-frequency="220"><strong>220 Гц</strong><span>Ля (A3)</span></button>
+<button type="button" data-frequency="440"><strong>440 Гц</strong><span>Ля (A4)</span></button>
+<button type="button" data-frequency="880"><strong>880 Гц</strong><span>Ля (A5)</span></button>
+        </div>
+      </div>
+      <aside class="theory-practice">
+        <h3>Практика дома</h3>
+        <p>Сыграй 220 и 440 Гц, затем 440 и 880 Гц. В обоих случаях переход на слух — одна октава, хотя разница в герцах разная. Если телефон едва воспроизводит 55 Гц, начни со 110 или 220 Гц.</p>
+      </aside>
+      <nav class="theory-pagination"><a href="./theory.html">‹ Все главы</a><a href="#reference">Следующая карточка ›</a></nav>
+    </article>
+    <article id="reference" class="theory-slide" aria-labelledby="title-reference">
+      <header class="theory-slide-head">
+        <div>
+          <p class="theory-range">Ля = 440 Гц</p>
+          <h2 id="title-reference" tabindex="-1">Ориентир для слуха</h2>
+        </div>
+        <div class="theory-object" aria-hidden="true"></div>
+      </header>
+      <div class="theory-notes">
+        <p>При стандартной настройке ля первой октавы (A4) звучит на 440 Гц. Это опорная нота: музыканты могут настроиться по ней, чтобы играть вместе.</p>
+        <p>В игре 440 Гц — точка сравнения. Человеческое ухо обычно наиболее чувствительно примерно между 2 и 5 кГц. Высота тона и громкость — разные свойства.</p>
+      </div>
+      <div class="theory-listen">
+        <h3>Послушать примеры</h3>
+        <div class="theory-tones">
+          <button type="button" data-frequency="220"><strong>220 Гц</strong><span>Ля ниже</span></button>
+<button type="button" data-frequency="440"><strong>440 Гц</strong><span>Опорная ля</span></button>
+<button type="button" data-frequency="880"><strong>880 Гц</strong><span>Ля выше</span></button>
+        </div>
+      </div>
+      <aside class="theory-practice">
+        <h3>Практика дома</h3>
+        <p>Послушай три ля. Напой среднюю, затем попробуй спеть ту же ноту ниже и выше. Сравни высоту звуков при удобной громкости.</p>
+      </aside>
+      <nav class="theory-pagination"><a href="#basics">‹ Предыдущая карточка</a><a href="#low">Следующая карточка ›</a></nav>
+    </article>
+    <article id="low" class="theory-slide" aria-labelledby="title-low">
+      <header class="theory-slide-head">
+        <div>
+          <p class="theory-range">Ниже 220 Гц</p>
+          <h2 id="title-low" tabindex="-1">Низкие частоты</h2>
+        </div>
+        <div class="theory-object" aria-hidden="true"></div>
+      </header>
+      <div class="theory-notes">
+        <p>В низком звуке ищи гул, пульсацию или ощущение вибрации. Знакомые примеры — гул холодильника и низкая составляющая звука стиральной машины при отжиме.</p>
+        <p>Около 20 Гц начинается нижняя граница типичного слухового диапазона. У самой границы тон бывает трудно услышать. Низкие звуки могут быть гармоническими, если у них есть основная частота и её кратные.</p>
+      </div>
+      <div class="theory-listen">
+        <h3>Послушать примеры</h3>
+        <div class="theory-tones">
+          <button type="button" data-frequency="80"><strong>80 Гц</strong><span>Глубокий тон</span></button>
+<button type="button" data-frequency="160"><strong>160 Гц</strong><span>Тон повыше</span></button>
+<button type="button" data-frequency="440"><strong>440 Гц</strong><span>Опорная ля</span></button>
+        </div>
+      </div>
+      <aside class="theory-practice">
+        <h3>Практика дома</h3>
+        <p>Наклей стикеры на пять знакомых предметов. На каждом подпиши, слышишь ли ты гул, пульсацию или дребезг. Затем найди самый низкий устойчивый звук и сравни его на слух со 160 Гц.</p>
+      </aside>
+      <nav class="theory-pagination"><a href="#reference">‹ Предыдущая карточка</a><a href="#mid">Следующая карточка ›</a></nav>
+    </article>
+    <article id="mid" class="theory-slide" aria-labelledby="title-mid">
+      <header class="theory-slide-head">
+        <div>
+          <p class="theory-range">220–880 Гц</p>
+          <h2 id="title-mid" tabindex="-1">Нижняя середина и середина</h2>
+        </div>
+        <div class="theory-object" aria-hidden="true"></div>
+      </header>
+      <div class="theory-notes">
+        <p>Прислушайся к жужжанию электрической зубной щётки, ровному звуку вентилятора или протяжному «а». В щётке и вентиляторе слышны мотор, вибрация корпуса и их обертоны.</p>
+        <p>У бытового звука часто несколько частот. Самый высокий пик на спектре может оказаться обертоном. Частота щётки зависит от модели и режима, поэтому её удобно измерить у себя дома.</p>
+      </div>
+      <div class="theory-listen">
+        <h3>Послушать примеры</h3>
+        <div class="theory-tones">
+          <button type="button" data-frequency="250"><strong>250 Гц</strong><span>Нижняя середина</span></button>
+<button type="button" data-frequency="440"><strong>440 Гц</strong><span>Опорная ля</span></button>
+<button type="button" data-frequency="650"><strong>650 Гц</strong><span>Выше ля</span></button>
+        </div>
+      </div>
+      <aside class="theory-practice">
+        <h3>Практика дома</h3>
+        <p>На пяти домашних предметах отметь звуки, которые можно напеть. Выбери один устойчивый звук. Сравни его с 440 Гц. Если есть анализатор спектра, запиши частоту заметного пика и режим прибора.</p>
+      </aside>
+      <nav class="theory-pagination"><a href="#low">‹ Предыдущая карточка</a><a href="#high">Следующая карточка ›</a></nav>
+    </article>
+    <article id="high" class="theory-slide" aria-labelledby="title-high">
+      <header class="theory-slide-head">
+        <div>
+          <p class="theory-range">Выше 880 Гц</p>
+          <h2 id="title-high" tabindex="-1">Верхний диапазон игры</h2>
+        </div>
+        <div class="theory-object" aria-hidden="true"></div>
+      </header>
+      <div class="theory-notes">
+        <p>Пик микроволновки, сигнал холодильника и свист чайника помогают запомнить ощущение высокого звука. У сигналов разных моделей частоты различаются. Короткий пик может содержать сразу несколько составляющих.</p>
+        <p>У слуха есть верхняя граница, обычно указывают около 20 кГц. Она меняется с возрастом и у разных людей. Высокий тон может быть резким, а у самой границы — почти неслышным. Сравнивай на комфортной громкости.</p>
+      </div>
+      <div class="theory-listen">
+        <h3>Послушать примеры</h3>
+        <div class="theory-tones">
+          <button type="button" data-frequency="880"><strong>880 Гц</strong><span>Ля на октаву выше</span></button>
+<button type="button" data-frequency="1600"><strong>1600 Гц</strong><span>Высокий тон</span></button>
+<button type="button" data-frequency="3000"><strong>3000 Гц</strong><span>Тон ещё выше</span></button>
+        </div>
+      </div>
+      <aside class="theory-practice">
+        <h3>Практика дома</h3>
+        <p>Найди пять предметов с коротким сигналом или свистом. На стикерах отметь, какой звучит выше остальных и можно ли его напеть. Если удалось измерить пик, подпиши частоту и сравни её с 880 Гц.</p>
+      </aside>
+      <nav class="theory-pagination"><a href="#mid">‹ Предыдущая карточка</a></nav>
+    </article>
+    </div>
+    <p class="theory-audio-status" role="status" hidden></p>
+    <aside class="theory-contact" aria-labelledby="theory-contact-title">
+      <div><h2 id="theory-contact-title">Хочешь лучше слышать музыку?</h2><p>На индивидуальном занятии разберём, какие звуки тебе трудно различать, и подберём упражнения на примерах из твоей музыки. Напиши мне, обсудим, с чего начать.</p></div>
+      <a href="./index.html#contact">Обсудить занятие</a>
+    </aside>
+    <footer class="theory-footer">
+      <p>Границы карточек совпадают с диапазонами в разборе игры. В акустике и эквализации эти диапазоны могут называться иначе. Числа на кнопках относятся к чистым учебным тонам.</p>
+      <details><summary>Источники</summary><ul>
+        <li><a href="https://openstax.org/books/college-physics-2e/pages/17-6-hearing">OpenStax · Hearing</a></li>
+        <li><a href="https://newt.phys.unsw.edu.au/jw/musFAQ.html">UNSW Physics · Music Acoustics</a></li>
+      </ul></details>
+    </footer>
+  </main>
+</body>
+</html>
