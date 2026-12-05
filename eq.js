@@ -1,6 +1,6 @@
 // Each question uses one pure sine at exactly the frequency used to score it.
 window.TM_EQ = (() => {
-  const points = 50, rounds = 12, tolerance = 1 / 3, reference = 440;
+  const points = 50, rounds = 10, sharedRounds = 12, tolerance = 1 / 3, reference = 440;
   const min = 60, max = 12000, steps = 1000;
   const levels = ['easy', 'mid', 'hard'];
   const novice = [100, 500, 2000];
@@ -15,7 +15,7 @@ window.TM_EQ = (() => {
 
   function deck(random, level) {
     let previous = null;
-    return Array.from({length:rounds}, () => {
+    return Array.from({length:sharedRounds}, () => {
       const choices = level === 'easy' ? novice :
         level === 'mid' ? middle[Math.floor(random() * middle.length)] : null;
       const pool = choices ? choices.filter(hz => hz !== previous) : null;
@@ -90,5 +90,5 @@ window.TM_EQ = (() => {
     source.stop(end+.004);
     game.setState({eqPlaying:useReference ? 'reference' : 'target'});
   }
-  return {levels,min,max,steps,position,fromStep,octaves,tolerance,points,rounds,reference,deck,adaptiveTask,progression,startingStep,matches,play,stop};
+  return {levels,min,max,steps,position,fromStep,octaves,tolerance,points,rounds,sharedRounds,reference,deck,adaptiveTask,progression,startingStep,matches,play,stop};
 })();

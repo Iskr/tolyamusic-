@@ -1,4 +1,5 @@
 // Shared controls for the desktop stage and the compact phone stage.
+(window.TM_DICT ||= {})['10 заданий · без таймера'] = '10 tasks · untimed';
 window.TM_ARCADE = (() => {
   const t = (ru, en) => window.TM_LANG === 'en' ? en : ru;
   const h = (...args) => React.createElement(...args);
@@ -44,7 +45,7 @@ window.TM_ARCADE = (() => {
     const speed=t(' Бонус скорости до 308 очков за первые 4 секунды.', ' Speed adds up to 308 points within the first four seconds.');
     const note=t('100 очков на первом уровне, затем +50 за уровень. Исправление даёт половину базы.', '100 base points at level one, then +50 per level. A correction earns half base points.');
     switch(id){
-      case 'eq': return t('12 вопросов. После трёх верных ответов подряд задания усложняются, после ошибки — упрощаются. За верный ответ — 50 очков.', '12 questions. Three correct answers in a row raise the difficulty. A miss lowers it. Each correct answer earns 50 points.');
+      case 'eq': return t('10 вопросов. После трёх верных ответов подряд задания усложняются, после ошибки — упрощаются. За верный ответ — 50 очков.', '10 questions. Three correct answers in a row raise the difficulty. A miss lowers it. Each correct answer earns 50 points.');
       case 'ab': return t('6 вопросов. Верный ответ даёт 200 очков × множитель серии. Серия начинается заново в каждом раунде.', 'Six questions. A correct answer earns 200 points × streak multiplier. Each round starts a new streak.')+' '+standard;
       case 'bass': return t('Два рисунка за уровень. Первая проверка даёт до 100 очков за рисунок. Дальше можно менять бас и слушать.', 'Two patterns per level. The first check earns up to 100 points per pattern. Keep editing and listening afterwards.');
       case 'rhythm': return t('150 очков + 60 за уровень выше первого, затем множитель серии. Исправление даёт половину базы. Четвёртый рисунок — босс, 2000 за точный первый ответ.', '150 base points + 60 per level above one, then the streak multiplier. Corrections earn half base points. Pattern four is a boss worth 2000 on the first try.')+' '+standard;
@@ -235,43 +236,82 @@ window.TM_ARCADE = (() => {
       checked?h('span',{role:'status'},correct?t('Точно! Удары на первой и третьей долях.', 'Exactly! The hits are on beats one and three.'):t('Удары были на первой и третьей долях. Можно послушать ещё.', 'The hits were on beats one and three. Listen again if you like.')):null,
       checked?btn(t('Начать раунд','Start round'),()=>g.setState({demoStage:null},()=>g.rhRound(false))):btn(t('Проверить','Check'),()=>g.setState({demoStage:'result'}),{disabled:!active}));
   }
-  function theoryCard(id) {
-    return './music-theory.html?lang='+(window.TM_LANG==='en' ? 'en' : 'ru')+'#'+id;
+  function resultLink(href, label, kind) {
+    return h('a',{className:'tm-radio-result-link '+kind,href,target:'_blank',rel:'noopener',
+      onClick(event) {
+        const webApp = window.Telegram?.WebApp;
+        const method = kind === 'chat' ? 'openTelegramLink' : 'openLink';
+        if (!webApp || (!webApp.initData && (!webApp.platform || webApp.platform === 'unknown')) ||
+            typeof webApp[method] !== 'function') return;
+        try {
+          webApp[method](event.currentTarget.href);
+          event.preventDefault();
+        } catch {
+          // Keep the normal anchor as a fallback if the client cannot open it.
+        }
+      }
+    },label);
   }
-  function frequencySummary(tasks, errors, total) {
+  function frequencyResult(g, errors) {
+    const s = g.state;
     const band = hz => hz < 220 ? 0 : hz <= 880 ? 1 : 2;
-    const labels = [
-      t('Низкие частоты · ниже 220 Гц','Low frequencies · below 220 Hz'),
-      t('Средние частоты · 220–880 Гц','Mid frequencies · 220–880 Hz'),
-      t('Высокие частоты · выше 880 Гц','High frequencies · above 880 Hz')
+    const profiles = [
+      {card:'low', title:t('Потренируй низкие частоты','Practise low frequencies'),
+        note:t('В этом раунде сложнее всего было отличать звуки ниже 220 Гц. На сайте я объясняю, как узнавать низкие тоны по гулу и пульсации.','Tones below 220 Hz were the trickiest in this round. On the site I explain how to recognise low tones by their hum and pulse.')},
+      {card:'mid', title:t('Потренируй середину','Practise midrange frequencies'),
+        note:t('Больше всего ошибок пришлось на 220–880 Гц. Почитай, как сравнивать эти звуки с опорными 440 Гц, и попробуй упражнение.','Most misses fell between 220 and 880 Hz. Read how to compare these tones with 440 Hz and try the exercise.')},
+      {card:'high', title:t('Потренируй высокие частоты','Practise higher frequencies'),
+        note:t('Чаще всего ты ошибался на звуках выше 880 Гц. На сайте разберём, как различать более высокие тоны на знакомых примерах.','Most misses were above 880 Hz. The site shows how to tell higher tones apart using familiar examples.')}
     ];
-    const cards = ['low','mid','high'];
-    const attempts = [0, 0, 0], misses = [0, 0, 0];
-    for (const task of tasks.slice(0,total)) attempts[band(task.hz)]++;
+    const attempts = [0,0,0], misses = [0,0,0];
+    for (const task of s.eqDeck.slice(0,s.total)) attempts[band(task.hz)]++;
     for (const error of errors) misses[band(error.task.hz)]++;
-    const rows = labels.map((label,i)=>({label,card:cards[i],misses:misses[i],attempts:attempts[i]}))
-      .filter(row=>row.misses).sort((a,b)=>b.misses-a.misses || b.misses/b.attempts-a.misses/a.attempts);
-    return h('div',{className:'tm-eq-summary'},
-      h('strong',null,t('Ошибки по диапазонам','Misses by frequency range')),
-      h('ul',null,rows.map(row=>h('li',{key:row.label},
-        h('span',null,row.label),h('strong',null,row.misses+t(' из ',' of ')+row.attempts)))),
-      h('nav',{className:'tm-eq-theory-links','aria-label':t('Карточки по частотам','Frequency cards')},
-        rows.map((row,index)=>h('a',{key:row.card,href:theoryCard(row.card),'data-suggested':index===0 ? 'true' : undefined},
-          index===0 ? t('Начать с этой карточки','Start with this card')+' · '+row.label : row.label))));
+    const ranked = profiles.map((profile,i)=>({...profile,misses:misses[i],attempts:attempts[i]}))
+      .filter(profile=>profile.misses)
+      .sort((a,b)=>b.misses-a.misses || b.misses/b.attempts-a.misses/a.attempts);
+    const recommendation = ranked[0] || {
+      card:'basics',title:t('Отлично, без ошибок!','Great work, no misses!'),
+      note:t('Ты верно определил частоту во всех заданиях этого раунда. Если интересно, на сайте можно послушать пять разных ля и разобраться, как устроены октавы.','You identified every tone in this round. On the site, you can listen to five As and see how octaves work.')
+    };
+    const url = new URL('./music-theory.html',document.baseURI);
+    url.searchParams.set('lang',window.TM_LANG==='en' ? 'en' : 'ru');
+    url.hash = recommendation.card;
+    return h('section',{className:'tm-lesson tm-radio-result', 'aria-label':t('Итоги раунда','Round results')},
+      h('div',{className:'tm-radio-result-head'},
+        h('img',{src:'./img/theory-scientist.webp',alt:''}),
+        h('div',null,
+          h('p',{className:'tm-radio-result-count'},t('Верных ответов: ','Correct answers: ')+s.right+t(' из ',' of ')+s.total),
+          h('h2',null,recommendation.title),
+          h('p',null,recommendation.note))),
+      h('div',{className:'tm-radio-result-actions'},
+        resultLink(url.href,t('Открыть теорию на сайте','Open theory on the site'),'theory'),
+        resultLink('https://t.me/TolyaMusic808',t('Написать мне в Telegram','Message me on Telegram'),'chat'),
+        s.shell && btn(t('Сыграть ещё раз','Play again'),()=>g.selectGame('eq'))),
+      errors.length>0 && h('details',{className:'tm-radio-misses'},
+        h('summary',null,t('Какие вопросы были сложными','Review the questions you missed')),
+        h('ul',null,ranked.map(profile=>h('li',{key:profile.card},
+          profile.title+' · '+profile.misses+t(' ошибок из ',' misses out of ')+profile.attempts))),
+        ...errors.map(error=>h('details',{key:error.index},
+          h('summary',null,t('Вопрос ','Question ')+(error.index+1)+' · '+error.right),
+          h('p',null,t('Твой ответ: ','Your answer: ')+error.mine),
+          audio(g,error.task)))),roundSharing(g));
   }
   function review(g){
     const s=g.state, errors=g._misses||[];
+    if (s.game==='eq') return frequencyResult(g,errors);
     return wrap(h('strong',null,t('Разбор ошибок','Review your answers')),errors.length===0?h('span',null,t('Без промахов','No misses')):null,
-      s.game==='eq' && errors.length>0 && frequencySummary(s.eqDeck,errors,s.total),
-      ...errors.map((e,i)=>h('details',{key:i},h('summary',null,e.kind==='eq' ? t('Вопрос ','Question ')+(e.index+1)+' · '+e.right : (i+1)+'. '+e.q),wrap(h('span',null,t('Твой ответ','Your answer'),' · ',e.mine),h('span',null,t('Ориентир','Target'),' · ',e.right),h('small',null,e.why),
-      e.kind==='eq'?audio(g,e.task):e.kind==='ab'?row(...['A','B'].map(w=>btn('▶ '+w,()=>g.reviewSound(()=>e.task[w](g.now())),{key:w}))):e.replay?btn(t('▶ Послушать','▶ Listen'),()=>g.reviewSound(e.replay)):null))),
-      row(h('a',{href:s.game==='eq' ? theoryCard('basics') : './index.html#'+({rhythm:'rhythm-lessons',bass:'bass-lessons'}[s.game] || 'harmony-lessons')},s.game==='eq'?t('Музыкальная теория · частоты','Music theory · frequencies'):s.game==='rhythm'?t('Программа курса · ритм','Course syllabus · rhythm'):s.game==='bass'?t('Программа курса · бас','Course syllabus · bass'):t('Программа курса · гармония и мелодия','Course syllabus · harmony and melody')),
+      ...errors.map((e,i)=>h('details',{key:i},h('summary',null,(i+1)+'. '+e.q),wrap(h('span',null,t('Твой ответ','Your answer'),' · ',e.mine),h('span',null,t('Ориентир','Target'),' · ',e.right),h('small',null,e.why),
+      e.kind==='ab'?row(...['A','B'].map(w=>btn('▶ '+w,()=>g.reviewSound(()=>e.task[w](g.now())),{key:w}))):e.replay?btn(t('▶ Послушать','▶ Listen'),()=>g.reviewSound(e.replay)):null))),
+      row(h('a',{href:'./index.html#'+({rhythm:'rhythm-lessons',bass:'bass-lessons'}[s.game] || 'harmony-lessons')},s.game==='rhythm'?t('Программа курса · ритм','Course syllabus · rhythm'):s.game==='bass'?t('Программа курса · бас','Course syllabus · bass'):t('Программа курса · гармония и мелодия','Course syllabus · harmony and melody')),
       g._roundLink&&h('a',{href:g._roundLink},t('Вызов другу · ссылка на этот раунд','Challenge a friend · link to this round'))),
-      g._roundLink&&row(btn(t('Скопировать ссылку','Copy challenge link'),async e=>{
+      roundSharing(g));
+  }
+  function roundSharing(g) {
+    return g._roundLink&&row(btn(t('Скопировать ссылку','Copy challenge link'),async e=>{
         const field=e.currentTarget.parentElement.querySelector('input');
         try {await navigator.clipboard.writeText(g._roundLink);g.setState({shareNote:t('Ссылка скопирована','Link copied')});}
         catch {field.focus();field.select();g.setState({shareNote:t('Скопируй выделенную ссылку','Copy the selected link')});}
-      }),h('input',{readOnly:true,value:g._roundLink,'aria-label':t('Ссылка для друга','Challenge URL'),onFocus:e=>e.target.select()}),h('small',{role:'status'},s.shareNote)));
+      }),h('input',{readOnly:true,value:g._roundLink,'aria-label':t('Ссылка для друга','Challenge URL'),onFocus:e=>e.target.select()}),h('small',{role:'status'},g.state.shareNote));
   }
   return {t,steps,names,direct,read,roundUrl,settings,oddControls,frequencyGame,tutorial,review};
 })();

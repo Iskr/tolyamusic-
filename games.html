@@ -5,12 +5,13 @@
 <title>Музыкальные игры на слух — Толя Музыка</title>
 <meta name="description" content="Восемь музыкальных игр для тренировки слуха, ритма и гармонии. Играй, сравнивай результаты и делись играми с друзьями.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script defer src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="./scores.js"></script>
 <script src="./eq.js?v=20261205.5"></script>
-<script src="./arcade.js?v=20261205.10"></script>
+<script src="./arcade.js?v=20261205.11"></script>
 <script src="./support.js"></script>
 <link rel="stylesheet" href="./site.css">
-<link rel="stylesheet" href="./game-flow.css?v=20261205.10">
+<link rel="stylesheet" href="./game-flow.css?v=20261205.11">
 <script defer src="./i18n-games.js?v=20261205.9"></script>
 <script defer src="./i18n.js"></script>
 </head>
@@ -135,7 +136,7 @@
         <span style="margin-top:auto; font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:#8a8172">аккорды · интервалы</span>
       </button>
     <button class="tm-card" type="button" onClick="{{ go.eq }}" style="text-align:left; position:relative; overflow:hidden; isolation:isolate; display:flex; flex-direction:column; background:#fffdfa; border:1px solid #ead9c6; border-radius:8px; color:#1e1b16; cursor:pointer" style-hover="background:#fde6d8; border-color:#1e1b16">
-        <span style="display:flex; justify-content:space-between; width:100%; font-family:'IBM Plex Mono',monospace; font-size:12px; color:#b9542c"><span>12 заданий · без таймера</span></span>
+        <span style="display:flex; justify-content:space-between; width:100%; font-family:'IBM Plex Mono',monospace; font-size:12px; color:#b9542c"><span>10 заданий · без таймера</span></span>
         <span style="font-size:clamp(24px,2.6vw,30px); font-weight:800; letter-spacing:-0.02em; line-height:1">УГАДАЙ ЧАСТОТУ</span>
         <span style="font-size:15px; line-height:1.5; color:#4a4339">Послушай чистый синус и определи его частоту на слух.</span>
         <span style="margin-top:auto; font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:#8a8172">частота · слух</span>
@@ -434,14 +435,15 @@
 
         <sc-if value="{{ isOver }}" hint-placeholder-val="{{ false }}">
           <div style="display:flex; flex-direction:column; gap:22px; align-items:flex-start">
-            <div style="font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:0.16em; color:#f4a582">{{ overTag }}</div>
-            <div style="font-size:clamp(56px,9vw,112px); font-weight:800; line-height:0.9; letter-spacing:-0.04em">{{ scoreLabel }}</div>
-            <div style="display:flex; gap:clamp(18px,3vw,36px); flex-wrap:wrap">
-              <sc-for list="{{ overStats }}" as="s" hint-placeholder-count="3">
-                <div><div style="font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:0.12em; color:#a99d8b">{{ s.k }}</div><div style="font-size:24px; font-weight:600">{{ s.v }}</div></div>
-              </sc-for>
-            </div>
-
+            <sc-if value="{{ standardResult }}">
+              <div style="font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:0.16em; color:#f4a582">{{ overTag }}</div>
+              <div style="font-size:clamp(56px,9vw,112px); font-weight:800; line-height:0.9; letter-spacing:-0.04em">{{ scoreLabel }}</div>
+              <div style="display:flex; gap:clamp(18px,3vw,36px); flex-wrap:wrap">
+                <sc-for list="{{ overStats }}" as="s" hint-placeholder-count="3">
+                  <div><div style="font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:0.12em; color:#a99d8b">{{ s.k }}</div><div style="font-size:24px; font-weight:600">{{ s.v }}</div></div>
+                </sc-for>
+              </div>
+            </sc-if>
             {{ reviewPanel }}
         <sc-if value="{{ isBassOver }}" hint-placeholder-val="{{ false }}">
               <div style="width:100%; max-width:660px; display:flex; flex-direction:column; gap:8px">
@@ -658,13 +660,15 @@
 
       <sc-if value="{{ isOver }}" hint-placeholder-val="{{ false }}">
         <div style="display:flex; flex-direction:column; gap:10px">
-          <div style="font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:0.14em; color:#f4a582">{{ overTag }}</div>
-          <div style="display:flex; align-items:baseline; gap:8px 22px; flex-wrap:wrap">
-            <span style="font-size:46px; font-weight:800; line-height:0.95; letter-spacing:-0.03em">{{ scoreLabel }}</span>
-            <sc-for list="{{ overStats }}" as="st" hint-placeholder-count="3">
-              <div><div style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:0.1em; color:#a99d8b">{{ st.k }}</div><div style="font-size:18px; font-weight:600">{{ st.v }}</div></div>
-            </sc-for>
-          </div>
+          <sc-if value="{{ standardResult }}">
+            <div style="font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:0.14em; color:#f4a582">{{ overTag }}</div>
+            <div style="display:flex; align-items:baseline; gap:8px 22px; flex-wrap:wrap">
+              <span style="font-size:46px; font-weight:800; line-height:0.95; letter-spacing:-0.03em">{{ scoreLabel }}</span>
+              <sc-for list="{{ overStats }}" as="st" hint-placeholder-count="3">
+                <div><div style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:0.1em; color:#a99d8b">{{ st.k }}</div><div style="font-size:18px; font-weight:600">{{ st.v }}</div></div>
+              </sc-for>
+            </div>
+          </sc-if>
           {{ reviewPanel }}
         <sc-if value="{{ isBassOver }}" hint-placeholder-val="{{ false }}">
             <div style="width:100%; max-width:660px; display:flex; flex-direction:column; gap:8px">
@@ -771,8 +775,8 @@ class Component extends DCLogic {
   };
 
   META = {
-    eq: { title: 'УГАДАЙ ЧАСТОТУ', meta: '12 заданий · без таймера', rules: ['Послушай неизвестный тон и сравни его высоту с опорным тоном 440 Гц.', 'Выбери один из вариантов или укажи частоту на шкале. После трёх верных ответов подряд станет сложнее, после ошибки — проще.'] },
-    fake: { title: 'ЛИШНЯЯ НОТА', meta: '12 заданий · без таймера', rules: ['Слушай образец и варианты. Выбери звук, которого не было в образце.', 'Первые восемь заданий — с одним опорным звуком. Потом появятся два звука и трезвучие.'] },
+    eq: { title: 'УГАДАЙ ЧАСТОТУ', meta: '10 заданий · без таймера', rules: ['Послушай неизвестный тон и сравни его высоту с опорным тоном 440 Гц.', 'Выбери один из вариантов или укажи частоту на шкале. После трёх верных ответов подряд станет сложнее, после ошибки — проще.'] },
+    fake: { title: 'ЛИШНЯЯ НОТА', meta: '10 заданий · без таймера', rules: ['Слушай образец и варианты. Выбери звук, которого не было в образце.', 'Первые восемь заданий — с одним опорным звуком. Потом появятся два звука и трезвучие.'] },
     rhythm: { title: 'РИТМ-БОМБА', meta: '6 раундов · ≈ 2–3 мин', rules: ['Сначала отсчёт, потом ритм. Он прозвучит дважды.', 'Сетка — один такт: четыре четверти по четыре шага. Счёт «1 e & a, 2 e & a…»: цифра — сильная доля, «&» — полусильная, «e» и «a» — слабые.', 'На компьютере шаги подписаны «четверть.часть»: 2.3 — третий шаг второй четверти. Подробнее — в памятке под сеткой.', 'После ритма есть 12 секунд, чтобы отметить удары. Пока ритм играет повторно, таймер стоит. Темп выбирай перед стартом.', 'Четвёртый рисунок — ритм-босс.'] },
     kill: { title: 'НОТНЫЙ ТИР', meta: '60 сек на раунд', rules: ['Наборы нот идут один за другим без пауз.', 'Бей ноту, которая не подходит к аккорду или гамме.', 'Быстрый ответ — больше очков. Ошибка: −100, сброс серии и вторая попытка.', 'Каждое десятое задание открывает босса, таймер ждёт.'] },
     chord: { title: 'АККОРДОВЫЙ ЗАБЕГ', meta: '60 сек на раунд', rules: ['«Собери Dm» — отметь нужные звуки на клавиатуре.', 'Иногда наоборот: по нотам назови аккорд.', 'На раунд даётся 60 секунд. На ошибку есть одно исправление, потом звучат твой аккорд и правильный.', 'Сложность растёт каждые три задания. Каждое десятое задание открывает босса.'] },
@@ -1096,7 +1100,7 @@ class Component extends DCLogic {
       base.eqAdaptive = adaptiveEq;
       base.eqStep = TM_EQ.startingStep;
       base.eqStreak = 0;
-      base.eqCount = drill ? 1 : TM_EQ.rounds;
+      base.eqCount = drill ? 1 : adaptiveEq ? TM_EQ.rounds : TM_EQ.sharedRounds;
       base.eqDeck = drill ? [drill.task] : adaptiveEq
         ? [TM_EQ.adaptiveTask(this.r,this.state.difficulty,base.eqStep)]
         : TM_EQ.deck(this.r,this.state.difficulty);
@@ -1783,6 +1787,8 @@ class Component extends DCLogic {
       (isRh && (s.rh.count > 0 || s.rh.pos >= 0))
     ) ? 'yes' : 'no';
     const radioPlay = play && g === 'eq';
+    const radioResult = s.phase === 'over' && g === 'eq';
+    const radioStage = radioPlay || radioResult;
     const shListeningCat = sh && play && (['ab','bass','rhythm'].includes(g) || isRh);
     const tier = bossActive ? 4 : s.combo >= 15 ? 3 : s.combo >= 10 ? 2 : s.combo >= 5 ? 1 : 0;
     const fxKids = [];
@@ -2046,15 +2052,15 @@ class Component extends DCLogic {
       pianoStyle: { position: 'relative', width: '100%', maxWidth: 760, height: 'clamp(140px,22vw,200px)', userSelect: 'none' },
       mobOpen: false, openShell: this.openShell,
       // мобильная landscape-оболочка (общая для всех игр)
-      shellClass: 'tm-shell' + (radioPlay ? ' tm-shell-radio' : '') + (land ? '' : ' tm-shell-portrait') + (isRh && land ? ' tm-shell-rhythm' : showBass && land ? ' tm-shell-bass' : ''),
+      shellClass: 'tm-shell' + (radioStage ? ' tm-shell-radio' : '') + (land ? '' : ' tm-shell-portrait') + (isRh && land ? ' tm-shell-rhythm' : showBass && land ? ' tm-shell-bass' : ''),
       shellOn: sh && (land || !play), portraitResult:sh && !land && !play,
       resultsRotate:TM_ARCADE.t('Для следующего раунда поверни телефон горизонтально.','Turn your phone sideways for the next round.'), rulesOpen: sh && land && !!s.rulesOpen, canFull,
       closeShell: this.closeShell, openRules: this.openRules, closeRules: this.closeRules, goFull: this.goFull,
       shClose: play ? this.exit : this.closeShell, shCloseLabel: play ? 'Выйти из раунда' : 'Закрыть игру',
-      shellStyle: { position: 'fixed', top: 0, right: 0, bottom: 0, left: 0, zIndex: 1000, display: 'grid', gridTemplateRows: radioPlay ? '40px minmax(0,1fr)' : '44px minmax(0,1fr)', gap: radioPlay ? 4 : 8, padding: 'max(6px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left))', background: radioPlay ? '#fffaf4' : '#1e1b16', color: radioPlay ? '#33292e' : '#fcf7f1', overflow: 'hidden', overscrollBehavior: 'none', touchAction: 'manipulation' },
-      shBodyStyle: { display: 'grid', gridTemplateColumns: radioPlay || !land ? '1fr' : 'minmax(0,1fr) ' + railW + 'px', gridTemplateRows: !land ? 'minmax(0,1fr) auto' : 'minmax(0,1fr)', gap: 10, minHeight: 0, minWidth: 0 },
+      shellStyle: { position: 'fixed', top: 0, right: 0, bottom: 0, left: 0, zIndex: 1000, display: 'grid', gridTemplateRows: radioStage ? '40px minmax(0,1fr)' : '44px minmax(0,1fr)', gap: radioStage ? 4 : 8, padding: 'max(6px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left))', background: radioStage ? '#fffaf4' : '#1e1b16', color: radioStage ? '#33292e' : '#fcf7f1', overflow: 'hidden', overscrollBehavior: 'none', touchAction: 'manipulation' },
+      shBodyStyle: { display: 'grid', gridTemplateColumns: radioStage || !land ? '1fr' : 'minmax(0,1fr) ' + railW + 'px', gridTemplateRows: !radioStage && !land ? 'minmax(0,1fr) auto' : 'minmax(0,1fr)', gap: 10, minHeight: 0, minWidth: 0 },
       shMainStyle: { minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', gap: 8, overflowY: 'auto', position: 'relative', zIndex: 2 },
-      shRailStyle: { display: radioPlay ? 'none' : 'flex', overflowY: 'auto', maxHeight: land ? '100%' : '34dvh', minWidth: 0, minHeight: 0, flexDirection: 'column', gap: 8, position: 'relative', zIndex: 2 },
+      shRailStyle: { display: radioStage ? 'none' : 'flex', overflowY: 'auto', maxHeight: land ? '100%' : '34dvh', minWidth: 0, minHeight: 0, flexDirection: 'column', gap: 8, position: 'relative', zIndex: 2 },
       shMeta: g === 'daily' || g === 'ab' || g === 'bass' || g === 'eq' ? '' : (s.combo ? 'СЕРИЯ ' + s.combo + ' · ×' + this.mult(s.combo) + ' · ' : '') + 'УР. ' + s.level,
       shShort: SHORT[g] || this.META[g].rules[0],
       bossLine: s.boss ? s.boss.steps.join(' ') : '',
@@ -2097,7 +2103,7 @@ class Component extends DCLogic {
       setChallenge: () => this.setState({ chordMode: 'challenge' }), setPractice: () => this.setState({ chordMode: 'practice' }),
       modeChallengeStyle: modeStyle(!practice), modePracticeStyle: modeStyle(practice),
       rechoose:()=>this.selectGame(g), start: this.start, cannotStart: g === 'bass' ? !s.bassSelected : !s.difficulty, exit: this.exit, exitLabel: practice ? 'Завершить' : 'Выйти',
-      isIntro: s.phase === 'intro', isPlay: play, isOver: s.phase === 'over',
+      isIntro: s.phase === 'intro', isPlay: play, isOver: s.phase === 'over', standardResult: !radioResult,
       mood, mk: s.mk, fx, line: s.line, catListening, shListeningCat,
       scoreLabel: fmt(s.score), combo: s.combo, multLabel: '×' + this.mult(s.combo),
       meterStyle: { height: '100%', width: meterPct + '%', background: '#f4a582', borderRadius: 3, transition: 'width .2s' },
