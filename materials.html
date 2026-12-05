@@ -6,8 +6,9 @@
   <title>Наглядные материалы — Толя Музыка</title>
   <link rel="stylesheet" href="./site.css">
   <link rel="stylesheet" href="./theory.css?v=3">
-  <link rel="stylesheet" href="./materials.css">
+  <link rel="stylesheet" href="./materials.css?v=3">
   <script defer src="./materials-copy.js"></script>
+  <script defer src="./key-circle.js?v=2"></script>
   <script defer src="./theory.js?v=2"></script>
   <script defer src="./i18n.js"></script>
 </head>
@@ -28,30 +29,41 @@
       <header class="material-heading"><h2 id="material-circle" tabindex="-1">Кварт-квинтовый круг</h2></header>
       
       <figure class="material-figure circle-figure">
-        <div class="circle-disc">
-          <img src="./img/theory-scientist.webp" width="135" height="135" alt="">
-          <ol aria-label="Мажорные тональности по часовой стрелке"><li style="--x:50.00%;--y:9.00%" class="key-neutral"><strong>C</strong><span>До</span><small>0</small></li>
-<li style="--x:70.50%;--y:14.49%" class="key-sharp"><strong>G</strong><span>Соль</span><small>1 ♯</small></li>
-<li style="--x:85.51%;--y:29.50%" class="key-sharp"><strong>D</strong><span>Ре</span><small>2 ♯</small></li>
-<li style="--x:91.00%;--y:50.00%" class="key-sharp"><strong>A</strong><span>Ля</span><small>3 ♯</small></li>
-<li style="--x:85.51%;--y:70.50%" class="key-sharp"><strong>E</strong><span>Ми</span><small>4 ♯</small></li>
-<li style="--x:70.50%;--y:85.51%" class="key-sharp"><strong>B / C♭</strong><span>Си / До♭</span><small>5 ♯ / 7 ♭</small></li>
-<li style="--x:50.00%;--y:91.00%" class="key-neutral"><strong>F♯ / G♭</strong><span>Фа♯ / Соль♭</span><small>6 ♯ / 6 ♭</small></li>
-<li style="--x:29.50%;--y:85.51%" class="key-flat"><strong>D♭ / C♯</strong><span>Ре♭ / До♯</span><small>5 ♭ / 7 ♯</small></li>
-<li style="--x:14.49%;--y:70.50%" class="key-flat"><strong>A♭</strong><span>Ля♭</span><small>4 ♭</small></li>
-<li style="--x:9.00%;--y:50.00%" class="key-flat"><strong>E♭</strong><span>Ми♭</span><small>3 ♭</small></li>
-<li style="--x:14.49%;--y:29.50%" class="key-flat"><strong>B♭</strong><span>Си♭</span><small>2 ♭</small></li>
-<li style="--x:29.50%;--y:14.49%" class="key-flat"><strong>F</strong><span>Фа</span><small>1 ♭</small></li></ol>
+        <div class="key-circle-layout">
+          <div class="key-wheel" role="group" aria-label="Интерактивный кварт-квинтовый круг">
+            <div class="key-wheel-rings" aria-hidden="true"></div>
+            <ol class="key-wheel-sectors"></ol>
+            <div class="key-wheel-center">
+              <img src="./img/theory-scientist.webp" width="105" height="105" alt="">
+              <strong class="key-wheel-current"></strong>
+            </div>
+          </div>
+          <div class="key-wheel-guide">
+            <h3>Приставной шаг</h3>
+            <p>Как в настольной игре: поставь маскота на любую тональность. Потом ходи на одну клетку за раз — по своему кольцу или в параллельную тональность.</p>
+            <ol class="key-wheel-legend">
+              <li><strong>1</strong><span>Параллельная тональность в том же секторе</span></li>
+              <li><strong>2</strong><span>Соседи слева и справа на своём кольце</span></li>
+              <li><strong>3</strong><span>Через одну клетку на своём кольце</span></li>
+            </ol>
+            <div class="key-wheel-actions">
+              <button type="button" class="key-wheel-listen">▶ Послушать тональность</button>
+              <button type="button" class="key-wheel-reset" aria-pressed="false">Выбрать старт</button>
+            </div>
+            <p class="key-wheel-message" role="status"></p>
+            <p class="key-wheel-path"><strong>Маршрут</strong> <span></span></p>
+          </div>
         </div>
-        <figcaption>В каждом секторе — буква, название ноты и число знаков при ключе одноимённого мажора.</figcaption>
+        <figcaption>Снаружи — знаки при ключе, дальше — мажор и параллельный минор. На внутреннем кольце отмечены расстояния от фишки. Цифры 1–3 обозначают степени родства по методу Толи.</figcaption>
       </figure>
       <dl class="material-definitions">
         <div><dt>По часовой · квинта вверх</dt><dd>Пять ступеней, считая первую и последнюю, и 7 полутонов. Например, до → соль. На диезной стороне прибавляется один диез.</dd></div>
         <div><dt>Против часовой · кварта вверх</dt><dd>Четыре ступени, считая первую и последнюю, и 5 полутонов. Например, до → фа. На бемольной стороне прибавляется один бемоль.</dd></div>
         <div><dt>Диез ♯ и бемоль ♭</dt><dd>Диез повышает ноту на полутон, бемоль понижает. На клавиатуре фа♯ и соль♭ — одна клавиша, а пишутся по-разному.</dd></div>
+        <div><dt>Мажор и минор</dt><dd>У мажорного трезвучия от тоники до терции 4 полутона, у минорного — 3. До мажор и ля минор имеют одинаковые знаки при ключе, но разные тоники.</dd></div>
         <div><dt>Порядок знаков</dt><dd>♯ F C G D A E B<br>♭ B E A D G C F</dd></div>
       </dl>
-      <aside class="theory-practice"><h3>Попробуй</h3><p>Найди соль мажор и фа мажор. У обоих один знак. По порядку знаков определи, какая именно нота меняется в каждой тональности.</p></aside>
+      <aside class="theory-practice"><h3>Попробуй</h3><p>Начни с до мажора. Сходи в ля минор, затем по минорному кольцу в ми минор и перейди в соль мажор. Послушай, как меняется опорный аккорд на каждом шаге.</p></aside>
     </article>
     <article id="groove" class="theory-slide material-sheet" aria-labelledby="material-groove">
       <header class="material-heading"><h2 id="material-groove" tabindex="-1">Из чего складывается грув</h2></header>
