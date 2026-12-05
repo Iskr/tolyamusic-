@@ -18,10 +18,11 @@
     "Например, ре-бемоль мажор (D♭) и до-диез мажор (C♯) звучат одинаково на равномерно настроенной клавиатуре. У D♭ пять бемолей, у C♯ семь диезов.": "For example, D-flat major and C-sharp major sound the same on an equal-tempered keyboard. D♭ has five flats and C♯ has seven sharps.",
     'Интерактивный кварт-квинтовый круг':'Interactive circle of fourths and fifths',
     'Приставной шаг':'One step at a time',
-    'Нажми любую тональность, чтобы услышать её трезвучие. По главным двум кольцам маскот ходит на одну клетку за раз. Выбрать любую стартовую клетку можно кнопкой «Выбрать старт».':'Tap any key to hear its triad. The mascot moves one square at a time on the two main rings. Use Choose starting key to start anywhere.',
+    'Толстая сплошная обводка — возможный ход. Пунктир — сначала нужен промежуточный ход.':'A thick solid outline marks a legal move. A dashed outline means you need an intermediate step.',
+    'Нажми любую тональность, чтобы услышать её трезвучие. Маскот может перейти в другое кольцо в своём секторе или в любой из двух соседних секторов, в том числе по диагонали. Выбрать любую стартовую клетку можно кнопкой «Выбрать старт».':'Tap any key to hear its triad. The mascot can switch rings in the same sector or move into either adjacent sector, including diagonally. Use Choose starting key to start anywhere.',
     'Параллельная тональность в том же секторе':'Relative key in the same sector',
-    'Соседи слева и справа на своём кольце':'Neighbours on either side of the same ring',
-    'Через одну клетку на своём кольце':'Two squares away on the same ring',
+    'Обе тональности в каждом соседнем секторе':'Both keys in each adjacent sector',
+    'Тональности через один сектор':'Keys two sectors away',
     '▶ Повторить аккорд':'▶ Replay chord',
     'Выбрать старт':'Choose starting key',
     'Маршрут':'Path',
@@ -59,6 +60,7 @@
     const message = layout.querySelector('.key-wheel-message');
     const reset = layout.querySelector('.key-wheel-reset');
     const currentLabel = wheel.querySelector('.key-wheel-current');
+    const currentSymbol = wheel.querySelector('.key-wheel-current-symbol');
     const path = layout.querySelector('.key-wheel-path span');
     const inspected = layout.querySelector('.key-wheel-inspect');
     const replay = layout.querySelector('.key-wheel-listen');
@@ -83,7 +85,6 @@
       const difference = Math.abs(sector-current.sector);
       const distance = Math.min(difference,keys.length-difference);
       if (distance===0) return mode===current.mode ? 0 : 1;
-      if (mode!==current.mode) return null;
       return distance===1 ? 2 : distance===2 ? 3 : null;
     }
     const noteNames = {C:'До',D:'Ре',E:'Ми',F:'Фа',G:'Соль',A:'Ля',B:'Си'};
@@ -188,9 +189,10 @@
         message.textContent = t('В этом браузере не удалось воспроизвести звук.','Sound could not be played in this browser.');
       }
     }
+    function canMove(relation) { return relation === 1 || relation === 2; }
     function go(sector,mode) {
       const relation = degree(sector,mode);
-      if (!choosing && relation!==0 && relation!==1 && relation!==2) {
+      if (!choosing && relation!==0 && !canMove(relation)) {
         message.textContent = t('Аккорд звучит. Для хода маскота выбери соседнюю клетку.','You can hear this chord. To move the mascot, choose a neighbouring square.');
         listen(chordFor(keys[sector],mode));
         return;
@@ -247,6 +249,7 @@
     });
     function render() {
       currentLabel.textContent = name(current.sector,current.mode);
+      currentSymbol.textContent = keys[current.sector][current.mode];
       path.textContent = route.map(({sector,mode})=>keys[sector][mode]).join(' → ');
       reset.setAttribute('aria-pressed',String(choosing));
       wheel.classList.toggle('is-choosing',choosing);
@@ -255,6 +258,7 @@
           const relation = degree(sector,mode);
           if (relation===null || choosing) cell.removeAttribute('data-degree');
           else cell.dataset.degree = relation;
+          cell.toggleAttribute('data-move',!choosing && canMove(relation));
           cell.setAttribute('aria-pressed',String(relation===0));
           cell.setAttribute('aria-label',name(sector,mode)+(relation>0 && !choosing
             ? t(', степень родства ',', degree of relation ')+relation : ''));

@@ -6,9 +6,9 @@
   <title>Наглядные материалы — Толя Музыка</title>
   <link rel="stylesheet" href="./site.css">
   <link rel="stylesheet" href="./theory.css?v=3">
-  <link rel="stylesheet" href="./materials.css?v=5">
+  <link rel="stylesheet" href="./materials.css?v=6">
   <script defer src="./materials-copy.js?v=2"></script>
-  <script defer src="./key-circle.js?v=4"></script>
+  <script defer src="./key-circle.js?v=5"></script>
   <script defer src="./groove-board.js"></script>
   <script defer src="./theory.js?v=2"></script>
   <script defer src="./i18n.js"></script>
@@ -36,19 +36,20 @@
             <div class="key-wheel-rings" aria-hidden="true"></div>
             <ol class="key-wheel-sectors"></ol>
             <div class="key-wheel-center">
-              <img src="./img/theory-scientist.webp" width="105" height="105" alt="">
+              <span class="key-wheel-current-symbol" aria-hidden="true"></span>
               <strong class="key-wheel-current"></strong>
               <div class="key-wheel-loupe" aria-hidden="true" hidden><strong></strong><span></span></div>
             </div>
           </div>
           <div class="key-wheel-guide">
             <h4>Приставной шаг</h4>
-            <p>Нажми любую тональность, чтобы услышать её трезвучие. По главным двум кольцам маскот ходит на одну клетку за раз. Выбрать любую стартовую клетку можно кнопкой «Выбрать старт».</p>
+            <p>Нажми любую тональность, чтобы услышать её трезвучие. Маскот может перейти в другое кольцо в своём секторе или в любой из двух соседних секторов, в том числе по диагонали. Выбрать любую стартовую клетку можно кнопкой «Выбрать старт».</p>
             <ol class="key-wheel-legend">
               <li><strong>1</strong><span>Параллельная тональность в том же секторе</span></li>
-              <li><strong>2</strong><span>Соседи слева и справа на своём кольце</span></li>
-              <li><strong>3</strong><span>Через одну клетку на своём кольце</span></li>
+              <li><strong>2</strong><span>Обе тональности в каждом соседнем секторе</span></li>
+              <li><strong>3</strong><span>Тональности через один сектор</span></li>
             </ol>
+            <p class="key-move-legend"><span aria-hidden="true"></span> Толстая сплошная обводка — возможный ход. Пунктир — сначала нужен промежуточный ход.</p>
             <div class="key-wheel-actions">
               <button type="button" class="key-wheel-listen">▶ Повторить аккорд</button>
               <button type="button" class="key-wheel-reset" aria-pressed="false">Выбрать старт</button>
@@ -78,7 +79,7 @@
             <div class="key-wheel-rings" aria-hidden="true"></div>
             <ol class="key-wheel-sectors"></ol>
             <div class="key-wheel-center">
-              <img src="./img/theory-scientist.webp" width="105" height="105" alt="">
+              <span class="key-wheel-current-symbol" aria-hidden="true"></span>
               <strong class="key-wheel-current"></strong>
               <div class="key-wheel-loupe" aria-hidden="true" hidden><strong></strong><span></span></div>
             </div>
@@ -91,6 +92,7 @@
               <li><strong>Два средних кольца</strong><span>Мажор и его параллельный минор. У них одинаковые знаки, но разные тоники.</span></li>
               <li><strong>Самое внутреннее</strong><span>Одноимённый минор для мажора своего сектора. У C и Cm общая тоника до, а знаки при ключе разные.</span></li>
             </ol>
+            <p class="key-move-legend"><span aria-hidden="true"></span> Толстая сплошная обводка — возможный ход. Пунктир — сначала нужен промежуточный ход.</p>
             <div class="key-wheel-actions">
               <button type="button" class="key-wheel-listen">▶ Повторить аккорд</button>
               <button type="button" class="key-wheel-reset" aria-pressed="false">Выбрать старт</button>
