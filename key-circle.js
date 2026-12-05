@@ -2,33 +2,33 @@
   const translations = {
     'Интерактивный кварт-квинтовый круг':'Interactive circle of fourths and fifths',
     'Приставной шаг':'One step at a time',
-    'Как в настольной игре: поставь маскота на любую тональность. Потом ходи на одну клетку за раз — по своему кольцу или в параллельную тональность.':'Like a board game: place the mascot on any key. Then move one square at a time, around the same ring or to the relative key.',
+    'Нажми любую тональность, чтобы услышать её трезвучие. По главным двум кольцам маскот ходит на одну клетку за раз. Выбрать любую стартовую клетку можно кнопкой «Выбрать старт».':'Tap any key to hear its triad. The mascot moves one square at a time on the two main rings. Use Choose starting key to start anywhere.',
     'Параллельная тональность в том же секторе':'Relative key in the same sector',
     'Соседи слева и справа на своём кольце':'Neighbours on either side of the same ring',
     'Через одну клетку на своём кольце':'Two squares away on the same ring',
-    '▶ Послушать тональность':'▶ Listen to the key',
+    '▶ Повторить аккорд':'▶ Replay chord',
     'Выбрать старт':'Choose starting key',
     'Маршрут':'Path',
     'Мажор и минор':'Major and minor',
     'У мажорного трезвучия от тоники до терции 4 полутона, у минорного — 3. До мажор и ля минор имеют одинаковые знаки при ключе, но разные тоники.':'The tonic to the third spans 4 semitones in a major triad and 3 in a minor triad. C major and A minor share a key signature and have different tonics.',
-    'Снаружи — знаки при ключе, дальше — мажор и параллельный минор. На внутреннем кольце отмечены расстояния от фишки. Цифры 1–3 обозначают степени родства по методу Толи.':'Key signatures are on the outside, then major and relative minor. The inner ring marks distance from the token. Numbers 1–3 show how closely the keys are related in Tolya’s method.',
+    'Снаружи — продолжение спирали и конкретные знаки при ключе. В двух средних кольцах — мажор и параллельный минор. Внутри — одноимённый минор, например C и Cm. Цифры 1–3 обозначают степени родства по методу Толи.':'The outer rings show the spiral’s continuation and specific key signatures. The middle rings show major and relative minor. The inner ring shows same-tonic minor, such as C and Cm. Numbers 1–3 show the degrees of relation in Tolya’s method.',
     'Начни с до мажора. Сходи в ля минор, затем по минорному кольцу в ми минор и перейди в соль мажор. Послушай, как меняется опорный аккорд на каждом шаге.':'Start in C major. Move to A minor, then along the minor ring to E minor, then across to G major. Listen to how the home chord changes at each step.'
   };
   Object.assign(window.TM_DICT = window.TM_DICT || {},translations);
 
   const keys = [
-    {major:'C',minor:'Am',majorName:'До',minorName:'Ля',pitch:0,signature:'0'},
-    {major:'G',minor:'Em',majorName:'Соль',minorName:'Ми',pitch:7,signature:'1 ♯'},
-    {major:'D',minor:'Bm',majorName:'Ре',minorName:'Си',pitch:2,signature:'2 ♯'},
-    {major:'A',minor:'F♯m',majorName:'Ля',minorName:'Фа♯',pitch:9,signature:'3 ♯'},
-    {major:'E',minor:'C♯m',majorName:'Ми',minorName:'До♯',pitch:4,signature:'4 ♯'},
-    {major:'B',minor:'G♯m',majorName:'Си',minorName:'Соль♯',pitch:11,signature:'5 ♯',alias:'C♭ / A♭m · 7 ♭'},
-    {major:'F♯',minor:'D♯m',majorName:'Фа♯',minorName:'Ре♯',pitch:6,signature:'6 ♯',alias:'G♭ / E♭m · 6 ♭'},
-    {major:'D♭',minor:'B♭m',majorName:'Ре♭',minorName:'Си♭',pitch:1,signature:'5 ♭',alias:'C♯ / A♯m · 7 ♯'},
-    {major:'A♭',minor:'Fm',majorName:'Ля♭',minorName:'Фа',pitch:8,signature:'4 ♭'},
-    {major:'E♭',minor:'Cm',majorName:'Ми♭',minorName:'До',pitch:3,signature:'3 ♭'},
-    {major:'B♭',minor:'Gm',majorName:'Си♭',minorName:'Соль',pitch:10,signature:'2 ♭'},
-    {major:'F',minor:'Dm',majorName:'Фа',minorName:'Ре',pitch:5,signature:'1 ♭'}
+    {major:'C',minor:'Am',majorName:'До',minorName:'Ля',pitch:0,fifths:0},
+    {major:'G',minor:'Em',majorName:'Соль',minorName:'Ми',pitch:7,fifths:1},
+    {major:'D',minor:'Bm',majorName:'Ре',minorName:'Си',pitch:2,fifths:2},
+    {major:'A',minor:'F♯m',majorName:'Ля',minorName:'Фа♯',pitch:9,fifths:3,outer:['B♭♭','G♭m',-9]},
+    {major:'E',minor:'C♯m',majorName:'Ми',minorName:'До♯',pitch:4,fifths:4,outer:['F♭','D♭m',-8]},
+    {major:'B',minor:'G♯m',majorName:'Си',minorName:'Соль♯',pitch:11,fifths:5,outer:['C♭','A♭m',-7]},
+    {major:'F♯',minor:'D♯m',majorName:'Фа♯',minorName:'Ре♯',pitch:6,fifths:6,outer:['G♭','E♭m',-6]},
+    {major:'D♭',minor:'B♭m',majorName:'Ре♭',minorName:'Си♭',pitch:1,fifths:-5,outer:['C♯','A♯m',7]},
+    {major:'A♭',minor:'Fm',majorName:'Ля♭',minorName:'Фа',pitch:8,fifths:-4,outer:['G♯','E♯m',8]},
+    {major:'E♭',minor:'Cm',majorName:'Ми♭',minorName:'До',pitch:3,fifths:-3,outer:['D♯','B♯m',9]},
+    {major:'B♭',minor:'Gm',majorName:'Си♭',minorName:'Соль',pitch:10,fifths:-2},
+    {major:'F',minor:'Dm',majorName:'Фа',minorName:'Ре',pitch:5,fifths:-1}
   ];
   document.addEventListener('DOMContentLoaded', () => {
     const wheel = document.querySelector('.key-wheel');
@@ -40,6 +40,8 @@
     const reset = document.querySelector('.key-wheel-reset');
     const currentLabel = wheel.querySelector('.key-wheel-current');
     const path = document.querySelector('.key-wheel-path span');
+    const inspected = document.querySelector('.key-wheel-inspect');
+    const replay = document.querySelector('.key-wheel-listen');
     const make = (tag,className,text) => {
       const node = document.createElement(tag);
       node.className = className;
@@ -49,6 +51,7 @@
     let current = {sector:0,mode:'major'};
     let choosing = false;
     let route = [current];
+    let lastChord;
     let context, voice, playId = 0;
     function name(sector,mode) {
       const key = keys[sector];
@@ -63,6 +66,33 @@
       if (mode!==current.mode) return null;
       return distance===1 ? 2 : distance===2 ? 3 : null;
     }
+    const noteNames = {C:'До',D:'Ре',E:'Ми',F:'Фа',G:'Соль',A:'Ля',B:'Си'};
+    function signature(fifths, local = false) {
+      const count = Math.abs(fifths);
+      const order = fifths < 0 ? 'BEADGCF' : 'FCGDAEB';
+      const accidental = fifths < 0 ? '♭' : '♯';
+      return Array.from(order.slice(0,count),(letter,i)=>
+        (local ? noteNames[letter] : letter)+accidental.repeat(Math.ceil((count-i)/7)));
+    }
+    function showSignature(chord) {
+      const symbol = chord.symbol.replace(/m$/,'');
+      const localized = noteNames[symbol[0]]+symbol.slice(1);
+      inspected.firstElementChild.textContent = english
+        ? symbol+(chord.minor ? ' minor' : ' major')
+        : localized+(chord.minor ? ' минор' : ' мажор');
+      const signs = signature(chord.fifths,!english);
+      inspected.lastElementChild.textContent = signs.length ? signs.join(', ') : t('Без знаков при ключе','No key-signature accidentals');
+      lastChord = chord;
+    }
+    function chordFor(key,mode) {
+      const minor = mode !== 'major';
+      return {
+        symbol: mode === 'same' ? key.major+'m' : key[mode],
+        pitch: (key.pitch+(mode==='minor' ? 9 : 0))%12,
+        fifths: key.fifths-(mode==='same' ? 3 : 0),
+        minor
+      };
+    }
     function stop() {
       playId++;
       if (!voice) return;
@@ -74,7 +104,8 @@
       }
       voice = null;
     }
-    async function listen() {
+    async function listen(chord) {
+      showSignature(chord);
       stop();
       const id = playId;
       try {
@@ -82,23 +113,21 @@
         context ||= new Audio();
         if (context.state!=='running') await context.resume();
         if (id!==playId) return;
-        const minor = current.mode==='minor';
-        const pitch = (keys[current.sector].pitch+(minor ? 9 : 0))%12;
+        const {pitch,minor} = chord;
         const tonic = 60+pitch-(pitch>7 ? 12 : 0);
-        const home = [0,minor ? 3 : 4,7];
-        const cadence = [home,[-5,-1,2],home];
+        const intervals = [0,minor ? 3 : 4,7];
         const gain = context.createGain();
         gain.gain.value = .20;
         gain.connect(context.destination);
         const oscillators = [];
         voice = {gain,oscillators};
         const start = context.currentTime+.02;
-        let pending = 9;
-        cadence.forEach((chord,i)=>chord.forEach(interval=>{
+        let pending = intervals.length;
+        intervals.forEach(interval=>{
           const oscillator = context.createOscillator();
           const envelope = context.createGain();
-          const at = start+i*.38;
-          const end = at+(i===2 ? .52 : .32);
+          const at = start;
+          const end = at+.79;
           oscillator.type = 'triangle';
           oscillator.frequency.value = 440*2**((tonic+interval-69)/12);
           envelope.gain.setValueAtTime(0,at);
@@ -117,7 +146,7 @@
           };
           oscillator.start(at);
           oscillator.stop(end+.005);
-        }));
+        });
       } catch {
         message.textContent = t('В этом браузере не удалось воспроизвести звук.','Sound could not be played in this browser.');
       }
@@ -125,7 +154,8 @@
     function go(sector,mode) {
       const relation = degree(sector,mode);
       if (!choosing && relation!==0 && relation!==1 && relation!==2) {
-        message.textContent = t('До этой тональности нужно дойти по соседним клеткам. Сделай один подсвеченный ход.','Reach that key through the neighbouring squares. Make one highlighted move.');
+        message.textContent = t('Аккорд звучит. Для хода маскота выбери соседнюю клетку.','You can hear this chord. To move the mascot, choose a neighbouring square.');
+        listen(chordFor(keys[sector],mode));
         return;
       }
       current = {sector,mode};
@@ -134,15 +164,32 @@
       choosing = false;
       render();
       message.textContent = t('Маскот в тональности ','Mascot is in ')+name(sector,mode)+'.';
-      listen();
+      listen(chordFor(keys[sector],mode));
     }
     const sectors = keys.map((key,sector)=>{
       const item = make('li','key-sector');
       const angle = sector*Math.PI/6;
       item.style.setProperty('--dx',Math.sin(angle).toFixed(5));
       item.style.setProperty('--dy',(-Math.cos(angle)).toFixed(5));
-      const signature = make('div','key-wheel-signature',key.signature);
-      if (key.alias) signature.append(make('small','key-wheel-alias',key.alias));
+      const signList = make('div','key-wheel-signature');
+      const signs = signature(key.fifths);
+      signList.append(make('strong','',key.fifths ? Math.abs(key.fifths)+(key.fifths < 0 ? ' ♭' : ' ♯') : '0'));
+      if (signs.length) signList.append(make('small','',signs.join(' ')));
+      const extra = make('div','key-wheel-outer');
+      if (key.outer) {
+        key.outer.slice(0,2).forEach((symbol,i)=>{
+          const cell = make('button','key-wheel-extra',symbol);
+          cell.type = 'button';
+          const chord = {symbol,pitch:(key.pitch+(i ? 9 : 0))%12,fifths:key.outer[2],minor:!!i};
+          cell.setAttribute('aria-label',t('Послушать ','Listen to ')+symbol);
+          cell.addEventListener('click',()=>listen(chord));
+          extra.append(cell);
+        });
+      }
+      const same = make('button','key-wheel-same',key.major+'m');
+      same.type = 'button';
+      same.setAttribute('aria-label',t('Послушать одноимённый минор ','Listen to the same-tonic minor ')+key.major+'m');
+      same.addEventListener('click',()=>listen(chordFor(key,'same')));
       const buttons = {};
       for (const mode of ['major','minor']) {
         const cell = make('button','key-wheel-cell key-wheel-'+mode,key[mode]);
@@ -152,7 +199,7 @@
       }
       const guide = make('span','key-wheel-distance');
       guide.setAttribute('aria-hidden','true');
-      item.append(signature,buttons.major,buttons.minor,guide);
+      item.append(extra,signList,buttons.major,buttons.minor,same,guide);
       track.append(item);
       return {buttons,guide};
     });
@@ -183,9 +230,10 @@
         ? t('Выбери любую клетку мажора или минора.','Choose any major or minor square.')
         : t('Выбор старта отменён.','Starting key selection cancelled.');
     });
-    document.querySelector('.key-wheel-listen').addEventListener('click',listen);
+    replay.addEventListener('click',()=>listen(lastChord));
     window.addEventListener('hashchange',stop);
     document.addEventListener('visibilitychange',()=>{ if (document.hidden) stop(); });
     render();
+    showSignature(chordFor(keys[0],'major'));
   });
 })();

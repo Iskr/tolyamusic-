@@ -60,3 +60,12 @@ html { scroll-padding-top: 68px; }
 .tm-ranking { margin-top: 16px; }
 .tm-tone-input input { display: block; max-width: 12em; padding: 8px; margin-top: 4px; font: inherit; }
 .tm-tone-ref { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+
+.tm-header .tm-main-wordmark {
+  color:#2c2320;
+  font:850 clamp(15px,1.65vw,21px)/1 system-ui,sans-serif;
+  letter-spacing:-.045em;
+  text-transform:none;
+}
+.tm-main-wordmark span { color:#a45137; }
+body .tm-hero-proof { display:none; }

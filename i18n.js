@@ -81,8 +81,41 @@
   let queued = false;
   const pending = new Set();
   function flush() { queued = false; pending.forEach(walk); pending.clear(); }
+  function prepareMainHeader() {
+    const header = document.querySelector('.tm-header[data-dc-tpl]');
+    const brand = header?.querySelector('a[href="#top"]');
+    const nav = header?.querySelector('.tm-nav');
+    if (!brand || !nav) return false;
+    const accent = document.createElement('span');
+    accent.textContent = '•';
+    brand.replaceChildren('Tolya',accent,'Music');
+    brand.removeAttribute('style');
+    brand.classList.add('tm-main-wordmark');
+    let theory = nav.querySelector('a[href^="./theory.html"]');
+    if (!theory) theory = document.createElement('a');
+    const games = nav.querySelector('a[href="./games.html"]');
+    nav.insertBefore(theory,games);
+    const url = new URL('./theory.html',document.baseURI);
+    if (requested === 'ru' || requested === 'en') url.searchParams.set('lang',lang);
+    theory.href = url.href;
+    theory.textContent = lang === 'en' ? 'Theory' : 'Теория';
+    let reviews = nav.querySelector('a[href="#reviews"]');
+    if (!reviews) reviews = document.createElement('a');
+    reviews.href = '#reviews';
+    reviews.textContent = lang === 'en' ? 'Reviews' : 'Отзывы';
+    nav.append(reviews);
+    const contact = nav.querySelector('a[href="#contact"]');
+    if (contact) nav.append(contact);
+    return true;
+  }
   function start() {
     document.documentElement.lang = lang;
+    if ((location.pathname.endsWith('/') || location.pathname.endsWith('/index.html')) && !prepareMainHeader()) {
+      const headerObserver = new MutationObserver(()=>{
+        if (prepareMainHeader()) headerObserver.disconnect();
+      });
+      headerObserver.observe(document.body,{childList:true,subtree:true});
+    }
     if (lang !== 'en') return;
     if (document.title) document.title = tr(document.title) || document.title;
     walk(document.body);
