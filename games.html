@@ -8,10 +8,10 @@
 <script defer src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="./scores.js"></script>
 <script src="./eq.js?v=20261205.12"></script>
-<script src="./arcade.js?v=20261205.11"></script>
+<script src="./arcade.js?v=20261205.13"></script>
 <script src="./support.js"></script>
 <link rel="stylesheet" href="./site.css">
-<link rel="stylesheet" href="./game-flow.css?v=20261205.11">
+<link rel="stylesheet" href="./game-flow.css?v=20261205.13">
 <script defer src="./i18n-games.js?v=20261205.9"></script>
 <script defer src="./i18n.js"></script>
 </head>
@@ -523,6 +523,9 @@
         <div><div class="tm-difficulty-game">{{ gameTitle }}</div><h2 id="tm-difficulty-title">{{ pickerTitle }}</h2></div>
         <button type="button" class="tm-difficulty-close" onClick="{{ closePicker }}" aria-label="Закрыть выбор сложности">×</button>
       </header>
+      <sc-if value="{{ pickerRadioPortrait }}">
+        <p id="tm-picker-instructions" class="tm-difficulty-note tm-picker-instructions tm-picker-portrait-note"><strong>{{ pickerRotationTitle }}</strong> {{ pickerRotationDetail }}</p>
+      </sc-if>
       <aside class="tm-difficulty-cat" aria-hidden="true">
         <x-import component-from-global-scope="tolya-cat" from="./mascot.js?v=20261203.2" mood="idle" hint-size="100%,100%" style="display:block;width:100%;height:100%"></x-import>
       </aside>
@@ -817,7 +820,7 @@ class Component extends DCLogic {
       const mob = touch && Math.min(w, h) <= 820;
       const land = mob && w > h;
       const st = this.state;
-      this.setRotationPause(st.phase === 'play' && st.shell && mob && !land);
+      this.setRotationPause(st.phase === 'play' && st.shell && TM_ARCADE.needsRotation({game:st.game,mob,land}));
       if (st.mob !== mob || st.land !== land || st.vw !== w || st.vh !== h) this.setState({ mob, land, vw: w, vh: h });
     };
     this._onVp();
@@ -846,7 +849,7 @@ class Component extends DCLogic {
     }
     if (this.state.pickOpen) {
       const picker = document.getElementById('tm-difficulty');
-      if (this.state.mob) picker?.setAttribute('aria-describedby', 'tm-picker-instructions');
+      if (picker?.querySelector('#tm-picker-instructions')) picker.setAttribute('aria-describedby', 'tm-picker-instructions');
       else picker?.removeAttribute('aria-describedby');
     }
     // Во время игры на телефоне страница под игровым экраном не прокручивается
@@ -1049,7 +1052,7 @@ class Component extends DCLogic {
     try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen(); } catch (e) {}
   };
   chooseDifficulty = difficulty => {
-    if ((this.state.mob && !this.state.land) || (this._shared && this._shared.difficulty !== difficulty)) return;
+    if (TM_ARCADE.needsRotation(this.state) || (this._shared && this._shared.difficulty !== difficulty)) return;
     this.ac(); // The level click is the trusted gesture that unlocks Web Audio on iOS.
     this.setState({difficulty,chordMode:'challenge'},this.launchSelection);
   };
@@ -1060,7 +1063,7 @@ class Component extends DCLogic {
   };
   launchSelection = () => {
     const s = this.state;
-    if ((s.mob && !s.land) || (s.game === 'bass' ? !s.bassSelected : !s.difficulty)) return;
+    if (TM_ARCADE.needsRotation(s) || (s.game === 'bass' ? !s.bassSelected : !s.difficulty)) return;
     this.ac();
     document.getElementById('tm-difficulty')?.close();
     this.setState({pickOpen:false,shell:s.mob,rulesOpen:false,chordMode:'challenge'}, () => {
@@ -1080,7 +1083,7 @@ class Component extends DCLogic {
   };
   paused() { const s = this.state; return this._rotationAt != null || !!(s.shell && s.rulesOpen); }
   start = () => {
-    if (!window.TM || (this.state.mob && !this.state.land)) return;
+    if (!window.TM || TM_ARCADE.needsRotation(this.state)) return;
     const g = this.state.game;
     if ((g === 'bass' ? !this.state.bassSelected : !this.state.difficulty) && !this._drill) return;
     this.stopAll(); this.ac();
@@ -1787,6 +1790,8 @@ class Component extends DCLogic {
       (isRh && (s.rh.count > 0 || s.rh.pos >= 0))
     ) ? 'yes' : 'no';
     const radioPlay = play && g === 'eq';
+    const pickerRadioPortrait = g === 'eq' && mob && !land;
+    const needsRotation = TM_ARCADE.needsRotation(s);
     const radioResult = s.phase === 'over' && g === 'eq';
     const radioStage = radioPlay || radioResult;
     const shListeningCat = sh && play && (['ab','bass','rhythm'].includes(g) || isRh);
@@ -2027,10 +2032,13 @@ class Component extends DCLogic {
       ...window.TM_LANGUAGE_CONTROL,
       oddControls: showPick && task.reference ? TM_ARCADE.oddControls(this,task) : null,
       go, setupPanel: s.pickOpen ? TM_ARCADE.settings(this) : null,
-      pickOpen:s.pickOpen, pickerOnPhone:mob, pickerLayoutClass:'tm-difficulty-layout'+(mob&&!land?' tm-difficulty-portrait':''),
+      pickOpen:s.pickOpen, pickerOnPhone:mob && g!=='eq', pickerRadioPortrait,
+      pickerLayoutClass:'tm-difficulty-layout'+(mob&&!land?' tm-difficulty-portrait':'')+(pickerRadioPortrait?' tm-difficulty-radio-portrait':''),
+      pickerRotationTitle:TM_ARCADE.t('Рекомендуем повернуть телефон.','We recommend turning your phone sideways.'),
+      pickerRotationDetail:TM_ARCADE.t('В горизонтальном режиме больше места. Вертикально тоже можно играть.','Landscape gives you more room. You can also play in portrait.'),
       pickerTitle:TM_ARCADE.t('Какую сложность выбираешь?', 'Which difficulty?'),
       pickerInstruction:TM_ARCADE.t('Поверни телефон горизонтально и выбери уровень сложности.', 'Turn your phone sideways and choose a difficulty.'),
-      playRotate:sh&&!land&&play, rotationTitle:TM_ARCADE.t('Игра на паузе','Game paused'),
+      playRotate:sh&&needsRotation&&play, rotationTitle:TM_ARCADE.t('Игра на паузе','Game paused'),
       rotationHelp:TM_ARCADE.t('Поверни телефон горизонтально, чтобы продолжить с того же места.','Turn your phone sideways to pick up where you left off.'),
       rotationExit:TM_ARCADE.t('Все игры','All games'), closePicker:this.closePicker,
       reviewPanel: s.phase === 'over' ? TM_ARCADE.review(this) : null,
@@ -2053,7 +2061,7 @@ class Component extends DCLogic {
       mobOpen: false, openShell: this.openShell,
       // мобильная landscape-оболочка (общая для всех игр)
       shellClass: 'tm-shell' + (radioStage ? ' tm-shell-radio' : '') + (land ? '' : ' tm-shell-portrait') + (isRh && land ? ' tm-shell-rhythm' : showBass && land ? ' tm-shell-bass' : ''),
-      shellOn: sh && (land || !play), portraitResult:sh && !land && !play,
+      shellOn: sh && (!needsRotation || !play), portraitResult:sh && needsRotation && !play,
       resultsRotate:TM_ARCADE.t('Для следующего раунда поверни телефон горизонтально.','Turn your phone sideways for the next round.'), rulesOpen: sh && land && !!s.rulesOpen, canFull,
       closeShell: this.closeShell, openRules: this.openRules, closeRules: this.closeRules, goFull: this.goFull,
       shClose: play ? this.exit : this.closeShell, shCloseLabel: play ? 'Выйти из раунда' : 'Закрыть игру',

@@ -45,7 +45,7 @@
 .tm-difficulty-rules { font-size:14px; line-height:1.4; }
 .tm-difficulty-rules summary { text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
 .tm-difficulty-rules ul { margin:6px 0; padding-inline-start:20px; }
-/* Portrait allows browsing the levels but never starts a round. */
+/* Compact level picker for portrait screens. */
 .tm-difficulty-portrait {
   grid-template-columns:clamp(64px,24vw,120px) minmax(0,1fr);
   grid-template-areas:'head head' 'cat main';
@@ -354,3 +354,49 @@
 .tm-radio-result .tm-radio-misses,
 .tm-radio-result .tm-radio-misses details { padding:6px 0; border-color:#e4d5c7; }
 .tm-radio-result .tm-radio-misses button { background:#f7ede2; color:#432c25; }
+
+.tm-difficulty-layout.tm-difficulty-radio-portrait {
+  grid-template-areas:'head head' 'note note' 'cat main';
+}
+.tm-picker-portrait-note {
+  grid-area:note;
+  padding:10px 12px;
+  background:#f4e1ca;
+  border-left:3px solid #a65334;
+}
+.tm-picker-portrait-note strong { display:block; }
+.tm-shell-portrait.tm-shell-radio .tm-radio.tm-eq-play {
+  grid-template-columns:minmax(0,1fr);
+  grid-template-areas:'head' 'art' 'task' 'hint';
+  width:min(100%,480px);
+  padding:clamp(9px,3vw,17px);
+  gap:clamp(7px,2.2vw,12px);
+}
+.tm-shell-portrait.tm-shell-radio .tm-radio-head h2 { font-size:clamp(20px,6vw,31px); }
+.tm-shell-portrait.tm-shell-radio .tm-radio-head span { font-size:13px; padding-inline:7px; }
+.tm-shell-portrait.tm-shell-radio .tm-radio-art {
+  display:block;
+  justify-self:center;
+  width:clamp(84px,32vw,132px);
+  height:clamp(76px,15dvh,124px);
+  min-height:0;
+}
+.tm-shell-portrait.tm-shell-radio .tm-radio-listen button {
+  width:100%;
+  min-height:44px;
+}
+.tm-shell-portrait.tm-shell-radio .tm-eq-choices {
+  grid-template-columns:repeat(2,minmax(0,1fr));
+}
+.tm-shell-portrait.tm-shell-radio .tm-eq-choices:has(button:nth-child(3):last-child) {
+  grid-template-columns:repeat(3,minmax(0,1fr));
+}
+.tm-shell-portrait.tm-shell-radio .tm-radio-check button,
+.tm-shell-portrait.tm-shell-radio .tm-radio-hint button { min-height:44px; }
+.tm-shell-portrait.tm-shell-radio .tm-radio-hint { padding:6px 8px; text-align:center; }
+.tm-shell-portrait.tm-shell-radio .tm-radio-hint small { width:100%; font-size:12px; }
+.tm-shell-portrait.tm-shell-radio .tm-radio-reaction-backdrop { width:80%; }
+.tm-shell-portrait.tm-shell-radio .tm-radio-reaction .tm-radio-pose {
+  width:min(70vw,210px);
+  height:auto;
+}

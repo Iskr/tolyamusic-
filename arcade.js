@@ -9,6 +9,7 @@ window.TM_ARCADE = (() => {
   const hz = value => value + t(' Гц', ' Hz');
   const steps = pattern => pattern.flatMap((on, i) => on ? [i + 1] : []).join(', ') || '—';
   const names = notes => notes.map(n => TM.PC_NAMES[n % 12]).join(' · ') || '—';
+  const needsRotation = ({game,mob,land}) => mob && !land && game !== 'eq';
   const modes = ['practice', 'challenge'];
   function direct(id) {
     const url = new URL(location.href);
@@ -143,7 +144,7 @@ window.TM_ARCADE = (() => {
         const [name,details]=levelCopy[level]();
         return btn(h(React.Fragment,null,s.game==='eq' ? h('i',{className:'tm-radio-pose pose-'+level,'aria-hidden':true}) : levelCat(level),h('span',null,h('strong',null,name),h('small',null,copy?.[index] || details))),
           ()=>g.chooseDifficulty(level),
-          {key:level,disabled:(s.mob&&!s.land) || (!!g._shared && g._shared.difficulty!==level),'aria-pressed':s.difficulty===level});
+          {key:level,disabled:needsRotation(s) || (!!g._shared && g._shared.difficulty!==level),'aria-pressed':s.difficulty===level});
       }));
   }
   const scaleTicks = [60,100,250,500,1000,2500,5000,12000];
@@ -313,5 +314,5 @@ window.TM_ARCADE = (() => {
         catch {field.focus();field.select();g.setState({shareNote:t('Скопируй выделенную ссылку','Copy the selected link')});}
       }),h('input',{readOnly:true,value:g._roundLink,'aria-label':t('Ссылка для друга','Challenge URL'),onFocus:e=>e.target.select()}),h('small',{role:'status'},g.state.shareNote));
   }
-  return {t,steps,names,direct,read,roundUrl,settings,oddControls,frequencyGame,tutorial,review};
+  return {t,steps,names,direct,read,needsRotation,roundUrl,settings,oddControls,frequencyGame,tutorial,review};
 })();
