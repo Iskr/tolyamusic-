@@ -1,5 +1,21 @@
 (() => {
   const translations = {
+    "Два кольца: мажор и минор": "Two rings: major and relative minor",
+    "Внешнее кольцо — мажор. Внутреннее — параллельный минор с теми же знаками при ключе. Например, в одном секторе стоят до мажор и ля минор. Цифры 1–3 обозначают степени родства по методу Толи.": "The outer ring shows major keys. The inner ring shows their relative minors, which share a key signature. C major and A minor, for example, are in the same sector. Numbers 1–3 follow Tolya’s degrees of relation.",
+    "Кварт-квинтовая спираль": "Spiral of fourths and fifths",
+    "Интерактивная кварт-квинтовая спираль": "Interactive spiral of fourths and fifths",
+    "Иди по квинтам вверх и продолжай писать названия нот по порядку. Через двенадцать шагов на клавиатуре вернёшься к той же высоте с точностью до октавы, но запись будет другой. Поэтому круг звуков замыкается, а цепочка названий и знаков продолжается по спирали.": "Keep moving up by fifths and spelling the notes in order. After twelve steps on the keyboard, you reach the same pitch class, with a different spelling. The pitches form a closed circle while the spellings and accidental counts continue in a spiral.",
+    "Пример: F♯ → C♯ → G♯. Это шесть, семь и восемь диезов, если двойной диез считать за два. В соль-диез мажоре у фа уже двойной диез. На схеме такие записи вынесены во внешнее кольцо.": "For example: F♯ → C♯ → G♯. That is six, seven, and eight sharps when a double sharp counts as two. In G-sharp major, F has a double sharp. The outer ring shows spellings like this.",
+    "Как читать спираль": "How to read the spiral",
+    "Крайнее внешнее": "Outermost ring",
+    "Продолжение шагов по квинтам и другие названия совпадающих по звуку тональностей.": "The continuation by fifths and alternate spellings of keys that sound the same.",
+    "Кольцо знаков": "Key signatures",
+    "Сколько знаков при ключе и какие именно. Нажми тональность, чтобы прочитать их крупно.": "How many key-signature accidentals there are and exactly which ones. Select a key to see them in detail.",
+    "Два средних кольца": "The two middle rings",
+    "Мажор и его параллельный минор. У них одинаковые знаки, но разные тоники.": "Major and its relative minor. They share a key signature and have different tonics.",
+    "Самое внутреннее": "Innermost ring",
+    "Одноимённый минор для мажора своего сектора. У C и Cm общая тоника до, а знаки при ключе разные.": "The same-tonic minor for each major in its sector. C and Cm share C as a tonic and have different key signatures.",
+    "Например, ре-бемоль мажор (D♭) и до-диез мажор (C♯) звучат одинаково на равномерно настроенной клавиатуре. У D♭ пять бемолей, у C♯ семь диезов.": "For example, D-flat major and C-sharp major sound the same on an equal-tempered keyboard. D♭ has five flats and C♯ has seven sharps.",
     'Интерактивный кварт-квинтовый круг':'Interactive circle of fourths and fifths',
     'Приставной шаг':'One step at a time',
     'Нажми любую тональность, чтобы услышать её трезвучие. По главным двум кольцам маскот ходит на одну клетку за раз. Выбрать любую стартовую клетку можно кнопкой «Выбрать старт».':'Tap any key to hear its triad. The mascot moves one square at a time on the two main rings. Use Choose starting key to start anywhere.',
@@ -30,18 +46,23 @@
     {major:'B♭',minor:'Gm',majorName:'Си♭',minorName:'Соль',pitch:10,fifths:-2},
     {major:'F',minor:'Dm',majorName:'Фа',minorName:'Ре',pitch:5,fifths:-1}
   ];
+  let context, voice, playId = 0;
   document.addEventListener('DOMContentLoaded', () => {
-    const wheel = document.querySelector('.key-wheel');
-    if (!wheel) return;
+    for (const layout of document.querySelectorAll('.key-circle-layout')) mount(layout);
+  });
+  function mount(layout) {
+    const wheel = layout.querySelector('.key-wheel');
+    const extended = layout.dataset.circle === 'spiral';
     const english = window.TM_LANG==='en';
     const t = (ru,en)=>english?en:ru;
     const track = wheel.querySelector('.key-wheel-sectors');
-    const message = document.querySelector('.key-wheel-message');
-    const reset = document.querySelector('.key-wheel-reset');
+    const message = layout.querySelector('.key-wheel-message');
+    const reset = layout.querySelector('.key-wheel-reset');
     const currentLabel = wheel.querySelector('.key-wheel-current');
-    const path = document.querySelector('.key-wheel-path span');
-    const inspected = document.querySelector('.key-wheel-inspect');
-    const replay = document.querySelector('.key-wheel-listen');
+    const path = layout.querySelector('.key-wheel-path span');
+    const inspected = layout.querySelector('.key-wheel-inspect');
+    const replay = layout.querySelector('.key-wheel-listen');
+    const loupe = wheel.querySelector('.key-wheel-loupe');
     const make = (tag,className,text) => {
       const node = document.createElement(tag);
       node.className = className;
@@ -52,7 +73,6 @@
     let choosing = false;
     let route = [current];
     let lastChord;
-    let context, voice, playId = 0;
     function name(sector,mode) {
       const key = keys[sector];
       const major = mode==='major';
@@ -74,15 +94,32 @@
       return Array.from(order.slice(0,count),(letter,i)=>
         (local ? noteNames[letter] : letter)+accidental.repeat(Math.ceil((count-i)/7)));
     }
-    function showSignature(chord) {
+    function describe(chord) {
       const symbol = chord.symbol.replace(/m$/,'');
       const localized = noteNames[symbol[0]]+symbol.slice(1);
-      inspected.firstElementChild.textContent = english
-        ? symbol+(chord.minor ? ' minor' : ' major')
+      const title = english ? symbol+(chord.minor ? ' minor' : ' major')
         : localized+(chord.minor ? ' минор' : ' мажор');
       const signs = signature(chord.fifths,!english);
-      inspected.lastElementChild.textContent = signs.length ? signs.join(', ') : t('Без знаков при ключе','No key-signature accidentals');
+      return [title,signs.length ? signs.join(', ') : t('Без знаков при ключе','No key-signature accidentals')];
+    }
+    function showSignature(chord) {
+      const [title,signs] = describe(chord);
+      inspected.firstElementChild.textContent = title;
+      inspected.lastElementChild.textContent = signs;
       lastChord = chord;
+    }
+    function attachLoupe(button,chord) {
+      const open = () => {
+        const [title,signs] = describe(chord);
+        loupe.firstElementChild.textContent = title;
+        loupe.lastElementChild.textContent = signs;
+        loupe.hidden = false;
+      };
+      const close = () => { loupe.hidden = true; };
+      button.addEventListener('pointerenter',event=>{ if (event.pointerType !== 'touch') open(); });
+      button.addEventListener('pointerleave',()=>{ if (!button.matches(':focus-visible')) close(); });
+      button.addEventListener('focus',()=>{ if (button.matches(':focus-visible')) open(); });
+      button.addEventListener('blur',close);
     }
     function chordFor(key,mode) {
       const minor = mode !== 'major';
@@ -183,6 +220,7 @@
           const chord = {symbol,pitch:(key.pitch+(i ? 9 : 0))%12,fifths:key.outer[2],minor:!!i};
           cell.setAttribute('aria-label',t('Послушать ','Listen to ')+symbol);
           cell.addEventListener('click',()=>listen(chord));
+          attachLoupe(cell,chord);
           extra.append(cell);
         });
       }
@@ -190,16 +228,20 @@
       same.type = 'button';
       same.setAttribute('aria-label',t('Послушать одноимённый минор ','Listen to the same-tonic minor ')+key.major+'m');
       same.addEventListener('click',()=>listen(chordFor(key,'same')));
+      attachLoupe(same,chordFor(key,'same'));
       const buttons = {};
       for (const mode of ['major','minor']) {
         const cell = make('button','key-wheel-cell key-wheel-'+mode,key[mode]);
         cell.type = 'button';
         cell.addEventListener('click',()=>go(sector,mode));
+        attachLoupe(cell,chordFor(key,mode));
         buttons[mode] = cell;
       }
       const guide = make('span','key-wheel-distance');
       guide.setAttribute('aria-hidden','true');
-      item.append(extra,signList,buttons.major,buttons.minor,same,guide);
+      if (extended) item.append(extra,signList);
+      item.append(buttons.major,buttons.minor);
+      if (extended) item.append(same,guide);
       track.append(item);
       return {buttons,guide};
     });
@@ -235,5 +277,5 @@
     document.addEventListener('visibilitychange',()=>{ if (document.hidden) stop(); });
     render();
     showSignature(chordFor(keys[0],'major'));
-  });
+  }
 })();
