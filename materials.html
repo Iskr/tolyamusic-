@@ -6,9 +6,9 @@
   <title>Наглядные материалы — Толя Музыка</title>
   <link rel="stylesheet" href="./site.css">
   <link rel="stylesheet" href="./theory.css?v=3">
-  <link rel="stylesheet" href="./materials.css?v=4">
+  <link rel="stylesheet" href="./materials.css?v=5">
   <script defer src="./materials-copy.js?v=2"></script>
-  <script defer src="./key-circle.js?v=3"></script>
+  <script defer src="./key-circle.js?v=4"></script>
   <script defer src="./groove-board.js"></script>
   <script defer src="./theory.js?v=2"></script>
   <script defer src="./i18n.js"></script>
@@ -30,17 +30,19 @@
       <header class="material-heading"><h2 id="material-circle" tabindex="-1">Кварт-квинтовый круг</h2></header>
       
       <figure class="material-figure circle-figure">
-        <div class="key-circle-layout">
+        <h3 class="key-figure-title">Два кольца: мажор и минор</h3>
+        <div class="key-circle-layout" data-circle="basic">
           <div class="key-wheel" role="group" aria-label="Интерактивный кварт-квинтовый круг">
             <div class="key-wheel-rings" aria-hidden="true"></div>
             <ol class="key-wheel-sectors"></ol>
             <div class="key-wheel-center">
               <img src="./img/theory-scientist.webp" width="105" height="105" alt="">
               <strong class="key-wheel-current"></strong>
+              <div class="key-wheel-loupe" aria-hidden="true" hidden><strong></strong><span></span></div>
             </div>
           </div>
           <div class="key-wheel-guide">
-            <h3>Приставной шаг</h3>
+            <h4>Приставной шаг</h4>
             <p>Нажми любую тональность, чтобы услышать её трезвучие. По главным двум кольцам маскот ходит на одну клетку за раз. Выбрать любую стартовую клетку можно кнопкой «Выбрать старт».</p>
             <ol class="key-wheel-legend">
               <li><strong>1</strong><span>Параллельная тональность в том же секторе</span></li>
@@ -56,7 +58,7 @@
             <p class="key-wheel-path"><strong>Маршрут</strong> <span></span></p>
           </div>
         </div>
-        <figcaption>Снаружи — продолжение спирали и конкретные знаки при ключе. В двух средних кольцах — мажор и параллельный минор. Внутри — одноимённый минор, например C и Cm. Цифры 1–3 обозначают степени родства по методу Толи.</figcaption>
+        <figcaption>Внешнее кольцо — мажор. Внутреннее — параллельный минор с теми же знаками при ключе. Например, в одном секторе стоят до мажор и ля минор. Цифры 1–3 обозначают степени родства по методу Толи.</figcaption>
       </figure>
       <dl class="material-definitions">
         <div><dt>По часовой · квинта вверх</dt><dd>Пять ступеней, считая первую и последнюю, и 7 полутонов. Например, до → соль. На диезной стороне прибавляется один диез.</dd></div>
@@ -66,6 +68,41 @@
         <div><dt>Порядок знаков</dt><dd>♯ F C G D A E B<br>♭ B E A D G C F</dd></div>
       </dl>
       <aside class="theory-practice"><h3>Попробуй</h3><p>Начни с до мажора. Сходи в ля минор, затем по минорному кольцу в ми минор и перейди в соль мажор. Послушай, как меняется опорный аккорд на каждом шаге.</p></aside>
+      <section id="spiral" class="key-spiral-section" aria-labelledby="key-spiral-title">
+        <header class="material-heading"><h3 id="key-spiral-title">Кварт-квинтовая спираль</h3></header>
+        <p>Иди по квинтам вверх и продолжай писать названия нот по порядку. Через двенадцать шагов на клавиатуре вернёшься к той же высоте с точностью до октавы, но запись будет другой. Поэтому круг звуков замыкается, а цепочка названий и знаков продолжается по спирали.</p>
+        <p>Пример: F♯ → C♯ → G♯. Это шесть, семь и восемь диезов, если двойной диез считать за два. В соль-диез мажоре у фа уже двойной диез. На схеме такие записи вынесены во внешнее кольцо.</p>
+      <figure class="material-figure circle-figure">
+        <div class="key-circle-layout" data-circle="spiral">
+          <div class="key-wheel" role="group" aria-label="Интерактивная кварт-квинтовая спираль">
+            <div class="key-wheel-rings" aria-hidden="true"></div>
+            <ol class="key-wheel-sectors"></ol>
+            <div class="key-wheel-center">
+              <img src="./img/theory-scientist.webp" width="105" height="105" alt="">
+              <strong class="key-wheel-current"></strong>
+              <div class="key-wheel-loupe" aria-hidden="true" hidden><strong></strong><span></span></div>
+            </div>
+          </div>
+          <div class="key-wheel-guide">
+            <h4>Как читать спираль</h4>
+            <ol class="key-spiral-legend">
+              <li><strong>Крайнее внешнее</strong><span>Продолжение шагов по квинтам и другие названия совпадающих по звуку тональностей.</span></li>
+              <li><strong>Кольцо знаков</strong><span>Сколько знаков при ключе и какие именно. Нажми тональность, чтобы прочитать их крупно.</span></li>
+              <li><strong>Два средних кольца</strong><span>Мажор и его параллельный минор. У них одинаковые знаки, но разные тоники.</span></li>
+              <li><strong>Самое внутреннее</strong><span>Одноимённый минор для мажора своего сектора. У C и Cm общая тоника до, а знаки при ключе разные.</span></li>
+            </ol>
+            <div class="key-wheel-actions">
+              <button type="button" class="key-wheel-listen">▶ Повторить аккорд</button>
+              <button type="button" class="key-wheel-reset" aria-pressed="false">Выбрать старт</button>
+            </div>
+            <p class="key-wheel-message" role="status"></p>
+            <div class="key-wheel-inspect"><strong></strong><p></p></div>
+            <p class="key-wheel-path"><strong>Маршрут</strong> <span></span></p>
+          </div>
+        </div>
+        <figcaption>Например, ре-бемоль мажор (D♭) и до-диез мажор (C♯) звучат одинаково на равномерно настроенной клавиатуре. У D♭ пять бемолей, у C♯ семь диезов.</figcaption>
+      </figure>
+      </section>
     </article>
     <article id="groove" class="theory-slide material-sheet" aria-labelledby="material-groove">
       <header class="material-heading"><h2 id="material-groove" tabindex="-1">Из чего складывается грув</h2></header>
@@ -108,6 +145,7 @@
     </aside>
     <footer class="theory-footer"><details><summary>Источники</summary><ul>
       <li><a href="https://www.open.edu/openlearn/history-the-arts/music/an-introduction-music-theory/content-section-6.5">The Open University · The Circle of Fifths</a></li>
+      <li><a href="https://www.earmaster.com/music-theory-online/ch04/chapter-4-7.html">EarMaster · The Circle of Fifths</a></li>
       <li><a href="https://viva.pressbooks.pub/openmusictheory/chapter/drumbeats/">Open Music Theory · Drumbeats</a></li>
     </ul></details></footer>
   </main>
