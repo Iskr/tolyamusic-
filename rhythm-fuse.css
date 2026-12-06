@@ -67,3 +67,33 @@
   .tm-shell-rhythm.tm-shell-patch-stage .tm-rseq--shell .tm-rseq__ruler { height:12px; padding-bottom:0; }
   .tm-shell-rhythm.tm-shell-patch-stage .tm-rseq--shell .tm-rseq__beat { padding:1px 2px; }
 }
+
+
+/* Correction shows the next tap, not a static record of the first attempt. */
+.tm-rseq__repair-help {
+  display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px;
+  min-width:0; color:#513328; font:700 clamp(11px,2.7vw,13px)/1.2 system-ui,sans-serif;
+}
+.tm-rseq__repair-help > span {
+  display:inline-flex; align-items:center; gap:4px; padding:2px 6px;
+  border-radius:6px; border:1px solid currentColor; white-space:nowrap;
+}
+.tm-rseq__repair-help > span > b {font-size:15px;line-height:1}
+.tm-rseq__repair-help > [data-repair-cue="add"] { background:#e6f3df; color:#214b2f; }
+.tm-rseq__repair-help > [data-repair-cue="remove"] { background:#fbe2d9; color:#782f2b; }
+.tm-rseq__repair-help > strong[data-repair-ready="true"] { color:#214b2f; }
+.tm-rseq .tm-rseq__pad[data-repair-action="add"] {
+  background:#e6f3df; color:#214b2f; border:2px dashed #327344;
+}
+.tm-rseq .tm-rseq__pad[data-repair-action="remove"] {
+  background:#fbe2d9; color:#782f2b; border:2px solid #ac4d41;
+}
+.tm-rseq .tm-rseq__repair-mark { font:900 clamp(16px,5vw,25px)/.9 system-ui,sans-serif; pointer-events:none; }
+.tm-shell .tm-light-primary[data-repair-ready="true"]:enabled {
+  background:#306342!important; border-color:#255135!important; color:#fff9ec!important;
+}
+@media (max-height:430px) and (orientation:landscape) {
+  .tm-rseq[data-repairing="true"] .tm-rseq__repair-help {gap:3px 6px;}
+  .tm-rseq[data-repairing="true"] .tm-rseq__repair-help > span {padding:1px 5px;}
+  .tm-rseq[data-repairing="true"] .tm-rseq__repair-mark {font-size:19px;}
+}

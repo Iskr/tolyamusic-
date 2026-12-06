@@ -26,7 +26,7 @@
 <link rel="stylesheet" href="./game-transition.css?v=20261206.2">
 <script defer src="./i18n-games.js?v=20261206.4"></script>
 <script defer src="./i18n.js?v=nav1"></script>
-  <link rel="stylesheet" href="./rhythm-fuse.css?v=20261206.1">
+  <link rel="stylesheet" href="./rhythm-fuse.css?v=20261206.2">
 <link rel="stylesheet" href="./telegram-games.css?v=1">
 </head>
 <body>
@@ -724,7 +724,7 @@
           <div class="tm-rhythm-rail-status tm-light-game-status" style="display:flex; align-items:baseline; justify-content:space-between; gap:6px; flex:none"><span style="font-size:18px; font-weight:800; line-height:1.1; min-width:0">{{ rhStatus }}</span><span style="font-family:'IBM Plex Mono',monospace; font-size:15px; color:#f4a582; font-variant-numeric:tabular-nums">{{ rhTime }}</span></div>
           <sc-if value="{{ rhTime }}"><div class="tm-rhythm-rail-timer" style="height:6px; background:#3a342b; border-radius:3px; overflow:hidden; flex:none"><div style="{{ rhTimerStyle }}"></div></div></sc-if>
           <button type="button" onClick="{{ rhReplay }}" disabled="{{ rhNoAct }}" style="{{ shReplayStyle }}">{{ shReplayLabel }}</button>
-          <button class="tm-light-primary" type="button" onClick="{{ rhCheck }}" disabled="{{ rhNoAct }}" style="{{ shDoneStyle }}">Готово</button>
+          <button class="tm-light-primary" type="button" onClick="{{ rhCheck }}" disabled="{{ rhNoAct }}" data-repair-ready="{{ rhythmRepairReady }}" style="{{ shDoneStyle }}">{{ rhDoneLabel }}</button>
         </sc-if>
         <sc-if value="{{ showBuildActions }}" hint-placeholder-val="{{ false }}">
           <button class="tm-light-primary" type="button" onClick="{{ checkBuild }}" style="flex:none; min-height:48px; border-radius:100px; background:#f4a582; color:#1e1b16; border:none; font-size:16px; font-weight:800; cursor:pointer">Проверить</button>
@@ -1983,7 +1983,17 @@ class Component extends DCLogic {
     const rh = s.rh;
     const rackEn = window.TM_LANG === 'en';
     const rackEditable = isRh && rh.sub === 'input';
-    const rackTransport = !isRh ? '' : rh.count > 0 ? (rackEn ? 'COUNT-IN' : 'ОТСЧЁТ') : rh.sub === 'listen' || s.replaying ? (rackEn ? 'PLAYBACK' : 'ПРОСЛУШИВАНИЕ') : rackEditable ? (rackEn ? 'EDIT' : 'ВВОД') : (rackEn ? 'RESULT' : 'РЕЗУЛЬТАТ');
+    const rhythmRepair = rackEditable && g === 'rhythm' && !!rh.fix;
+    const repairCues = rhythmRepair ? rh.target.map((expected, i) =>
+      expected === rh.input[i] ? '' : expected ? 'add' : 'remove') : [];
+    const repairRemaining = repairCues.filter(Boolean).length;
+    const repairReady = rhythmRepair && repairRemaining === 0;
+    const repairCopy = {
+      add: [rackEn ? 'Turn the hit on' : 'Включи удар', '✓'],
+      remove: [rackEn ? 'Turn the hit off' : 'Выключи удар', '✕'],
+    };
+    const repairCount = rackEn ? 'Remaining: ' + repairRemaining : 'Осталось: ' + repairRemaining;
+    const rackTransport = !isRh ? '' : rh.count > 0 ? (rackEn ? 'COUNT-IN' : 'ОТСЧЁТ') : rh.sub === 'listen' || s.replaying ? (rackEn ? 'PLAYBACK' : 'ПРОСЛУШИВАНИЕ') : rackEditable ? (rhythmRepair ? (rackEn ? 'FIX' : 'ИСПРАВЛЕНИЕ') : (rackEn ? 'EDIT' : 'ВВОД')) : (rackEn ? 'RESULT' : 'РЕЗУЛЬТАТ');
     const rackNode = (tag, cls, ...children) => h(tag, {className: cls}, ...children);
     const themedRhythm = isRh && g==='rhythm';
     const fuseAudio = themedRhythm && (rh.sub==='listen'||s.replaying);
@@ -1997,7 +2007,7 @@ class Component extends DCLogic {
     const fuseLabel = {
       listen:[rackEn?'Fuse lit':'Фитиль горит',rackEn?'Listen to the rhythm':'Слушай рисунок'],
       ready:[rackEn?'Your turn':'Твой ход',rackEn?'Repeat the rhythm':'Повтори рисунок'],
-      warning:[rackEn?'Try again':'Исправь удары',rackEn?'Follow the marked steps':'Смотри на отмеченные шаги'],
+      warning:[repairReady ? (rackEn?'Fixed!':'Готово!') : (rackEn?'Fix the hits':'Исправь удары'),repairReady ? (rackEn?'Tap Check':'Нажми «Проверить»') : (rackEn?'Tap the marked pads':'Нажми на отмеченные пэды')],
       burst:[rackEn?'Boom!':'Бум!',rackEn?'Listen to the correct rhythm':'Послушай, как было нужно'],
       safe:[rackEn?'Defused!':'Обезвредил!',rh?.fix ? (rackEn?'Rhythm corrected':'Ритм исправлен') : (rackEn?'Right on the first try':'С первой попытки')]
     }[fuseState];
@@ -2019,31 +2029,42 @@ class Component extends DCLogic {
           h('circle',{cx:23,cy:23,r:17,fill:'#477145'}),
           h('path',{d:'m14 23 6 6 13-14',fill:'none',stroke:'#fffae8',strokeWidth:4,strokeLinecap:'round',strokeLinejoin:'round'})))) : null;
     // The transport follows the existing audio clock; it must not reveal the hidden hits.
-    const rhRack = isRh ? h('section', {className: 'tm-rseq' + (sh ? ' tm-rseq--shell' : ''), 'aria-label': rackEn ? 'Rhythm sequencer' : 'Ритм-секвенсор'},
+    const rhRack = isRh ? h('section', {className: 'tm-rseq' + (sh ? ' tm-rseq--shell' : ''), 'data-repairing':rhythmRepair, 'aria-label': rackEn ? 'Rhythm sequencer' : 'Ритм-секвенсор'},
       rackNode('div', 'tm-rseq__top',
         rackNode('span', 'tm-rseq__brand', 'DRUM RACK'),
         rackNode('span', 'tm-rseq__mode', rackTransport),
         rackNode('span', 'tm-rseq__info', '4/4 · 1/16')),
       fuseUI,
-      rackNode('div', 'tm-rseq__lane', rackNode('span', 'tm-rseq__voice', '01'), rackNode('span','tm-rseq__source',rackEn ? 'PERCUSSION' : 'ПЕРКУССИЯ'),rackNode('span','tm-rseq__bar',rackEn ? '1 BAR / 16 STEPS' : '1 ТАКТ / 16 ШАГОВ')),
+      rhythmRepair ? h('div',{className:'tm-rseq__repair-help'},
+        ...Object.entries(repairCopy).map(([cue,[copy,icon]])=>h('span',{key:cue,'data-repair-cue':cue},
+          h('b',{'aria-hidden':true},icon),copy)),
+        h('strong',{role:'status','aria-live':'polite','data-repair-ready':repairReady},
+          repairReady ? (rackEn?'All fixed':'Всё исправлено') : repairCount))
+        : rackNode('div', 'tm-rseq__lane', rackNode('span', 'tm-rseq__voice', '01'), rackNode('span','tm-rseq__source',rackEn ? 'PERCUSSION' : 'ПЕРКУССИЯ'),rackNode('span','tm-rseq__bar',rackEn ? '1 BAR / 16 STEPS' : '1 ТАКТ / 16 ШАГОВ')),
       h('div', {className:'tm-rseq__quarters', role:'group', 'aria-label':rackEn ? 'Four beats' : 'Четыре четверти'},
         Array.from({length:4}, (_, beat) => h('div',{className:'tm-rseq__beat' + (rh.count === beat+1 ? ' is-count' : ''),key:beat},
           h('div',{className:'tm-rseq__ruler','aria-hidden':true}, rackNode('b','tm-rseq__beatno','0'+(beat+1)), rackNode('span','tm-rseq__ticks','·  ·  ·')),
           h('div',{className:'tm-rseq__steps'},Array.from({length:4},(_,part)=>{
-            const i = beat*4+part, mark = rh.sub === 'result' ? rh.res?.[i] : rh.sub === 'input' ? rh.hint?.[i] : '';
+            const i = beat*4+part, cue = repairCues[i];
+            const mark = rh.sub === 'result' ? rh.res?.[i] :
+              rhythmRepair ? (cue==='add' ? 'miss' : cue==='remove' ? 'extra' : '') :
+              rh.sub === 'input' ? rh.hint?.[i] : '';
             const hit = rh.sub === 'result' ? mark === 'hit' : rackEditable && !!rh.input[i];
             const state = mark === 'extra' ? 'extra' : mark === 'miss' && !hit ? 'miss' : hit ? 'hit' : 'idle';
             const label = (beat+1) + '.' + (part+1);
             return h('button', {key:i,type:'button',className:'tm-pad tm-rseq__pad is-'+state+(part===0?' is-beat':'')+(rh.pos===i?' is-playing':''),
-              'aria-label':(rackEn ? 'Step ' : 'Шаг ') + label, 'aria-pressed':rackEditable ? hit : undefined, 'aria-disabled':!rackEditable,
+              'aria-label':(cue ? repairCopy[cue][0] + ' · ' : '') + (rackEn ? 'Step ' : 'Шаг ') + label,
+              'aria-pressed':rackEditable ? hit : undefined, 'aria-disabled':!rackEditable, 'data-repair-action':cue || undefined,
               onPointerDown:e=>{if(e.button===0)this.rhTap(i);}, onClick:e=>{if(e.detail===0)this.rhTap(i);}},
               h('span',{'aria-hidden':true,className:'tm-rseq__stepno'},label),
-              h('span',{'aria-hidden':true,className:'tm-rseq__led'}),
+              cue ? h('b',{'aria-hidden':true,className:'tm-rseq__repair-mark'},repairCopy[cue][1]) :
+                h('span',{'aria-hidden':true,className:'tm-rseq__led'}),
               h('span',{'aria-hidden':true,className:'tm-rseq__playhead'}));
           })))))) : null;
     const rhNoAct = !(isRh && rh.sub === 'input');
-    const rhMobNote = isRh && sh ? (rh.sub === 'listen' ? 'Слушай: ритм прозвучит два раза.' : rh.sub === 'input' ? (rh.fix ? 'Пунктир — сюда нужен удар, красным — лишний. За исправление половина очков.' : 'Жми зоны, где был удар. Повторное нажатие убирает удар.') : rh.ok ? '' : 'Пунктир — пропущенный удар, красным — лишний.') : '';
-    const rhStatus = isRh ? (rh.sub === 'listen' ? (rh.count ? 'Отсчёт ' + rh.count : 'Слушай') : rh.sub === 'input' ? (rh.fix ? 'Исправь ошибки' : 'Твой ход') : rh.playLbl ? '♪ ' + rh.playLbl : rh.ok ? 'Точно в ритм' : 'Не совпало') : '';
+    const rhMobNote = isRh && sh ? (rh.sub === 'listen' ? 'Слушай: ритм прозвучит два раза.' : rh.sub === 'input' ? (rhythmRepair ? (repairReady ? (rackEn?'All set. Tap Check.':'Готово. Нажми «Проверить».') :
+      (rackEn?'✓ Turn on. ✕ Turn off.':'✓ Включи удар. ✕ Выключи лишний.')) : rh.fix ? 'Пунктир — сюда нужен удар, красным — лишний. За исправление половина очков.' : 'Жми зоны, где был удар. Повторное нажатие убирает удар.') : rh.ok ? '' : 'Пунктир — пропущенный удар, красным — лишний.') : '';
+    const rhStatus = isRh ? (rh.sub === 'listen' ? (rh.count ? 'Отсчёт ' + rh.count : 'Слушай') : rh.sub === 'input' ? (rhythmRepair ? (repairReady ? (rackEn?'Ready to check':'Можно проверить') : (rackEn?'Fix the marked pads':'Исправь отмеченное')) : rh.fix ? 'Исправь ошибки' : 'Твой ход') : rh.playLbl ? '♪ ' + rh.playLbl : rh.ok ? 'Точно в ритм' : 'Не совпало') : '';
     const rhPct = isRh ? (rh.sub === 'input' ? (rh.t / rh.max) * 100 : rh.sub === 'listen' ? 100 : 0) : 0;
 
     // A/B tiles
@@ -2245,6 +2266,7 @@ class Component extends DCLogic {
       shOptsStyle: { display: 'grid', gridTemplateColumns: 'repeat(' + (opts.length <= 4 ? opts.length || 1 : Math.ceil(opts.length / 2)) + ', minmax(0,1fr))', gridAutoRows: 'minmax(46px, auto)', gap: 8, flex: 'none', minHeight: 0 },
       shPianoStyle: { position: 'relative', width: '100%', flex: 'none', height: 118, userSelect: 'none' },
       shDrums: isRh && sh, rhNoAct, rhMobNote,
+      rhythmRepairReady:repairReady, rhDoneLabel:rhythmRepair ? (rackEn?'Check':'Проверить') : (rackEn?'Done':'Готово'),
       shReplayLabel: s.replaying ? '♪ Играет…' : '↻ Послушать',
       shReplayStyle: { flex: 'none', minHeight: 46, padding: '0 10px', borderRadius: 100, fontSize: 15, fontWeight: 600, whiteSpace: 'nowrap', cursor: rhNoAct ? 'default' : 'pointer', background: s.replaying ? '#fcf7f1' : 'transparent', color: s.replaying ? '#1e1b16' : '#fcf7f1', border: '1px solid ' + (s.replaying ? '#fcf7f1' : '#4a4238'), opacity: rhNoAct ? 0.35 : 1 },
       shDoneStyle: { flex: 'none', minHeight: 46, padding: '0 10px', borderRadius: 100, border: 'none', fontSize: 18, fontWeight: 800, cursor: rhNoAct ? 'default' : 'pointer', background: '#f4a582', color: '#1e1b16', opacity: rhNoAct ? 0.35 : 1 },
