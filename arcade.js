@@ -371,7 +371,10 @@ window.TM_ARCADE = (() => {
     const label=line(theoryLabels[chapter]||theoryLabels.notes);
     const play = ()=>g.selectGame(s.game);
     const [nextGame,nextRU,nextEN,successRU,successEN] = next || [];
-    const chat=resultLink('https://t.me/TolyaMusic808',t('Написать мне в Telegram','Message me on Telegram'),'chat');
+    const isMiniApp = window.TM_TELEGRAM_GAMES?.enabled?.() === true;
+    const chatLabel = isMiniApp ? t('Я хочу научиться писать музыку','I want to learn to make music') :
+      t('Написать мне в Telegram','Message me on Telegram');
+    const chat=resultLink('https://t.me/TolyaMusic808',chatLabel,'chat');
     const points = Number.isFinite(s.score) ? s.score.toLocaleString(lang==='ru'?'ru-RU':'en-US') : null;
     return h('section',{className:'tm-lesson tm-radio-result tm-unified-result','data-clean-round':next ? 'true' : undefined,'aria-label':t('Разбор от Патча','Review with Patch')},
       h('div',{className:'tm-unified-result-top'},
@@ -390,8 +393,9 @@ window.TM_ARCADE = (() => {
             h('p',{className:'tm-unified-recommendation'},line(feedback.recommendation),' ',
               t('Загляни в раздел «','Try the section “'),patchTheoryLink(url.href,label),t('».','”.'))),
         h('aside',{className:'tm-radio-result-actions tm-unified-result-actions','aria-label':t('Что дальше','What next')},
-          next && btn(t('Играть: ','Play: ')+t(nextRU,nextEN),()=>g.selectGame(nextGame),{className:'tm-result-primary','data-next-game':nextGame}),
-          btn(t('Сыграть ещё раз','Play again'),play,{className:'tm-unified-replay'+(next?'':' tm-result-primary')}),
+          !isMiniApp && next && btn(t('Играть: ','Play: ')+t(nextRU,nextEN),()=>g.selectGame(nextGame),{className:'tm-result-primary','data-next-game':nextGame}),
+          btn(t('Сыграть ещё раз','Play again'),play,{className:'tm-unified-replay'+(next&&!isMiniApp?'':' tm-result-primary')}),
+          isMiniApp && btn(t('Сыграть в другую игру','Play another game'),()=>g.setState({tab:'games'},g.closeShell),{className:'tm-unified-catalog'}),
           chat,
           s.game==='bass' && s.bass?.sum && g._lv && g._lv.i+1 < (window.TM_BASS?.LEVELS.length||0) && !needsRotation(s) ?
             btn(t('Следующий уровень','Next level'),()=>g.setState({bassLevel:g._lv.i+1},g.start)) : null,

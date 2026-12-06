@@ -90,21 +90,40 @@
       }
       return;
     }
-    let context, voice, playRequest = 0;
+    const player = document.querySelector('.theory-player');
     const status = document.querySelector('.theory-audio-status');
+    let activeButton = null;
+    let playRequest = 0;
     function stopTone() {
       playRequest++;
-      if (!voice) return;
-      const previous = voice;
-      voice = null;
-      previous.button.removeAttribute('data-playing');
-      const now = context.currentTime;
-      previous.gain.gain.cancelScheduledValues(now);
-      previous.gain.gain.setTargetAtTime(0, now, .008);
-      try { previous.oscillator.stop(now + .04); } catch {}
+      if (activeButton) {
+        activeButton.removeAttribute('data-playing');
+        activeButton.setAttribute('aria-pressed', 'false');
+        activeButton = null;
+      }
+      if (!player) return;
+      player.pause();
+      if (player.currentTime) player.currentTime = 0;
+    }
+    function playbackFailed(request, source) {
+      if (request !== playRequest) return;
+      stopTone();
+      if (!status) return;
+      const english = window.TM_LANG === 'en';
+      const fallback = document.createElement('a');
+      fallback.href = source;
+      fallback.target = '_blank';
+      fallback.rel = 'noopener';
+      fallback.textContent = english ? 'Open the audio file' : 'Открыть звуковой файл';
+      status.replaceChildren(
+        english ? 'The tone could not play. ' : 'Не удалось воспроизвести тон. ',
+        fallback
+      );
+      status.hidden = false;
     }
     function selectCard(focus) {
       stopTone();
+      if (status) status.hidden = true;
       const current = document.querySelector('.theory-slide:target') || firstCard;
       for (const tab of document.querySelectorAll('.theory-tabs a')) {
         if (tab.hash === '#' + current.id) tab.setAttribute('aria-current','location');
@@ -116,50 +135,32 @@
     window.addEventListener('pagehide', stopTone);
     document.addEventListener('visibilitychange', () => { if (document.hidden) stopTone(); });
     selectCard(false);
+    if (!player) return;
+    player.addEventListener('ended', () => {
+      if (player.ended) stopTone();
+    });
     for (const button of document.querySelectorAll('[data-frequency]')) {
       button.setAttribute('aria-label', (window.TM_LANG === 'en' ? 'Listen to ' : 'Послушать ') +
         button.dataset.frequency + (window.TM_LANG === 'en' ? ' Hz' : ' Гц'));
-      button.addEventListener('click', async () => {
+      button.setAttribute('aria-pressed', 'false');
+      button.addEventListener('click', () => {
+        const wasActive = activeButton === button;
         stopTone();
+        if (status) status.hidden = true;
+        if (wasActive || document.hidden) return;
         const request = playRequest;
+        const source = new URL('./audio/frequencies/' + button.dataset.frequency + '.mp3', document.baseURI).href;
+        activeButton = button;
+        if (player.src !== source) player.src = source;
         try {
-          const Audio = window.AudioContext || window.webkitAudioContext;
-          context ||= new Audio();
-          if (context.state !== 'running') await context.resume();
-          if (request !== playRequest || document.hidden) return;
-          if (context.state !== 'running') throw new Error('Audio context is not running');
-          if (button.closest('article') !== (document.querySelector('.theory-slide:target') || firstCard)) return;
-          const oscillator = context.createOscillator();
-          const gain = context.createGain();
-          const start = context.currentTime;
-          oscillator.frequency.value = Number(button.dataset.frequency);
-          gain.gain.setValueAtTime(0,start);
-          gain.gain.linearRampToValueAtTime(.10,start+.035);
-          gain.gain.setValueAtTime(.10,start+.70);
-          gain.gain.linearRampToValueAtTime(0,start+.82);
-          oscillator.connect(gain).connect(context.destination);
-          const playing = {oscillator,gain,button};
-          voice = playing;
-          button.setAttribute('data-playing','true');
-          oscillator.onended = () => {
-            oscillator.disconnect();
-            gain.disconnect();
-            if (voice === playing) {
-              voice = null;
-              button.removeAttribute('data-playing');
-            }
-          };
-          oscillator.start(start);
-          oscillator.stop(start+.83);
-          if (status) status.hidden = true;
+          // Call play directly from the trusted tap, including the first time on iOS.
+          Promise.resolve(player.play()).then(() => {
+            if (request !== playRequest || player.paused) return;
+            button.setAttribute('data-playing', 'true');
+            button.setAttribute('aria-pressed', 'true');
+          }, () => playbackFailed(request, source));
         } catch {
-          if (request !== playRequest) return;
-          stopTone();
-          if (status) {
-            const message = 'Звук недоступен в этом браузере.';
-            status.textContent = window.TM_LANG === 'en' ? dictionary[message] : message;
-            status.hidden = false;
-          }
+          playbackFailed(request, source);
         }
       });
     }
