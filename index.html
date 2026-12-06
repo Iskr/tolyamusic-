@@ -6,7 +6,7 @@
 <script src="./support.js"></script>
   <title>Толя Музыка — уроки создания музыки в Ableton Live</title>
   <meta name="description" content="Индивидуальные онлайн-занятия по созданию музыки и работе в Ableton Live. Курсы для новичков, продолжающих и опытных музыкантов." />
-<link rel="stylesheet" href="./site.css?v=nav1">
+<link rel="stylesheet" href="./site.css?v=nav2">
 <script defer src="./i18n-main.js"></script>
 <script defer src="./i18n.js?v=nav1"></script>
 </head>
@@ -19,7 +19,7 @@
 <script src="./image-slot.js"></script>
 <style>
   html { scroll-behavior: smooth; }
-  body { margin: 0; background: #fcf7f1; color: #1e1b16; font-family: "Bricolage Grotesque", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  body { margin: 0; background: var(--tm-site-paper, #fcf5ec); color: #1e1b16; font-family: "Bricolage Grotesque", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
   * { box-sizing: border-box; }
   a { color: #1e1b16; text-decoration: none; }
   a:hover { color: #b9542c; }
@@ -31,6 +31,11 @@
   .tm-first-lesson:focus-visible, .tm-hero-proof a:focus-visible { outline: 2px solid #9a4626; outline-offset: 4px; }
   .tm-hero-proof { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; color: #51463a; }
   .tm-hero-proof a { text-decoration: underline; text-underline-offset: 3px; }
+  @media (max-width: 600px) {
+    .tm-home-end-section { --tm-home-end-pad: 36px; }
+    .tm-home-reviews-stack { --tm-home-review-gap: 18px; }
+    .tm-home-pricing-intro, .tm-home-contact-intro { --tm-home-intro-gap: 22px; }
+  }
   #contact a:focus-visible { outline: 2px solid #f4a582; outline-offset: 3px; }
 </style>
 </helmet>
@@ -326,8 +331,8 @@
   </div>
 </section>
 
-<section id="reviews" style="padding:clamp(52px,8vw,110px) clamp(16px,4vw,56px); border-bottom:1px solid #ead9c6">
-  <div style="max-width:1000px; margin:0 auto; display:flex; flex-direction:column; gap:24px; align-items:flex-start">
+<section id="reviews" class="tm-home-end-section" style="padding:var(--tm-home-end-pad, clamp(52px,8vw,110px)) clamp(16px,4vw,56px); border-bottom:1px solid #ead9c6">
+  <div class="tm-home-reviews-stack" style="max-width:1000px; margin:0 auto; display:flex; flex-direction:column; gap:var(--tm-home-review-gap, 24px); align-items:flex-start">
     <div style="font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:0.18em; text-transform:uppercase; color:#8a8172">05 / Отзывы о работе со мной</div>
     <div style="display:flex; gap:6px">
       <svg width="26" height="26" viewBox="0 0 24 24" fill="#e0794f"><path d="M12 2.5l2.9 6.1 6.6.9-4.8 4.6 1.2 6.5-5.9-3.2-5.9 3.2 1.2-6.5L2.5 9.5l6.6-.9z" /></svg>
@@ -341,11 +346,11 @@
   </div>
 </section>
 
-<section id="pricing" style="padding:clamp(52px,8vw,110px) clamp(16px,4vw,56px); border-bottom:1px solid #ead9c6">
+<section id="pricing" class="tm-home-end-section" style="padding:var(--tm-home-end-pad, clamp(52px,8vw,110px)) clamp(16px,4vw,56px); border-bottom:1px solid #ead9c6">
   <div style="max-width:1200px; margin:0 auto">
     <div style="font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:0.18em; text-transform:uppercase; color:#8a8172; margin-bottom:18px">06 / Стоимость обучения</div>
     <h2 style="margin:0 0 16px; font-size:clamp(30px,4.6vw,54px); line-height:1.04; font-weight:800; letter-spacing:-0.03em">Пакеты занятий</h2>
-    <p style="margin:0 0 clamp(30px,5vw,52px); font-size:clamp(16px,1.9vw,19px); color:#4a4339">Занятия подразумевают онлайн формат по 60 или 90 минут.</p>
+    <p class="tm-home-pricing-intro" style="margin:0 0 var(--tm-home-intro-gap, clamp(30px,5vw,52px)); font-size:clamp(16px,1.9vw,19px); color:#4a4339">Занятия подразумевают онлайн формат по 60 или 90 минут.</p>
     <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr)); gap:clamp(16px,2vw,26px); align-items:stretch">
 
       <div style="border:1px solid #ead9c6; border-radius:3px; padding:clamp(24px,3vw,34px); display:flex; flex-direction:column; gap:18px">
@@ -403,11 +408,11 @@
   </div>
 </section>
 
-<section id="contact" style="padding:clamp(52px,8vw,110px) clamp(16px,4vw,56px); background:#1e1b16; color:#fcf7f1">
+<section id="contact" class="tm-home-end-section" style="padding:var(--tm-home-end-pad, clamp(52px,8vw,110px)) clamp(16px,4vw,56px); background:#1e1b16; color:#fcf7f1">
   <div style="max-width:1000px; margin:0 auto">
     <div style="font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:0.18em; text-transform:uppercase; color:#f4a582; margin-bottom:18px">07 / Связаться</div>
     <h2 style="margin:0 0 18px; font-size:clamp(32px,5.4vw,64px); line-height:1; font-weight:800; letter-spacing:-0.03em">Расскажи, что хочешь сделать</h2>
-    <p style="margin:0 0 clamp(30px,5vw,48px); max-width:720px; font-size:clamp(16px,1.9vw,19px); line-height:1.55; color:#d8cdbd; text-wrap:pretty">Хватит пары строк: например, «хочу написать первый бит» или «есть демка, но не знаю, как её закончить». Подберём, с чего начать.</p>
+    <p class="tm-home-contact-intro" style="margin:0 0 var(--tm-home-intro-gap, clamp(30px,5vw,48px)); max-width:720px; font-size:clamp(16px,1.9vw,19px); line-height:1.55; color:#d8cdbd; text-wrap:pretty">Хватит пары строк: например, «хочу написать первый бит» или «есть демка, но не знаю, как её закончить». Подберём, с чего начать.</p>
     <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); gap:clamp(12px,2vw,18px)">
       <a href="https://t.me/TolyaMusic808" target="_blank" rel="noopener" style="display:flex; align-items:center; justify-content:space-between; gap:4px; padding:18px 22px; flex-direction:column; align-items:flex-start; background:#fcf7f1; color:#1e1b16; border-radius:3px; font-size:19px; font-weight:600" style-hover="background:#f4a582"><span style="display:flex; align-items:center; gap:12px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1e1b16" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M21 4L2.5 11l6 2.2L21 4z" /><path d="M21 4l-3 15-9.5-5.8L21 4z" /></svg>Telegram</span><span style="font-family:'IBM Plex Mono',monospace; font-size:12px; font-weight:400; color:#6b6255; white-space:nowrap">@TolyaMusic808</span></a>
       <a href="https://wa.me/79045150040" target="_blank" rel="noopener" style="display:flex; align-items:center; justify-content:space-between; gap:4px; padding:18px 22px; flex-direction:column; align-items:flex-start; background:#fcf7f1; color:#1e1b16; border-radius:3px; font-size:19px; font-weight:600" style-hover="background:#f4a582"><span style="display:flex; align-items:center; gap:12px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1e1b16" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M20.5 11.7a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.4-4.4A8.5 8.5 0 1 1 20.5 11.7z" /><path d="M9 8.5c-.6.6-.6 1.9.5 3.4s2.4 2.2 3.2 2.4c.6.1 1.4-.6 1.6-1.1l-1.7-.9-.8.7c-.7-.4-1.4-1.1-1.8-1.9l.7-.7-.9-1.7c-.4 0-.6-.2-.8-.2z" /></svg>WhatsApp</span><span style="font-family:'IBM Plex Mono',monospace; font-size:12px; font-weight:400; color:#6b6255; white-space:nowrap; white-space:nowrap">+7 904 515-00-40</span></a>
