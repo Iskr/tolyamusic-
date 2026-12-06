@@ -284,3 +284,40 @@
   border-radius:3px;
   background:#dfede2;
 }
+
+/* Each spiral band and its legend share a color; move eligibility stays on the border. */
+.key-spiral-section {
+  --spiral-major:#efbda9; --spiral-relative:#c0dce8; --spiral-same:#c8dfc7;
+  --spiral-signature:#f4dfaa; --spiral-extra:#dcc8e6;
+}
+.key-spiral-section .key-wheel-rings {
+  background:radial-gradient(circle closest-side,
+    #f8f5ee 0 23%, var(--spiral-same) 23.2% 39%, var(--spiral-relative) 39.2% 54%,
+    var(--spiral-major) 54.2% 69%, var(--spiral-signature) 69.2% 87%,
+    var(--spiral-extra) 87.2% 99.5%, transparent 99.7%);
+}
+.key-spiral-section :is([data-spiral-band="major"],.key-wheel-major) { --spiral-band:var(--spiral-major); }
+.key-spiral-section :is([data-spiral-band="relative"],.key-wheel-minor) { --spiral-band:var(--spiral-relative); }
+.key-spiral-section :is([data-spiral-band="same"],.key-wheel-same) { --spiral-band:var(--spiral-same); }
+.key-spiral-section :is([data-spiral-band="signature"],.key-wheel-signature) { --spiral-band:var(--spiral-signature); }
+.key-spiral-section :is([data-spiral-band="extra"],.key-wheel-extra) { --spiral-band:var(--spiral-extra); }
+.key-spiral-section .key-wheel :is(.key-wheel-cell,.key-wheel-signature,.key-wheel-extra,.key-wheel-same) {
+  background:var(--spiral-band);
+  color:#263439;
+}
+.key-spiral-section .key-wheel .key-wheel-cell[data-degree="0"] {
+  outline:2px solid #303d42; outline-offset:0;
+}
+.key-spiral-section .key-wheel button:focus-visible {
+  outline:3px solid #303d42; outline-offset:1px;
+}
+.key-spiral-legend { gap:6px; }
+.key-spiral-legend li {
+  position:relative; border:1px solid #eadbd2; border-radius:8px;
+  padding:6px 8px 6px 29px; background:#fff9f3; color:#4c362c; line-height:1.35;
+}
+.key-spiral-legend li::before {
+  content:""; position:absolute; inset-inline-start:8px; top:8px; width:12px; height:12px;
+  border:1px solid #65544d; border-radius:3px; background:var(--spiral-band);
+}
+.key-spiral-legend li > strong { color:#332721; margin-bottom:2px; }
