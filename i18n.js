@@ -81,40 +81,34 @@
   let queued = false;
   const pending = new Set();
   function flush() { queued = false; pending.forEach(walk); pending.clear(); }
-  function prepareMainHeader() {
-    const header = document.querySelector('.tm-header[data-dc-tpl]');
-    const brand = header?.querySelector('a[href="#top"]');
-    const nav = header?.querySelector('.tm-nav');
-    if (!brand || !nav) return false;
-    const accent = document.createElement('span');
-    accent.textContent = '•';
-    brand.replaceChildren('Tolya',accent,'Music');
-    brand.removeAttribute('style');
-    brand.classList.add('tm-main-wordmark');
-    let theory = nav.querySelector('a[href^="./theory.html"]');
-    if (!theory) theory = document.createElement('a');
-    const games = nav.querySelector('a[href="./games.html"]');
-    nav.insertBefore(theory,games);
-    const url = new URL('./theory.html',document.baseURI);
-    if (requested === 'ru' || requested === 'en') url.searchParams.set('lang',lang);
-    theory.href = url.href;
-    theory.textContent = lang === 'en' ? 'Theory' : 'Теория';
-    let reviews = nav.querySelector('a[href="#reviews"]');
-    if (!reviews) reviews = document.createElement('a');
-    reviews.href = '#reviews';
-    reviews.textContent = lang === 'en' ? 'Reviews' : 'Отзывы';
-    nav.append(reviews);
-    const contact = nav.querySelector('a[href="#contact"]');
-    if (contact) nav.append(contact);
+  function prepareSiteHeader() {
+    const header = document.querySelector('[data-site-header]:not(x-dc *)');
+    if (!header) return false;
+    const control = window.TM_LANGUAGE_CONTROL;
+    header.querySelector('.tm-nav').setAttribute('aria-label', control.navigationLabel);
+    const button = header.querySelector('.tm-lang');
+    button.textContent = control.otherLanguage;
+    button.title = control.languageLabel;
+    button.setAttribute('aria-label', control.languageLabel);
+    button.onclick = control.switchLanguage;
+    button.hidden = false;
+    if (lang === 'en') header.querySelectorAll('[data-site-en]').forEach((link) => {
+      link.textContent = link.dataset.siteEn;
+    });
+    if (requested === 'ru' || requested === 'en') header.querySelectorAll('a[href^="./"]').forEach((link) => {
+      const url = new URL(link.href);
+      url.searchParams.set('lang', lang);
+      link.href = url.href;
+    });
     return true;
   }
   function start() {
     document.documentElement.lang = lang;
-    if ((location.pathname.endsWith('/') || location.pathname.endsWith('/index.html')) && !prepareMainHeader()) {
-      const headerObserver = new MutationObserver(()=>{
-        if (prepareMainHeader()) headerObserver.disconnect();
+    if (!prepareSiteHeader()) {
+      const headerObserver = new MutationObserver(() => {
+        if (prepareSiteHeader()) headerObserver.disconnect();
       });
-      headerObserver.observe(document.body,{childList:true,subtree:true});
+      headerObserver.observe(document.body, {childList:true,subtree:true});
     }
     if (lang !== 'en') return;
     if (document.title) document.title = tr(document.title) || document.title;

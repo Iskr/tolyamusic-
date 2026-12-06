@@ -1,0 +1,63 @@
+.tm-daily-stage,.tm-daily-report { --skill:#235d6a; --tint:#e0f3f4; color:#302522; container-type:inline-size }
+[data-skill="harmony"] { --skill:#74436f; --tint:#f2e8f2 }
+[data-skill="rhythm"] { --skill:#965328; --tint:#fae9d9 }
+.tm-daily-stage { display:grid; gap:8px }
+.tm-daily-track { display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:4px }
+.tm-daily-track span { display:grid; min-height:23px; place-items:center; color:var(--skill,#235d6a); background:var(--tint,#e0f3f4); border-radius:5px; font:700 11px monospace; border:1px solid transparent }
+.tm-daily-track [data-step="now"] { background:var(--skill,#235d6a); color:white; border-color:var(--skill,#235d6a) }
+.tm-daily-track [data-step="done"] { border-color:currentColor }
+.tm-daily-banner { position:relative; isolation:isolate; display:grid; grid-template-columns:minmax(0,1fr) minmax(42px,24%); gap:8px; align-items:center; padding:10px 13px; border-radius:11px; border:1px solid color-mix(in srgb,var(--skill),transparent 68%); background:var(--tint) }
+.tm-daily-banner small { color:var(--skill); font:800 11px/1.2 monospace; text-transform:uppercase; letter-spacing:.06em }
+.tm-daily-banner h3 { margin:2px 0 4px; font-size:clamp(17px,3vw,24px); line-height:1.12 }
+.tm-daily-banner p { margin:0; font-size:clamp(12px,2vw,14px); line-height:1.25 }
+.tm-daily-motif { display:block; width:100%; color:var(--skill); opacity:.65 }
+.tm-daily-prompt-tools { display:flex; align-items:center; gap:8px; flex-wrap:wrap }
+.tm-daily-stage button { min-height:43px; font-weight:750; line-height:1.1; cursor:pointer; border-radius:7px; font-size:14px }
+.tm-daily-listen { color:var(--skill); border:1px solid var(--skill); background:#fffdf8; padding:5px 8px }
+.tm-daily-listen span { margin-right:4px }
+.tm-daily-listen[data-playing="true"] { background:var(--tint) }
+.tm-daily-stage button[disabled]{cursor:default;opacity:.68}
+.tm-daily-tones { display:flex; align-items:center; gap:4px; font:700 13px monospace; color:var(--skill) }
+.tm-daily-tones b { padding:4px 6px; border-radius:4px; background:var(--tint) }
+.tm-daily-choices { display:grid; grid-template-columns:repeat(var(--daily-count),minmax(0,1fr)); gap:6px }
+.tm-daily-choice { display:grid; gap:3px; padding:4px; background:var(--tint); border-radius:8px }
+.tm-daily-answer { color:white; background:var(--skill); border:1px solid transparent; padding:4px 6px; overflow-wrap:anywhere }
+.tm-daily-choice[data-answer="correct"] .tm-daily-answer { background:#286044; opacity:1 }
+.tm-daily-choice[data-answer="wrong"] .tm-daily-answer { color:#742f26; background:#fae0d8; border-color:#9a3f32; opacity:1; text-decoration:line-through }
+.tm-daily-report { display:grid; gap:8px; margin-block:4px; }
+.tm-daily-report h3,.tm-daily-report p { margin:0 }
+.tm-daily-report p { color:#614e43; font-size:13px }
+.tm-daily-report-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px }
+.tm-unified-result .tm-daily-skill { display:grid; gap:4px; border:1px solid color-mix(in srgb,var(--skill),transparent 58%); border-radius:10px; padding:9px; background:var(--tint,#e0f3f4); color:var(--skill,#235d6a); text-decoration:none; min-width:0; }
+.tm-daily-skill-name { display:flex; gap:6px; align-items:center; font-size:13px; font-weight:800; }
+.tm-daily-skill strong { font:800 clamp(18px,3vw,27px) / 1.15 monospace }
+.tm-daily-skill-pips { display:flex; gap:3px }
+.tm-daily-skill-pips i { display:block; width:15px; height:5px; border:1px solid currentColor; border-radius:2px; }
+.tm-daily-skill-pips [data-hit="yes"] { background:currentColor }
+.tm-daily-skill-pips [data-hit="not-attempted"] { opacity:.3 }
+.tm-daily-skill small { font-size:10px; line-height:1.15 }
+@container (max-width:370px) { .tm-daily-choices { grid-template-columns:repeat(2,minmax(0,1fr)) } .tm-daily-skill { padding:6px } .tm-daily-skill-name { font-size:11px } }
+@media (max-height:450px) and (orientation:landscape) {
+  .tm-daily-stage { gap:4px }
+  .tm-daily-banner { padding:5px 9px }
+  .tm-daily-banner h3 { font-size:17px; margin:0 0 2px }
+  .tm-daily-track span { min-height:17px }
+  .tm-daily-banner p { font-size:11px }
+  .tm-daily-motif { max-height:30px }
+  .tm-daily-stage button { min-height:40px; font-size:13px }
+  .tm-daily-choice { padding:2px }
+}
+/* Listening and naming tasks have no right-hand controls; give audio cards the full stage. */
+.tm-shell-body:has(.tm-daily-stage[data-rhythm="false"]) { grid-template-columns:minmax(0,1fr)!important; }
+.tm-shell-body:has(.tm-daily-stage[data-rhythm="false"]) > .tm-shell-rail { display:none!important; }
+.tm-daily-track [data-skill="ear"] { --skill:#235d6a; --tint:#e0f3f4; }
+@media (max-height:400px) and (orientation:landscape) {
+  .tm-daily-stage button { min-height:44px; }
+  .tm-daily-banner p { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  .tm-daily-banner { min-height:40px; }
+  .tm-daily-stage[data-rhythm="true"] .tm-daily-banner { padding-block:3px; }
+}
+@media (max-height:400px) and (orientation:landscape) {
+  /* The rack already shows the task/status and keeps its controls next to the grid. */
+  .tm-daily-stage[data-rhythm="true"] .tm-daily-banner { position:absolute; width:1px; height:1px; overflow:hidden; padding:0; min-height:0; border:0; clip-path:inset(50%); }
+}
