@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>Где ошибка? · TolyaMusic</title>
+<style>
+:root{color-scheme:light;--bg:#f8e8da;--ink:#33231f;--muted:#75584b;--panel:#fff7ee;--line:#d6ad99;--peach:#f5d4be;--hot:#833d2c;--green:#285b41;--red:#913d38;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:500 16px/1.45 system-ui,-apple-system,sans-serif;background:radial-gradient(ellipse at 2% 0%,#ffe4d2 0,transparent 58%),var(--bg);min-height:100svh}
+button{color:inherit;font:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:3px solid #95452f;outline-offset:3px}
+button:disabled{cursor:default;opacity:.65}
+button[hidden],[hidden]{display:none!important}
+.studio{max-width:870px;margin:auto;padding:max(15px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(19px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+.top{display:flex;align-items:center;justify-content:space-between;font:750 11px/1.25 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);gap:12px}
+.brand{text-transform:none;letter-spacing:-.02em;color:var(--ink);font:850 16px system-ui}
+.top-tag{border:1px solid var(--line);border-radius:100px;padding:4px 8px;white-space:nowrap}
+h1{font-size:clamp(34px,8vw,63px);letter-spacing:-.06em;line-height:1;margin:13px 0 6px}
+.intro{color:var(--muted);margin:0 0 14px;max-width:48ch;font-size:clamp(13px,3.8vw,16px)}
+.trackline{list-style:none;padding:0;display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:0 0 10px}
+.trackline li{height:5px;border-radius:20px;background:#d9b8a6}
+.trackline li[data-status="active"]{background:var(--hot)}
+.trackline li[data-status="right"]{background:#527a55}
+.trackline li[data-status="wrong"]{background:#b26c59}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:clamp(12px,2.4vw,25px);box-shadow:0 12px 35px #7f402b10}
+.meta{display:flex;align-items:center;justify-content:space-between;gap:8px;font:750 11px/1.2 var(--mono);letter-spacing:.07em;color:var(--muted)}
+.meta small{font-size:inherit;text-align:right}
+.player{background:#4b332e;color:#ffe9d9;padding:10px 11px;border-radius:12px;display:grid;gap:5px;margin:9px 0 11px}
+.transport{display:flex;gap:9px;justify-content:space-between;align-items:center}
+.play{min-height:42px;border-radius:9px;border:1px solid #ffc5a6;background:#ffc9a9;color:#42251f;font-weight:800;padding:7px 12px}
+.time{color:#f6ccb8;font:700 11px var(--mono);white-space:nowrap}
+.steps{display:grid;grid-template-columns:repeat(16,1fr);gap:3px;min-width:0}
+.steps i{display:block;height:4px;background:#a58170;border-radius:5px}
+.steps i:nth-child(4n+1){background:#dbb192}
+.steps i[data-active="true"]{background:#ffeece;box-shadow:0 0 5px #ffd69a}
+h2{font-size:clamp(18px,5vw,25px);line-height:1.15;letter-spacing:-.03em;margin:0 0 7px}
+.answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.answer{min-width:0;min-height:49px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px;align-items:center;text-align:left;border:1px solid #c89279;border-radius:11px;background:#f9e3d2;padding:7px 9px;font-weight:800;font-size:clamp(12px,3.35vw,15px);overflow-wrap:anywhere}
+.answer:hover:not(:disabled){background:#f4cbb2}
+.answer kbd{font:800 12px var(--mono);color:#804331;background:#fff2e4;border-radius:6px;padding:4px 6px}
+.answer:disabled{opacity:1}.answer:disabled[data-mark="none"]{opacity:.64}
+.answer[data-mark="correct"]{background:#e2edde;border-color:#72977d;color:#224b36}
+.answer[data-mark="miss"]{background:#f9dbd2;border-color:#ad6f59;color:#813a32}
+.feedback{border-top:1px solid #e6c6b3;margin-top:11px;padding-top:10px}
+.verdict{font-weight:850;margin:0;font-size:16px}
+.verdict[data-right="true"]{color:var(--green)}.verdict[data-right="false"]{color:var(--red)}
+.explain{color:var(--muted);margin:3px 0 9px;font-size:14px}
+.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.alt,.next{min-height:42px;border:1px solid #c89279;border-radius:9px;background:#fff0df;font-weight:750;font-size:13px;padding:7px 9px}
+.alt[data-playing="true"]{box-shadow:inset 0 0 0 1px var(--hot);background:#f8d3be}
+.next{background:var(--hot);color:#fff3e8;border-color:var(--hot);width:100%;margin-top:8px}
+.status{color:var(--muted);font-size:12px;margin:7px 0 0}
+.footer{font-size:11px;color:var(--muted);margin:7px 4px}
+.score{margin:6px 0 13px;color:var(--muted)}
+.review{padding:0;list-style:none;display:grid;gap:5px;margin:0}
+.review li{display:flex;justify-content:space-between;gap:8px;border:1px solid #ebcdbb;background:#ffefe2;border-radius:7px;padding:6px 8px;font-size:13px}
+.review li span:last-child{text-align:right;font-weight:750}
+@media(min-width:700px){.studio{padding-top:27px}.question-card{display:grid;grid-template-columns:.94fr 1.06fr;gap:13px 18px}.meta{grid-column:1/-1}.player{margin:0;height:max-content}.feedback{grid-column:1/-1;margin-top:4px}.question-card>.status{grid-column:1/-1;margin:0}.next{width:auto;min-width:162px;justify-self:end}.compare{max-width:410px}.answers{gap:9px}.answer{font-size:15px}}
+@media(max-height:610px) and (orientation:portrait){.intro{margin-bottom:8px}.studio{padding-top:10px}h1{font-size:35px;margin-top:8px}.card{padding:10px}.player{margin:7px 0 8px}.answer{min-height:45px}.feedback{margin-top:8px;padding-top:7px}.explain{margin-bottom:6px}}
+@media(prefers-reduced-motion:no-preference){.answer,.alt,.play{transition:background .12s,border-color .12s}}
+</style>
+<link rel="stylesheet" href="./telegram-games.css?v=2">
+<script defer src="./telegram-labs.js?v=1"></script>
+</head>
+<body>
+<main class="studio">
+<nav class="tm-lab-nav" aria-label="Навигация по TolyaMusic Games">
+<a href="./games.html?app=telegram" data-lab-back>← Все игры</a>
+
+</nav>
+<header class="top"><span class="brand">TolyaMusic</span><span class="top-tag">Игра на слух · 6 вопросов</span></header>
+<h1>Где ошибка?</h1>
+<p class="intro">В каждом фрагменте сбой только в одной партии. Послушай и найди её.</p>
+<ol class="trackline" id="trackline" aria-label="Прогресс"></ol>
+<section class="card question-card" id="round">
+ <div class="meta"><span id="counter"></span><small id="clip"></small></div>
+ <div class="player">
+  <div class="transport"><button class="play" id="play" type="button">▶ Слушать фрагмент</button><span class="time" id="clock">0:00</span></div>
+  <div class="steps" id="steps" aria-hidden="true"></div>
+ </div>
+ <div class="quiz">
+  <h2 id="question">В какой партии ошибка?</h2>
+  <div class="answers" id="answers" role="group" aria-labelledby="question"></div>
+ </div>
+ <div class="feedback" id="feedback" hidden>
+  <p class="verdict" id="verdict" role="status"></p>
+  <p class="explain" id="explain"></p>
+  <div class="compare">
+   <button class="alt" id="original" type="button">▶ С ошибкой</button>
+   <button class="alt" id="corrected" type="button">▶ Исправленный</button>
+  </div>
+  <button class="next" type="button" id="next">Следующий фрагмент →</button>
+ </div>
+ <p class="status" id="status" role="status">Нажми «Слушать фрагмент», чтобы открыть варианты ответа.</p>
+</section>
+<section class="card" id="result" hidden aria-labelledby="result-head">
+ <h2 id="result-head" tabindex="-1">Разбор от Патча</h2>
+ <p class="score" id="score"></p>
+ <ol class="review" id="review"></ol>
+ <button class="next" id="restart" type="button">Сыграть заново</button>
+</section>
+<p class="footer">Для баса пригодятся наушники. Звук запускается только по нажатию.</p>
+<audio id="audio" preload="none"></audio>
+</main>
+<script>
+'use strict';
+const TRACKS={drums:'Барабаны',bass:'Бас',harmony:'Гармония',melody:'Мелодия'};
+const CLIPS=[
+ {tag:'Мягкий хаус',bpm:108,error:'drums',bar:[57,53],chords:[[57,60,64,67],[57,60,65,69]], melody:[[2,76],[6,72],[10,74],[14,76],[18,77],[22,76],[26,72],[30,69]], beat:'house',edit:{id:'snare-12',at:12.75},why:'На четвёртой доле первого такта малый барабан запаздывает. В исправленном варианте он встаёт точно на долю.'},
+ {tag:'Ночной брейк',bpm:99,error:'bass',bar:[52,55],chords:[[55,59,64,67],[55,59,62,69]],melody:[[1,71],[5,76],[9,74],[13,71],[17,74],[21,79],[25,76],[29,74]],beat:'break',edit:{id:'bass-8',delta:1},why:'В середине первого такта бас на полутон выше нужной ноты: вместо ми звучит фа. Остальные партии не меняются.'},
+ {tag:'Синты и клавиши',bpm:104,error:'harmony',bar:[50,55],chords:[[57,60,62,65],[55,59,62,67]],melody:[[2,77],[6,74],[10,72],[14,74],[18,79],[22,74],[26,71],[30,74]],beat:'house',edit:{id:'harmony-0-3',delta:1},why:'В первом аккорде фа заменили на фа-диез. На фоне мелодического фа получается полутоновое трение.'},
+ {tag:'Ломаный грув',bpm:102,error:'melody',bar:[48,53],chords:[[55,60,64,67],[57,60,65,69]],melody:[[2,72],[6,76],[10,79],[14,76],[18,77],[22,81],[26,84],[30,81]],beat:'break',edit:{id:'melody-26',delta:1},why:'Ближе к концу мелодическая нота до поднимается до до-диеза. Бас и аккорд остаются прежними; ошибку слышно в верхнем голосе.'},
+ {tag:'Ровный пульс',bpm:112,error:'drums',bar:[55,60],chords:[[55,59,62,67],[55,60,64,67]],melody:[[3,74],[7,71],[11,74],[15,79],[19,76],[23,72],[27,76],[31,79]],beat:'house',edit:{id:'kick-20',at:21.25},why:'Второй удар бочки во втором такте сдвинут с доли. Сравни, как на этом месте бочка и бас снова совпадут в исправленной версии.'},
+ {tag:'Последний луп',bpm:96,error:'bass',bar:[53,48],chords:[[57,60,65,69],[55,60,64,67]],melody:[[1,77],[5,81],[9,84],[13,81],[17,79],[21,76],[25,72],[29,76]],beat:'break',edit:{id:'bass-24',delta:-1},why:'На третьей доле второго такта бас вместо до играет си. Слышно, как низ на мгновение уходит из-под аккорда.'},
+];
+function arrangement(q,broken){
+ const out=[]; const add=(track,id,kind,step,note,length,amp)=>out.push({track,id,kind,step,note,length,amp});
+ const kicks=q.beat==='house'?[0,4,8,12,16,20,24,28]:[0,6,8,14,16,22,24,30];
+ for(const n of kicks)add('drums','kick-'+n,'kick',n,0,.26,.41);
+ for(const n of [4,12,20,28])add('drums','snare-'+n,'snare',n,0,.17,.22);
+ for(let n=0;n<32;n+=2)add('drums','hat-'+n,'hat',n+(n%4===2?.07:0),0,.085,n%4===2?.105:.055);
+ for(let b=0;b<2;b++){
+  for(const n of [0,4,8,12])add('bass','bass-'+(16*b+n),'bass',16*b+n+.03,q.bar[b]-12,2.85,.19);
+  q.chords[b].forEach((v,i)=>add('harmony','harmony-'+b+'-'+i,'keys',b*16+.18+i*.06,v,12,.051));
+ }
+ for(const [n,p] of q.melody)add('melody','melody-'+n,'lead',n+.08,p,Math.min(3,31.85-n),.125);
+ if(broken){
+  const one=out.find(x=>x.track===q.error&&x.id===q.edit.id);
+  if(!one)throw Error('Missing mutation '+q.edit.id);
+  if(q.edit.at!=null)one.step=q.edit.at;
+  if(q.edit.delta)one.note+=q.edit.delta;
+ }
+ return out;
+}
+const RATE=22050,T=2*Math.PI;
+function wave(q,broken){
+ const sixteenth=60/q.bpm/4,N=Math.ceil((sixteenth*32+.26)*RATE);
+ const samples=new Float32Array(N);
+ for(const e of arrangement(q,broken)){
+  const begin=Math.floor((.045+e.step*sixteenth)*RATE), seconds=e.track==='drums'?e.length:e.length*sixteenth;
+  const count=Math.floor(seconds*RATE), f=440*2**((e.note-69)/12);
+  let seed=7621+Math.round(e.step*32)+e.kind.charCodeAt(0)*761,lastNoise=0,hp=0;
+  for(let i=0;i<count&&begin+i<N;i++){
+   const t=i/RATE, tail=Math.max(0,Math.min(1,(seconds-t)/.032)), w=T*f*t;
+   let v;
+   if(e.kind==='kick'){v=Math.sin(T*(45*t+3.1*(1-Math.exp(-t*48))))*Math.exp(-t*13)*Math.min(1,t/.002)}
+   else if(e.kind==='snare'||e.kind==='hat'){
+    seed=(Math.imul(seed,1664525)+1013904223)|0;
+    const noise=seed/2147483648;hp=noise-lastNoise+hp*.67;lastNoise=noise;
+    v=e.kind==='snare'?(noise*.62+hp*.25+Math.sin(T*183*t)*.35*Math.exp(-t*36))*Math.exp(-t*18):hp*.72*Math.exp(-t*35);
+    v*=Math.min(1,t/.003);
+   }else if(e.kind==='bass'){
+    v=(.69*Math.sin(w)+.23*Math.sin(2*w)+.10*Math.sin(3*w))*Math.min(1,t/.012)*Math.exp(-t*2.7);
+   }else if(e.kind==='keys'){
+    v=(.83*Math.sin(w+.22*Math.sin(2*w)*Math.exp(-t*2.5))+.17*Math.sin(w*2.001))*Math.min(1,t/.021)*Math.exp(-t*1.65);
+   }else{
+    v=(.79*Math.sin(w+.46*Math.exp(-t*9)*Math.sin(2*w))+.15*Math.sin(3*w))*Math.min(1,t/.010)*Math.exp(-t*4.6);
+   }
+   samples[begin+i]+=v*e.amp*tail;
+  }
+ }
+ const buffer=new ArrayBuffer(44+N*2),view=new DataView(buffer);
+ const tag=(i,v)=>{for(const c of v)view.setUint8(i++,c.charCodeAt(0));};
+ tag(0,'RIFF');view.setUint32(4,36+N*2,true);tag(8,'WAVE');tag(12,'fmt ');
+ view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,1,true);view.setUint32(24,RATE,true);view.setUint32(28,RATE*2,true);view.setUint16(32,2,true);view.setUint16(34,16,true);tag(36,'data');view.setUint32(40,N*2,true);
+ for(let i=0;i<N;i++)view.setInt16(44+i*2,Math.round(Math.max(-1,Math.min(1,samples[i]))*32767),true);
+ return buffer;
+}
+const $=id=>document.getElementById(id);
+const audio=$('audio'),answers=$('answers'),status=$('status'),cache=new Map();
+const steps=Array.from({length:16},()=>document.createElement('i'));$('steps').replaceChildren(...steps);
+const bars=CLIPS.map(()=>document.createElement('li'));$('trackline').replaceChildren(...bars);
+const choiceOrder=['drums','bass','harmony','melody'], letters=['A','B','C','D'];
+let current=0,picked=null,heard=false,history=[],playing=null,request=0,raf=0;
+function time(v){return '0:'+String(Math.floor(v||0)).padStart(2,'0')}
+function clearTransport(){
+ playing=null;cancelAnimationFrame(raf);
+ $('play').textContent=heard?'▶ Ещё раз':'▶ Слушать фрагмент';
+ $('original').textContent='▶ С ошибкой';$('corrected').textContent='▶ Исправленный';
+ $('original').dataset.playing='false';$('corrected').dataset.playing='false';
+}
+function resetSound(){
+ request++;audio.pause();
+ try{audio.currentTime=0}catch{}
+ clearTransport();steps.forEach(x=>x.dataset.active='false');$('clock').textContent='0:00';
+}
+function showBars(){
+ bars.forEach((b,i)=>{
+  b.dataset.status=i<history.length?(history[i]===CLIPS[i].error?'right':'wrong'):i===current?'active':'pending';
+  if(i===current&&picked===null)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');
+  b.setAttribute('aria-label','Задание '+(i+1)+(i<history.length?(history[i]===CLIPS[i].error?', верно':', ошибка'):''));
+ });
+}
+function refreshAnswers(){
+ answers.querySelectorAll('button').forEach(b=>{
+  b.disabled=!heard||picked!==null;
+  b.dataset.mark=picked===null?'none':b.value===CLIPS[current].error?'correct':b.value===picked?'miss':'none';
+ });
+}
+function onTick(){
+ if(!playing)return;
+ $('clock').textContent=time(audio.currentTime);
+ const d=audio.duration||1,p=Math.min(15,Math.floor(audio.currentTime/d*16));
+ steps.forEach((x,i)=>x.dataset.active=String(i<=p));
+ raf=requestAnimationFrame(onTick);
+}
+function startPlayback(which){
+ if(playing===which&&!audio.paused){resetSound();return}
+ resetSound();const token=request;
+ try {
+  const clean=which==='corrected',key=current+':'+clean;
+  if(!cache.has(key))cache.set(key,URL.createObjectURL(new Blob([wave(CLIPS[current],!clean)],{type:'audio/wav'})));
+  audio.src=cache.get(key);
+  playing=which;
+  const btn=$({question:'play',original:'original',corrected:'corrected'}[which]);
+  btn.textContent='■ Остановить';btn.dataset.playing='true';
+  Promise.resolve(audio.play()).then(()=>{
+   if(token!==request)return;
+   if(which==='question'&&!heard){heard=true;refreshAnswers();status.textContent='Выбери партию, в которой услышал ошибку.'}
+   onTick();
+  },()=>failed(token));
+ } catch{failed(token)}
+}
+function failed(token){
+ if(token!==request)return;
+ resetSound();status.textContent='Не удалось запустить звук. Нажми ещё раз или открой демо в обычном браузере.';
+}
+audio.addEventListener('ended',()=>{clearTransport();steps.forEach(x=>x.dataset.active='true')});
+function render(){
+ resetSound();picked=null;heard=false;$('round').hidden=false;$('result').hidden=true;$('feedback').hidden=true;
+ $('counter').textContent='ЗАДАНИЕ '+(current+1)+' / '+CLIPS.length;
+ $('clip').textContent=CLIPS[current].tag+' · '+CLIPS[current].bpm+' BPM';
+ status.textContent='Нажми «Слушать фрагмент», чтобы открыть варианты ответа.';
+ answers.replaceChildren(...choiceOrder.map((key,i)=>{
+  const b=document.createElement('button');b.type='button';b.className='answer';b.value=key;b.disabled=true;
+  const k=document.createElement('kbd');k.textContent=letters[i];k.setAttribute('aria-hidden','true');
+  const label=document.createElement('span');label.textContent=TRACKS[key];b.replaceChildren(k,label);
+  b.addEventListener('click',()=>choose(key));return b
+ }));
+ showBars();
+}
+function choose(key){
+ if(!heard||picked!==null)return;
+ resetSound();picked=key;history.push(key);showBars();refreshAnswers();
+ const q=CLIPS[current],ok=q.error===key,verdict=$('verdict');verdict.dataset.right=String(ok);
+ verdict.textContent=ok?'Верно: '+TRACKS[q.error].toLowerCase()+'.':'Ошибка в партии: '+TRACKS[q.error].toLowerCase()+'.';
+ $('explain').textContent=q.why;$('next').textContent=current===CLIPS.length-1?'Показать результат →':'Следующий фрагмент →';
+ $('feedback').hidden=false;status.textContent='';
+}
+function finish(){
+ resetSound();$('round').hidden=true;$('result').hidden=false;
+ const n=history.filter((a,i)=>a===CLIPS[i].error).length;
+ $('score').textContent=n+' из '+CLIPS.length+' верно. '+(n===CLIPS.length?'Ты услышал все сбои!':'Вот где была ошибка в каждом фрагменте.');
+ $('review').replaceChildren(...CLIPS.map((q,i)=>{
+  const li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('span');
+  a.textContent=(i+1)+'. '+q.tag;b.textContent=(history[i]===q.error?'✓ ':'✕ ')+TRACKS[q.error];li.append(a,b);return li
+ }));
+ $('result-head').focus({preventScroll:true});
+}
+$('play').addEventListener('click',()=>startPlayback('question'));
+$('original').addEventListener('click',()=>startPlayback('original'));
+$('corrected').addEventListener('click',()=>startPlayback('corrected'));
+$('next').addEventListener('click',()=>{if(picked===null)return;if(current+1===CLIPS.length)return finish();current++;render();$('play').focus({preventScroll:true});});
+$('restart').addEventListener('click',()=>{current=0;history=[];render();$('play').focus({preventScroll:true});});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)resetSound()});
+window.addEventListener('pagehide',()=>{resetSound();audio.removeAttribute('src');audio.load();for(const u of cache.values())URL.revokeObjectURL(u);cache.clear()});
+render();
+</script>
+</body>
+</html>
