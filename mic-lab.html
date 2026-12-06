@@ -13,9 +13,11 @@ p{margin:0}.lede,.note{color:var(--muted);max-width:60ch}.note{font-size:.84rem;
 .card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
 h2{font-size:1.12rem;margin:0;line-height:1.13}.badge{background:#f2ded2;color:#684138;border-radius:20px;padding:4px 8px;font-size:.74rem;font-weight:770;text-align:center}
 [data-active=true]{background:#e5efdd;color:#32513a}
-.mic-gain {min-height:44px;background:#f9e7da;color:#5d3527;white-space:nowrap;font-size:.81rem;padding:5px 9px}
-.mic-gain[aria-pressed=true] {background:#f2ded2;border-color:#97604e}
-.mic-meter-head{flex-wrap:wrap}.mic-meter-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.mic-gain-row{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-top:8px}
+.mic-gain-row>span{font-size:.82rem;color:#6b483b;font-weight:700}
+.mic-gain-options{display:flex;align-items:center;gap:3px}
+.mic-gain {min-width:44px;min-height:44px;background:#fae8da;color:#5d3527;white-space:nowrap;font-size:.84rem;padding:4px 7px}
+.mic-gain[aria-pressed=true] {background:#824130;color:#fff9f0;border-color:#824130}
 #chart{display:block;width:100%;height:clamp(150px,27vh,225px);background:#302329;border-radius:10px}
 .row{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
 button,input{font:inherit}button{background:#f9e7da;color:var(--ink);border:1px solid #dcb4a0;border-radius:10px;min-height:44px;padding:7px 12px;font-weight:750;cursor:pointer}
@@ -45,8 +47,13 @@ input[type=range]{width:100%;height:28px;accent-color:var(--accent);margin:0;min
 <h1>Микрофон и эквалайзер</h1>
 <p class="lede">Увидь частоты своего голоса, хлопка или инструмента. Запиши звук и сравни, как он меняется после эквалайзера.</p>
 <section class="card" aria-labelledby="spectrum">
-<div class="card-head mic-meter-head"><h2 id="spectrum">Спектр</h2><div class="mic-meter-tools"><span class="badge" id="source">Микрофон выключен</span><button type="button" class="mic-gain" id="sensitivity" aria-pressed="true" aria-label="Повышенная чувствительность спектра, пять раз">Спектр ×5</button></div></div>
+<div class="card-head"><h2 id="spectrum">Спектр</h2><span class="badge" id="source">Микрофон выключен</span></div>
 <canvas id="chart" role="img" aria-label="График спектра: низкие частоты слева, высокие справа"></canvas>
+<div class="mic-gain-row"><span id="mic-gain-label">Чувствительность</span><div class="mic-gain-options" role="group" aria-labelledby="mic-gain-label">
+<button type="button" class="mic-gain" data-mic-gain="1" aria-pressed="false">×1</button>
+<button type="button" class="mic-gain" data-mic-gain="5" aria-pressed="true">×5</button>
+<button type="button" class="mic-gain" data-mic-gain="10" aria-pressed="false">×10</button>
+</div></div>
 <div class="row"><button id="mic" class="primary" type="button">Включить микрофон</button><button id="record" type="button">Записать звук</button></div>
 <p id="analyzeStatus" role="status">Нажми «Включить микрофон» и разреши доступ.</p>
 </section>
@@ -59,7 +66,7 @@ input[type=range]{width:100%;height:28px;accent-color:var(--accent);margin:0;min
 <label class="control"><strong>Середина</strong><input type="range" min="-12" max="12" value="0" aria-label="Середина, 1,2 кГц" id="mid" disabled><output for="mid">0 дБ</output></label>
 <label class="control"><strong>Верх</strong><input type="range" min="-12" max="12" value="0" aria-label="Верх, 4,5 кГц" id="high" disabled><output for="high">0 дБ</output></label>
 </div>
-<p class="note">Звук с микрофона не выводится в динамики. ×5 усиливает только график. Эквалайзер действует при прослушивании записи.</p>
+<p class="note">Звук с микрофона не выводится в динамики. Чувствительность влияет только на график, не на запись. Эквалайзер действует при прослушивании записи.</p>
 </section>
 <footer>Запись хранится только до закрытия страницы и никуда не отправляется. График показывает относительный уровень сигнала, не измеряет громкость в помещении.</footer>
 </main>
@@ -68,7 +75,7 @@ input[type=range]{width:100%;height:28px;accent-color:var(--accent);margin:0;min
 'use strict';
 const byId=id=>document.getElementById(id);
 const mic=byId('mic'),recButton=byId('record'),playButton=byId('play'),clear=byId('clear'),dry=byId('dry'),wet=byId('wet'),status=byId('analyzeStatus'),clock=byId('clock'),sourceName=byId('source'),canvas=byId('chart');
-const sensitivity=byId('sensitivity');
+const sensitivities=[...document.querySelectorAll('[data-mic-gain]')];
 let sensitivityGain=5;
 const bands=[['lowshelf',140,'low'],['peaking',1200,'mid'],['highshelf',4500,'high']].map(([type,hz,id])=>({type,hz,input:byId(id),label:document.querySelector('output[for="'+id+'"]')}));
 let ac, micStream, micNode, liveGain, liveAnalyser, player, recording, take, stopping=false, pending=false, req=0, generation=0, eq=false, frame, lastSize, showTime=0, recordTimer;
@@ -255,11 +262,10 @@ function draw(){
   g.lineTo(x+plotW,y+plotH);g.closePath();
   const gradient=g.createLinearGradient(0,y,0,y+plotH);gradient.addColorStop(0,'#ffb88d');gradient.addColorStop(1,'#b36a4c88');g.fillStyle=gradient;g.fill();g.strokeStyle='#ffc49f';g.stroke();
 }
-sensitivity.addEventListener('click',()=>{
-  sensitivityGain=sensitivityGain===5?1:5;
+for(const control of sensitivities)control.addEventListener('click',()=>{
+  sensitivityGain=Number(control.dataset.micGain);
   if(liveGain)liveGain.gain.setTargetAtTime(sensitivityGain,ac.currentTime,.015);
-  sensitivity.textContent='Спектр ×'+sensitivityGain;
-  sensitivity.setAttribute('aria-pressed',String(sensitivityGain===5));
+  for(const button of sensitivities)button.setAttribute('aria-pressed',String(button===control));
 });
 mic.addEventListener('click',()=>{if(recording?.state==='recording'){stopRecording();return}if(micStream){releaseMic();sync();setStatus('Микрофон выключен.');return}capture(false)});
 recButton.addEventListener('click',()=>{if(recording?.state==='recording')stopRecording();else capture(true)});
