@@ -97,3 +97,7 @@
   .tm-rseq[data-repairing="true"] .tm-rseq__repair-help > span {padding:1px 5px;}
   .tm-rseq[data-repairing="true"] .tm-rseq__repair-mark {font-size:19px;}
 }
+@media (max-width:360px) and (orientation:portrait) {
+  /* The action legend replaces the technical rack header on the narrowest phones. */
+  .tm-rseq[data-repairing="true"] .tm-rseq__top {display:none;}
+}
