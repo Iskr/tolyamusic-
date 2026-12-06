@@ -6,9 +6,9 @@
   <title>Наглядные материалы — Толя Музыка</title>
   <link rel="stylesheet" href="./site.css?v=paper2">
   <link rel="stylesheet" href="./theory.css?v=4">
-  <link rel="stylesheet" href="./materials.css?v=spiral-colors1">
+  <link rel="stylesheet" href="./materials.css?v=spiral-colors2">
   <script defer src="./materials-copy.js?v=2"></script>
-  <script defer src="./key-circle.js?v=spiral-colors1"></script>
+  <script defer src="./key-circle.js?v=spiral-colors2"></script>
   <script defer src="./groove-board.js?v=audio2"></script>
   <script defer src="./theory.js?v=audio2"></script>
   <script defer src="./harmony-theory.js"></script>
@@ -95,8 +95,14 @@
       <aside class="theory-practice"><h3>Попробуй</h3><p>Начни с до мажора. Сходи в ля минор, затем по минорному кольцу в ми минор и перейди в соль мажор. Послушай, как меняется опорный аккорд на каждом шаге.</p></aside>
       <section id="spiral" class="key-spiral-section" aria-labelledby="key-spiral-title">
         <header class="material-heading"><h3 id="key-spiral-title">Кварт-квинтовая спираль</h3></header>
-        <p>Как и на круге выше, здесь есть мажоры и параллельные миноры. Например, до мажор и ля минор стоят в одном секторе: знаков при ключе у них поровну, но тоники разные.</p>
-        <p>Почему спираль? Если продолжать идти по квинтам, через 12 шагов вернёшься к той же ноте на клавиатуре, если не считать октавы. Но её можно записать другим именем. Сиреневый виток показывает такие записи и их продолжение.</p>
+        <p class="key-spiral-intro">Как и на круге выше, здесь есть мажоры и параллельные миноры. Смотри на цвет витка: он подскажет, что именно на нём написано.</p>
+        <ul class="key-spiral-legend" aria-label="Что означают цвета спирали">
+          <li data-spiral-band="major"><strong>На оранжевом — мажоры</strong><span>Например, C — до мажор, G — соль мажор.</span></li>
+          <li data-spiral-band="relative"><strong>На розовом — параллельные миноры</strong><span>C и Am стоят рядом: знаки одинаковые, тоники разные.</span></li>
+          <li data-spiral-band="same"><strong>На зелёном — одноимённые миноры</strong><span>У C и Cm одна тоника До, но в Cm три бемоля, а в C знаков нет.</span></li>
+          <li data-spiral-band="signature"><strong>На жёлтом — знаки при ключе</strong><span>Сколько знаков и какие именно у оранжевой и розовой тональностей этого сектора.</span></li>
+          <li data-spiral-band="extra"><strong>На сиреневом — другие записи тех же звуков</strong><span>D♭ и C♯ звучат одинаково, но пишутся по-разному. Так продолжается спираль.</span></li>
+        </ul>
       <figure class="material-figure circle-figure">
         <div class="key-circle-layout" data-circle="spiral">
           <div class="key-wheel" role="group" aria-label="Интерактивная кварт-квинтовая спираль">
@@ -109,14 +115,7 @@
             </div>
           </div>
           <div class="key-wheel-guide">
-            <h4>Как читать спираль</h4>
-            <ul class="key-spiral-legend">
-              <li data-spiral-band="major"><strong>Коралловый: мажоры</strong><span>Здесь до мажор (C), соль мажор (G) и остальные мажоры. Нажми обозначение, чтобы услышать опорный аккорд.</span></li>
-              <li data-spiral-band="relative"><strong>Голубой: параллельные миноры</strong><span>У каждой голубой тональности те же знаки, что у коралловой в её секторе. Например, C и Am: оба без знаков, но центр у одного До, у другого Ля.</span></li>
-              <li data-spiral-band="same"><strong>Зелёный: одноимённые миноры</strong><span>Здесь наоборот: тоника та же, а знаки меняются. У C и Cm это До; в C знаков нет, а в Cm три бемоля.</span></li>
-              <li data-spiral-band="signature"><strong>Песочный: знаки при ключе</strong><span>Это не новые тональности: здесь число и список знаков для коралловой и голубой пары. Нажми любую тональность, чтобы прочитать её собственные знаки крупно.</span></li>
-              <li data-spiral-band="extra"><strong>Сиреневый: продолжение спирали</strong><span>Те же клавиши могут называться иначе. Например, D♭ и C♯ звучат одинаково, но у первого пять бемолей, у второго семь диезов. Ещё шаг по квинтам, и в G♯ появляется двойной диез у Фа.</span></li>
-            </ul>
+            <h4>Послушай и сравни</h4>
             <p class="key-move-legend"><span aria-hidden="true"></span> Толстая сплошная обводка — возможный ход. Пунктир — сначала нужен промежуточный ход.</p>
             <div class="key-wheel-actions">
               <button type="button" class="key-wheel-listen">▶ Повторить аккорд</button>
@@ -129,6 +128,10 @@
         </div>
         <figcaption>Например, ре-бемоль мажор (D♭) и до-диез мажор (C♯) звучат одинаково на равномерно настроенной клавиатуре. У D♭ пять бемолей, у C♯ семь диезов.</figcaption>
       </figure>
+        <details class="key-spiral-why">
+          <summary>Почему это спираль, а не круг?</summary>
+          <p>Если идти по квинтам, через 12 шагов вернёшься к той же ноте на равномерно настроенной клавиатуре, если не считать октавы. Но её имя и знаки при ключе могут быть другими. Например, после F♯ и C♯ идёт G♯: в соль-диез мажоре у Фа уже двойной диез.</p>
+        </details>
       </section>
     </article>
     <article id="groove" class="theory-slide material-sheet" aria-labelledby="material-groove">

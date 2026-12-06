@@ -287,8 +287,8 @@
 
 /* Each spiral band and its legend share a color; move eligibility stays on the border. */
 .key-spiral-section {
-  --spiral-major:#efbda9; --spiral-relative:#c0dce8; --spiral-same:#c8dfc7;
-  --spiral-signature:#f4dfaa; --spiral-extra:#dcc8e6;
+  --spiral-major:#f1aa6c; --spiral-relative:#e6a3c6; --spiral-same:#9bca9f;
+  --spiral-signature:#eedb7d; --spiral-extra:#b4a9dd;
 }
 .key-spiral-section .key-wheel-rings {
   background:radial-gradient(circle closest-side,
@@ -321,3 +321,20 @@
   border:1px solid #65544d; border-radius:3px; background:var(--spiral-band);
 }
 .key-spiral-legend li > strong { color:#332721; margin-bottom:2px; }
+
+/* Read the colors before meeting the diagram, especially on a narrow phone. */
+.key-spiral-section .key-spiral-intro {max-width:70ch;margin:0 0 9px;}
+.key-spiral-section > .key-spiral-legend {
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));
+  gap:6px; margin:0 0 14px;
+}
+.key-spiral-section > .key-spiral-legend li {
+  border-inline-start:5px solid var(--spiral-band);
+  padding:6px 8px 6px 35px;
+}
+.key-spiral-section > .key-spiral-legend li::before {
+  inset-inline-start:8px; top:8px; width:15px; height:15px;
+}
+.key-spiral-why {margin-top:11px;color:#5a362a;}
+.key-spiral-why > summary {cursor:pointer;font-weight:800;}
+.key-spiral-why > p {margin:8px 0 0;max-width:75ch;}
