@@ -144,13 +144,15 @@
     }
     async function listen(chord) {
       showSignature(chord);
+      window.dispatchEvent(new Event('tm-key-circle-playing'));
       stop();
       const id = playId;
       try {
         const Audio = window.AudioContext || window.webkitAudioContext;
         context ||= new Audio();
         if (context.state!=='running') await context.resume();
-        if (id!==playId) return;
+        if (id!==playId || document.hidden) return;
+        if (context.state !== 'running') throw new Error('Audio context is not running');
         const {pitch,minor} = chord;
         const tonic = 60+pitch-(pitch>7 ? 12 : 0);
         const intervals = [0,minor ? 3 : 4,7];
@@ -186,6 +188,8 @@
           oscillator.stop(end+.005);
         });
       } catch {
+        if (id !== playId) return;
+        stop();
         message.textContent = t('В этом браузере не удалось воспроизвести звук.','Sound could not be played in this browser.');
       }
     }
@@ -277,6 +281,8 @@
         : t('Выбор старта отменён.','Starting key selection cancelled.');
     });
     replay.addEventListener('click',()=>listen(lastChord));
+    window.addEventListener('tm-groove-playing',stop);
+    window.addEventListener('pagehide',stop);
     window.addEventListener('hashchange',stop);
     document.addEventListener('visibilitychange',()=>{ if (document.hidden) stop(); });
     render();

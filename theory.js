@@ -90,8 +90,10 @@
       }
       return;
     }
-    let context, voice;
+    let context, voice, playRequest = 0;
+    const status = document.querySelector('.theory-audio-status');
     function stopTone() {
+      playRequest++;
       if (!voice) return;
       const previous = voice;
       voice = null;
@@ -111,20 +113,22 @@
       if (focus) current.querySelector('h2').focus({preventScroll:true});
     }
     window.addEventListener('hashchange', () => selectCard(true));
+    window.addEventListener('pagehide', stopTone);
     document.addEventListener('visibilitychange', () => { if (document.hidden) stopTone(); });
     selectCard(false);
     for (const button of document.querySelectorAll('[data-frequency]')) {
       button.setAttribute('aria-label', (window.TM_LANG === 'en' ? 'Listen to ' : 'Послушать ') +
         button.dataset.frequency + (window.TM_LANG === 'en' ? ' Hz' : ' Гц'));
       button.addEventListener('click', async () => {
-        const status = document.querySelector('.theory-audio-status');
+        stopTone();
+        const request = playRequest;
         try {
           const Audio = window.AudioContext || window.webkitAudioContext;
           context ||= new Audio();
           if (context.state !== 'running') await context.resume();
-          if (!button.closest('article').matches(':target') && location.hash &&
-              document.querySelector('.theory-slide:target')) return;
-          stopTone();
+          if (request !== playRequest || document.hidden) return;
+          if (context.state !== 'running') throw new Error('Audio context is not running');
+          if (button.closest('article') !== (document.querySelector('.theory-slide:target') || firstCard)) return;
           const oscillator = context.createOscillator();
           const gain = context.createGain();
           const start = context.currentTime;
@@ -147,10 +151,15 @@
           };
           oscillator.start(start);
           oscillator.stop(start+.83);
-          status.hidden = true;
+          if (status) status.hidden = true;
         } catch {
-          status.textContent = 'Звук недоступен в этом браузере.';
-          status.hidden = false;
+          if (request !== playRequest) return;
+          stopTone();
+          if (status) {
+            const message = 'Звук недоступен в этом браузере.';
+            status.textContent = window.TM_LANG === 'en' ? dictionary[message] : message;
+            status.hidden = false;
+          }
         }
       });
     }

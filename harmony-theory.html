@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="./site.css?v=paper2">
   <link rel="stylesheet" href="./theory.css?v=4">
   <link rel="stylesheet" href="./harmony-theory.css?v=4">
-  <script defer src="./harmony-theory.js"></script>
+  <script defer src="./harmony-theory.js?v=audio1"></script>
   <script defer src="./i18n.js?v=nav1"></script>
 </head>
 <body class="theory-page harmony-page">
@@ -203,7 +203,8 @@
         <nav class="theory-pagination" aria-label="Навигация по слайдам"><a href="#bass">‹ Назад</a><a href="./games.html#arcade">К играм ›</a></nav>
       </article>
     </div>
-    <p class="harmony-audio-status" role="status" hidden>Звук недоступен в этом браузере.</p>
+    <audio class="harmony-player" preload="none" hidden></audio>
+    <p class="harmony-audio-status" role="status" hidden>Не удалось запустить пример. Нажми ещё раз и проверь, не выключен ли звук.</p>
   </main>
 </body>
 </html>

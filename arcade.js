@@ -16,7 +16,13 @@ window.TM_ARCADE = (() => {
   const modes = ['practice', 'challenge'];
   function direct(id) {
     const url = new URL(location.href);
+    const lang = url.searchParams.get('lang');
     url.search = ''; url.hash = 'arcade'; url.searchParams.set('game', id);
+    if (window.TM_TELEGRAM_GAMES?.enabled()) {
+      url.hash = 'games';
+      url.searchParams.set('app','telegram');
+      if (lang === 'ru' || lang === 'en') url.searchParams.set('lang',lang);
+    }
     return url;
   }
   function roundUrl(config) {
