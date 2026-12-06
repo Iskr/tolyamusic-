@@ -80,6 +80,7 @@
   const slides = [...document.querySelectorAll('.rhythm-slide')];
   const status = document.querySelector('.harmony-audio-status');
   let context;
+  let clapNoise;
   let run;
   let intent = 0;
 
@@ -93,6 +94,7 @@
     prev.cells.forEach(cell => cell.classList.remove('active'));
     const now = context.currentTime;
     prev.bus.gain.setTargetAtTime(0,now,.008);
+    window.setTimeout(() => prev.bus.disconnect(), 60);
     for (const source of prev.sources) {
       try { source.stop(now+.04); } catch {}
     }
@@ -109,34 +111,73 @@
     if (focus) selected.querySelector('h2').focus({preventScroll:true});
   }
 
-  function hit({bus,sources}, time, code, beat) {
+  function makeClapNoise() {
+    const buffer = context.createBuffer(1, Math.ceil(context.sampleRate*.14), context.sampleRate);
+    const samples = buffer.getChannelData(0);
+    // Use the same clap sample at different levels so the rhythm is the comparison.
+    let seed = 379;
+    for (let i = 0; i < samples.length; i++) {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      samples[i] = seed / 2147483648 - 1;
+    }
+    return buffer;
+  }
+
+  function clap({bus,sources}, time, code) {
+    const source = context.createBufferSource();
+    source.buffer = clapNoise ||= makeClapNoise();
+    const filter = context.createBiquadFilter();
+    const envelope = context.createGain();
+    filter.type = 'bandpass';
+    filter.frequency.value = 1550;
+    filter.Q.value = .65;
+    const level = code === 2 ? .53 : code === 1 ? .4 : .3;
+    envelope.gain.setValueAtTime(.0001,time);
+    for (const [offset,strength] of [[.003,1],[.016,.68],[.03,.46]]) {
+      envelope.gain.linearRampToValueAtTime(level*strength,time+offset);
+      envelope.gain.exponentialRampToValueAtTime(.024,time+offset+.008);
+    }
+    envelope.gain.exponentialRampToValueAtTime(.0001,time+.128);
+    source.connect(filter).connect(envelope).connect(bus);
+    source.start(time);
+    sources.push(source);
+  }
+
+  function hit(playhead, time, code, beat, unit, slide) {
     if (!code) return;
+    if (slide === 'rhythm' || slide === 'swing') { clap(playhead,time,code); return; }
+    const {bus,sources} = playhead;
     const oscillator = context.createOscillator();
     const envelope = context.createGain();
     let length;
     if (code === 4) {
-      // Bass anticipation: its tail overlaps the following quarter-note pulse.
+      // An audible sustain crosses the following beat in the anticipation examples.
       length = beat * .82;
       oscillator.type = 'triangle';
       oscillator.frequency.value = 130.81;
       envelope.gain.setValueAtTime(.0001,time);
-      envelope.gain.exponentialRampToValueAtTime(.18,time+.016);
+      envelope.gain.exponentialRampToValueAtTime(.29,time+.009);
+      envelope.gain.exponentialRampToValueAtTime(.105,time+.1);
+      envelope.gain.setValueAtTime(.105,time+length-.045);
       envelope.gain.exponentialRampToValueAtTime(.0001,time+length);
-    } else if (code === 2) {
-      length = .15;
-      oscillator.type = 'sine';
-      oscillator.frequency.setValueAtTime(148,time);
-      oscillator.frequency.exponentialRampToValueAtTime(61,time+length-.02);
+    } else if (slide === 'subdivision') {
+      length = unit*.88;
+      oscillator.type = 'triangle';
+      oscillator.frequency.value = 440;
       envelope.gain.setValueAtTime(.0001,time);
-      envelope.gain.exponentialRampToValueAtTime(.24,time+.006);
+      envelope.gain.exponentialRampToValueAtTime(code === 2 ? .23 : .15,time+.008);
+      envelope.gain.exponentialRampToValueAtTime(.09,time+length-.024);
       envelope.gain.exponentialRampToValueAtTime(.0001,time+length);
     } else {
-      length = code === 1 ? .085 : .042;
+      const kick = slide === 'bass-timing';
+      length = kick ? .16 : code === 2 ? .093 : .068;
       oscillator.type = 'triangle';
-      oscillator.frequency.setValueAtTime(code === 1 ? 1300 : 1850,time);
-      oscillator.frequency.exponentialRampToValueAtTime(code === 1 ? 980 : 1520,time+length-.005);
+      const frequency = kick ? 295 : code === 2 ? 990 : code === 1 ? 820 : 630;
+      oscillator.frequency.setValueAtTime(frequency,time);
+      oscillator.frequency.exponentialRampToValueAtTime(kick ? 66 : frequency*.77,time+(kick ? .05 : length-.005));
       envelope.gain.setValueAtTime(.0001,time);
-      envelope.gain.exponentialRampToValueAtTime(code === 1 ? .12 : .07,time+.004);
+      const level = kick ? .32 : code === 2 ? .23 : code === 1 ? .165 : .13;
+      envelope.gain.exponentialRampToValueAtTime(level,time+.005);
       envelope.gain.exponentialRampToValueAtTime(.0001,time+length);
     }
     oscillator.connect(envelope).connect(bus);
@@ -153,9 +194,14 @@
     const token = intent;
     try {
       const AudioContext = window.AudioContext || window.webkitAudioContext;
-      context ||= new AudioContext();
+      if (!context || context.state === 'closed') {
+        context = new AudioContext();
+        clapNoise = null;
+      }
       if (context.state !== 'running') await context.resume();
-      if (token !== intent || button.closest('.rhythm-slide').hidden) return;
+      const slide = button.closest('.rhythm-slide');
+      if (token !== intent || slide.hidden) return;
+      if (context.state !== 'running') { status.hidden = false; return; }
       const beat = 60 / Number(button.dataset.bpm);
       const division = Number(button.dataset.division);
       const isSwung = button.dataset.swing === '1';
@@ -173,9 +219,9 @@
       for (let bar = 0; bar < 2; bar++) {
         for (let step = 0; step < pattern.length; step++) {
           const time = start + bar*length + startAt(step);
-          hit(playhead,time,pattern[step],beat);
-          if (kick?.[step] === '1') hit(playhead,time,2,beat);
-          else if (!kick && pattern[step] === 4 && step % division === 0) hit(playhead,time,3,beat);
+          hit(playhead,time,pattern[step],beat,unit,slide.id);
+          if (kick?.[step] === '1') hit(playhead,time,2,beat,unit,slide.id);
+          else if (!kick && pattern[step] === 4 && step % division === 0) hit(playhead,time,3,beat,unit,slide.id);
         }
       }
       function draw() {
@@ -202,6 +248,7 @@
     }
   }
 
+  window.addEventListener('pagehide', stop);
   window.addEventListener('hashchange', () => selectSlide(true));
   document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
   for (const button of document.querySelectorAll('[data-rhythm]')) {

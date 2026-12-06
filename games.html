@@ -6,6 +6,7 @@
 <meta name="description" content="Восемь музыкальных игр для тренировки слуха, ритма и гармонии. Играй, сравнивай результаты и делись играми с друзьями.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script defer src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="./telegram-games.js?v=1"></script>
 <script src="./scores.js?v=20261206.1"></script>
 <script src="./eq.js?v=20261206.1"></script>
 <script src="./patch-rhythm.js?v=20261206.2"></script>
@@ -14,7 +15,7 @@
 <script src="./note-shoot-flow.js?v=20261206.4"></script>
 <script src="./patch-stage.js?v=20261206.4"></script>
 <script src="./daily-flow.js?v=20261206.2"></script>
-<script src="./arcade.js?v=20261206.7"></script>
+<script src="./arcade.js?v=20261206.8"></script>
 <script src="./support.js"></script>
 <link rel="stylesheet" href="./site.css?v=paper2">
 <link rel="stylesheet" href="./game-flow.css?v=20261206.6">
@@ -26,6 +27,7 @@
 <script defer src="./i18n-games.js?v=20261206.4"></script>
 <script defer src="./i18n.js?v=nav1"></script>
   <link rel="stylesheet" href="./rhythm-fuse.css?v=20261206.1">
+<link rel="stylesheet" href="./telegram-games.css?v=1">
 </head>
 <body>
 <x-dc>
@@ -124,6 +126,14 @@
 </header>
 
 <section id="games" class="tm-catalog">
+  <div class="tm-app-welcome">
+    <img src="./img/patch-welcome.webp" alt="" width="122" height="122" fetchpriority="high">
+    <div>
+      <p class="tm-app-kicker">Tolya Music</p>
+      <h1>{{ patchWelcomeHi }}</h1>
+      <p>{{ telegramWelcome }}</p>
+    </div>
+  </div>
   <div class="tm-catalog-welcome" aria-label="{{ patchWelcomeLabel }}">
     <div class="tm-catalog-patch-art" aria-hidden="true">
       <svg viewBox="0 0 420 170" preserveAspectRatio="xMidYMid meet" fill="none" focusable="false">
@@ -510,7 +520,7 @@
   </div>
 </section>
 
-<section style="padding:clamp(48px,7vw,90px) clamp(16px,4vw,56px); border-bottom:1px solid #ead9c6">
+<section class="tm-site-courses" style="padding:clamp(48px,7vw,90px) clamp(16px,4vw,56px); border-bottom:1px solid #ead9c6">
   <div style="max-width:1200px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; gap:24px; flex-wrap:wrap">
     <p style="margin:0; max-width:720px; font-size:clamp(22px,3.2vw,36px); line-height:1.2; font-weight:600; letter-spacing:-0.02em; text-wrap:pretty">Хочешь так же быстро слышать гармонию <span style="background:#f4a582; padding:0 0.08em">в своих треках</span>?</p>
     <a href="./index.html#courses" style="padding:17px 36px; background:#1e1b16; color:#fcf7f1; border-radius:100px; font-size:17px; font-weight:600" style-hover="background:#e0794f; color:#1e1b16">Смотреть курсы</a>
@@ -839,6 +849,7 @@ class Component extends DCLogic {
       if (st.mob !== mob || st.land !== land || st.vw !== w || st.vh !== h) this.setState({ mob, land, vw: w, vh: h });
     };
     this._onVp();
+    this._tgUi = window.TM_TELEGRAM_GAMES?.mount(this);
     this._tgApp = TM_ARCADE.telegramApp();
     if (this._tgApp) {
       // The native mini-app should reveal the catalogue only after React has mounted.
@@ -862,6 +873,7 @@ class Component extends DCLogic {
     });
   }
   componentDidUpdate(_prevProps,prevState) {
+    this._tgUi?.update();
     if (prevState?.phase !== 'over' && this.state.phase === 'over') requestAnimationFrame(() => {
       const main = document.querySelector('.tm-shell-unified-result .tm-shell-main');
       if (main) main.scrollTop = 0;
@@ -882,7 +894,7 @@ class Component extends DCLogic {
     de.style.overflow = lock ? 'hidden' : ''; bd.style.overflow = lock ? 'hidden' : ''; bd.style.overscrollBehavior = lock ? 'none' : '';
     if (!lock && this.state.phase === 'over' && !this.state.shell) requestAnimationFrame(() => { const el = document.getElementById('tm-main'); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 70 }); });
   }
-  componentWillUnmount() { this._tgApp?.offEvent?.('viewportChanged',this._onVp); window.removeEventListener('online', this._onOnline); window.removeEventListener('resize', this._onVp); window.removeEventListener('orientationchange', this._onVp); if (this._locked) { document.documentElement.style.overflow = ''; document.body.style.overflow = ''; document.body.style.overscrollBehavior = ''; } document.removeEventListener('visibilitychange', this._onVis); window.removeEventListener('pagehide', this._onVis); this.hardStop(); if (window.__tmGame === this) window.__tmGame = null; }
+  componentWillUnmount() { this._tgUi?.destroy(); this._tgApp?.offEvent?.('viewportChanged',this._onVp); window.removeEventListener('online', this._onOnline); window.removeEventListener('resize', this._onVp); window.removeEventListener('orientationchange', this._onVp); if (this._locked) { document.documentElement.style.overflow = ''; document.body.style.overflow = ''; document.body.style.overscrollBehavior = ''; } document.removeEventListener('visibilitychange', this._onVis); window.removeEventListener('pagehide', this._onVis); this.hardStop(); if (window.__tmGame === this) window.__tmGame = null; }
   hardStop(keepPhase) {
     this.stopAll();
     clearInterval(this._ri);
@@ -2232,6 +2244,7 @@ class Component extends DCLogic {
       ...window.TM_LANGUAGE_CONTROL,
       patchWelcomeLabel:trPatch('Знакомство с Патчем','Meet Patch'),
       patchWelcomeKicker:trPatch('Твой проводник по играм','Your guide to the games'),
+      telegramWelcome: TM_ARCADE.t("Выбирай игру и проверяй слух, ритм или гармонию.", "Pick a game to test your ear, rhythm or harmony."),
       patchWelcomeHi:trPatch('Привет, я Патч!','Hi, I’m Patch!'),
       patchWelcomeCopy:trPatch('Я проведу тебя по музыкальным играм. Потренируем слух и чувство ритма, научимся различать ноты и аккорды. После игры подскажу, что ещё прокачать.','I’ll guide you through the music games. We’ll train your ear, feel the beat, and tell notes and chords apart. After each game, I’ll suggest what to practice next.'),
       patchWelcomeInvite:trPatch('Давай сыграем?','Ready to play?'),

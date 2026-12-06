@@ -25,7 +25,7 @@
     "К играм ›": "Play the games ›",
     "Попробуй": "Try this",
     "Сравни на слух": "Listen and compare",
-    "Звук недоступен в этом браузере.": "Sound is unavailable in this browser.",
+    "Не удалось запустить пример. Нажми ещё раз и проверь, не выключен ли звук.": "The example could not play. Tap again and check that sound is on.",
     "Одна нота, две ноты, аккорд": "One note, two notes, a chord",
     "Нота обозначает музыкальный звук определённой высоты. До на фортепиано и до на гитаре могут иметь одну высоту, но разный тембр. До октавой выше — уже другая высота, хотя название ноты то же.": "A note represents a musical sound at a certain pitch. A C on piano and a C on guitar can have the same pitch but a different timbre. C an octave up is a different pitch, even though it has the same name.",
     "Две ноты дают интервал: расстояние между высотами. Из нескольких нот можно собрать аккорд. Аккорд остаётся узнаваемым, даже если сыграть его ноты по очереди: так получается арпеджио.": "Two notes give you an interval: the distance between their pitches. Put several notes together to build a chord. A chord still has its identity when you play its notes one at a time, as an arpeggio.",
@@ -101,24 +101,18 @@
   const tabs = [...document.querySelectorAll('.harmony-index a')];
   const slides = [...document.querySelectorAll('.harmony-slide')];
   const status = document.querySelector('.harmony-audio-status');
-  let context;
+  const player = document.querySelector('.harmony-player');
   let ensemble;
-  let request = 0;
 
   function stopSound() {
-    request++;
     if (!ensemble) return;
     const previous = ensemble;
     ensemble = null;
-    window.clearTimeout(previous.timer);
+    player.pause();
+    player.removeAttribute('src');
     previous.button.removeAttribute('data-playing');
     previous.button.setAttribute('aria-pressed','false');
-    const now = context.currentTime;
-    previous.gain.gain.cancelScheduledValues(now);
-    previous.gain.gain.setTargetAtTime(0,now,.009);
-    for (const oscillator of previous.oscillators) {
-      try { oscillator.stop(now+.04); } catch {}
-    }
+    URL.revokeObjectURL(previous.url);
   }
 
   function selectSlide(focus) {
@@ -137,52 +131,67 @@
     return button.dataset.mode === 'steps' ? groups.flat().map(note => [note]) : groups;
   }
 
-  async function play(button) {
-    const wasPlaying = ensemble?.button === button;
-    stopSound();
-    status.hidden = true;
-    if (wasPlaying) return;
-    const pending = request;
-    try {
-      const AudioContext = window.AudioContext || window.webkitAudioContext;
-      context ||= new AudioContext();
-      if (context.state !== 'running') await context.resume();
-      if (request !== pending || !context || button.closest('.harmony-slide').hidden) return;
-      const groups = frequencies(button);
-      const gain = context.createGain();
-      gain.connect(context.destination);
-      const now = context.currentTime + .022;
-      const stride = button.dataset.mode === 'steps' ? .4 : .84;
-      const length = button.dataset.mode === 'steps' ? .36 : .8;
-      const oscillators = [];
-      for (const [index, notes] of groups.entries()) {
-        const start = now + index * stride;
-        const duration = length + (index === groups.length - 1 ? .14 : 0);
-        for (const midi of notes) {
-          const oscillator = context.createOscillator();
-          const env = context.createGain();
-          oscillator.type = 'triangle';
-          oscillator.frequency.value = 440 * 2 ** ((midi - 69)/12);
-          const amplitude = .14 / Math.sqrt(notes.length);
-          env.gain.setValueAtTime(0,start);
-          env.gain.linearRampToValueAtTime(amplitude,start+.022);
-          env.gain.exponentialRampToValueAtTime(Math.max(.001,amplitude*.38),start+duration-.06);
-          env.gain.exponentialRampToValueAtTime(.0001,start+duration);
-          oscillator.connect(env).connect(gain);
-          oscillator.start(start);
-          oscillator.stop(start+duration+.02);
-          oscillators.push(oscillator);
+  // PCM in a normal audio element avoids a separate Web Audio unlock step on mobile.
+  function sample(button) {
+    const groups=frequencies(button), stepping=button.dataset.mode==='steps';
+    const rate=32000, stride=stepping?.4:.84, length=stepping?.36:.8;
+    const count=Math.ceil((.03+(groups.length-1)*stride+length+.18)*rate);
+    const mix=new Float32Array(count);
+    for (const [index,notes] of groups.entries()) {
+      const start=Math.round((.025+index*stride)*rate);
+      const dur=length+(index===groups.length-1?.14:0);
+      const n=Math.round(dur*rate), gain=.18/Math.sqrt(notes.length);
+      for (const midi of notes) {
+        const phaseStep=2*Math.PI*440*2**((midi-69)/12)/rate;
+        for (let i=0;i<n;i++) {
+          const t=i/rate;
+          const env=Math.min(1,t/.022)*Math.exp(-1.25*t)*Math.min(1,(dur-t)/.09);
+          const phase=i*phaseStep;
+          const tone=Math.sin(phase)-Math.sin(3*phase)/9+Math.sin(5*phase)/25;
+          mix[start+i]+=tone*env*gain;
         }
       }
-      button.setAttribute('data-playing','');
-      button.setAttribute('aria-pressed','true');
-      const timer = window.setTimeout(stopSound, 150 + (groups.length-1)*stride*1000 + length*1000 + 150);
-      ensemble = {gain,oscillators,button,timer};
-    } catch {
-      if (request === pending) status.hidden = false;
     }
+    const file = new ArrayBuffer(44+count*2), view=new DataView(file);
+    const tag=(off,s)=>{for(let i=0;i<s.length;i++)view.setUint8(off+i,s.charCodeAt(i))};
+    const u16=(off,x)=>view.setUint16(off,x,true), u32=(off,x)=>view.setUint32(off,x,true);
+    tag(0,'RIFF');u32(4,file.byteLength-8);tag(8,'WAVE');tag(12,'fmt ');u32(16,16);
+    u16(20,1);u16(22,1);u32(24,rate);u32(28,rate*2);u16(32,2);u16(34,16);
+    tag(36,'data');u32(40,count*2);
+    for(let i=0;i<count;i++) view.setInt16(44+i*2,Math.round(Math.max(-1,Math.min(1,mix[i]))*32767),true);
+    return new Blob([file],{type:'audio/wav'});
   }
 
+  function play(button) {
+    const wasPlaying=ensemble?.button===button;
+    stopSound();
+    status.hidden=true;
+    if(wasPlaying || button.closest('.harmony-slide').hidden) return;
+    let attempt;
+    const fail=()=>{
+      if (attempt && attempt!==ensemble) return;
+      stopSound();status.hidden=false;
+    };
+    try {
+      const url=URL.createObjectURL(sample(button));
+      attempt=ensemble={url,button};
+      player.src=url;
+      // Keep play() in the actual click; no promise or audio loading before it.
+      player.play()?.catch(fail);
+    } catch { fail(); }
+  }
+
+  player.addEventListener('playing',()=>{
+    if (!ensemble || player.paused || player.currentSrc!==ensemble.url) return;
+    ensemble.button.setAttribute('data-playing','');
+    ensemble.button.setAttribute('aria-pressed','true');
+  });
+  player.addEventListener('ended',()=>{if (player.ended) stopSound()});
+  player.addEventListener('error',()=>{
+    if (!ensemble || player.currentSrc!==ensemble.url) return;
+    stopSound();status.hidden=false;
+  });
+  window.addEventListener('pagehide',stopSound);
   window.addEventListener('hashchange', () => selectSlide(true));
   document.addEventListener('visibilitychange', () => { if (document.hidden) stopSound(); });
   for (const button of document.querySelectorAll('[data-notes]')) {

@@ -4,12 +4,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const play = document.querySelector('.groove-play');
   const reset = document.querySelector('.groove-reset');
+  const status = document.querySelector('.groove-status');
   const english = window.TM_LANG === 'en';
   const t = (ru,en)=>english ? en : ru;
   const names = [t('Хай-хэт','Hi-hat'),t('Малый','Snare'),t('Бочка','Kick')];
   const states = [t('Пауза','Rest'),t('Тихий удар','Soft hit'),t('Акцент','Accent')];
   const stepLength = 60 / 100 / 4;
-  let context, output, noise, timer, step, nextAt, playRequest = 0;
+  let context, output, noise, timer, step, nextAt, pending = false, playRequest = 0;
   const drawTimers = new Set();
   const rows = [...table.tBodies[0].rows].map((row,voice)=>
     [...row.querySelectorAll('td')].map((cell,index)=>{
@@ -85,6 +86,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function stop() {
     playRequest++;
+    pending = false;
     clearInterval(timer);
     timer = null;
     for (const draw of drawTimers) clearTimeout(draw);
@@ -97,13 +99,18 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   play.addEventListener('click',async ()=>{
-    if (timer) { stop(); return; }
+    if (timer || pending) { stop(); return; }
+    window.dispatchEvent(new Event('tm-groove-playing'));
     const request = ++playRequest;
+    pending = true;
+    status.hidden = true;
     try {
       const Audio = window.AudioContext || window.webkitAudioContext;
       context ||= new Audio();
       if (context.state !== 'running') await context.resume();
-      if (request !== playRequest) return;
+      if (request !== playRequest || document.hidden) return;
+      if (context.state !== 'running') throw new Error('Audio context is not running');
+      pending = false;
       if (!noise) {
         noise = context.createBuffer(1,Math.ceil(.25*context.sampleRate),context.sampleRate);
         const samples = noise.getChannelData(0);
@@ -118,7 +125,12 @@ document.addEventListener('DOMContentLoaded', () => {
       play.setAttribute('aria-pressed','true');
       schedule();
       timer = setInterval(schedule,25);
-    } catch { stop(); }
+    } catch {
+      if (request !== playRequest) return;
+      stop();
+      status.textContent = t('Не удалось включить звук. Попробуй нажать ещё раз.','Sound couldn’t start. Try pressing play again.');
+      status.hidden = false;
+    }
   });
   reset.addEventListener('click',()=>{
     for (const pads of rows) for (const pad of pads) {
@@ -126,6 +138,8 @@ document.addEventListener('DOMContentLoaded', () => {
       pad.render();
     }
   });
+  window.addEventListener('tm-key-circle-playing',stop);
+  window.addEventListener('pagehide',stop);
   window.addEventListener('hashchange',stop);
   document.addEventListener('visibilitychange',()=>{ if(document.hidden) stop(); });
   stop();
