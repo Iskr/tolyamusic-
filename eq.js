@@ -1,6 +1,6 @@
 // Each question uses one pure sine at exactly the frequency used to score it.
 window.TM_EQ = (() => {
-  const points = 50, rounds = 10, sharedRounds = 12, tolerance = 1 / 3, reference = 440;
+  const points = 50, rounds = 8, sharedRounds = rounds, tolerance = 1 / 3, reference = 440;
   const min = 60, max = 12000, steps = 1000;
   const levels = ['easy', 'mid', 'hard'];
   const novice = [100, 500, 2000];

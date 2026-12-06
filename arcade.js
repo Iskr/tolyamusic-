@@ -1,5 +1,5 @@
 // Shared controls for the desktop stage and the compact phone stage.
-(window.TM_DICT ||= {})['10 заданий · без таймера'] = '10 tasks · untimed';
+(window.TM_DICT ||= {})['8 заданий · без таймера'] = '8 tasks · untimed';
 window.TM_ARCADE = (() => {
   const t = (ru, en) => window.TM_LANG === 'en' ? en : ru;
   const h = (...args) => React.createElement(...args);
@@ -10,6 +10,8 @@ window.TM_ARCADE = (() => {
   const steps = pattern => pattern.flatMap((on, i) => on ? [i + 1] : []).join(', ') || '—';
   const names = notes => notes.map(n => TM.PC_NAMES[n % 12]).join(' · ') || '—';
   const needsRotation = ({game,mob,land}) => mob && !land && game !== 'eq';
+  const RHYTHM_ROUNDS = 5;
+  const RHYTHM_BPM = {easy:76, mid:94, hard:110};
   const modes = ['practice', 'challenge'];
   function direct(id) {
     const url = new URL(location.href);
@@ -46,10 +48,10 @@ window.TM_ARCADE = (() => {
     const speed=t(' Бонус скорости до 308 очков за первые 4 секунды.', ' Speed adds up to 308 points within the first four seconds.');
     const note=t('100 очков на первом уровне, затем +50 за уровень. Исправление даёт половину базы.', '100 base points at level one, then +50 per level. A correction earns half base points.');
     switch(id){
-      case 'eq': return t('10 вопросов. После трёх верных ответов подряд задания усложняются, после ошибки — упрощаются. За верный ответ — 50 очков.', '10 questions. Three correct answers in a row raise the difficulty. A miss lowers it. Each correct answer earns 50 points.');
+      case 'eq': return t('8 вопросов. После трёх верных ответов подряд задания усложняются, после ошибки — упрощаются. За верный ответ — 50 очков.', 'Eight questions. Three correct answers in a row raise the difficulty. A miss lowers it. Each correct answer earns 50 points.');
       case 'ab': return t('6 вопросов. Верный ответ даёт 200 очков × множитель серии. Серия начинается заново в каждом раунде.', 'Six questions. A correct answer earns 200 points × streak multiplier. Each round starts a new streak.')+' '+standard;
       case 'bass': return t('Два рисунка за уровень. Первая проверка даёт до 100 очков за рисунок. Дальше можно менять бас и слушать.', 'Two patterns per level. The first check earns up to 100 points per pattern. Keep editing and listening afterwards.');
-      case 'rhythm': return t('150 очков + 60 за уровень выше первого, затем множитель серии. Исправление даёт половину базы. Четвёртый рисунок — босс, 2000 за точный первый ответ.', '150 base points + 60 per level above one, then the streak multiplier. Corrections earn half base points. Pattern four is a boss worth 2000 on the first try.')+' '+standard;
+      case 'rhythm': return t('Пять рисунков. Таймер только на «Гении», на пятом рисунке — босс. Точный первый ответ на босса даёт 2000 очков. Исправление даёт половину базовых очков.', 'Five patterns. Expert is timed and has a boss on pattern five. A first-try boss answer earns 2000 points. Corrections earn half base points.')+' '+standard;
       case 'daily': return t('10 нот, 3 ритма, 3 аккорда. Ноты и аккорды дают 100 очков, ритмы 150. Исправление даёт половину базы. У всех темп 100 BPM.', '10 note, 3 rhythm and 3 chord tasks. Notes and chords earn 100 base points, rhythms 150. Corrections earn half base points. Tempo is 100 BPM for everyone.')+speed+' '+standard;
       case 'fake': return note+' '+standard;
       default: return note+speed+(id==='kill'?t(' Промах с первой попытки снимает 100 очков.', ' A first miss costs 100 points.'):'')+' '+standard+' '+t('У «Мидл» и «Гений» босс даёт 2000 очков с первой попытки или 1000 со второй.', 'On Intermediate and Expert, the boss earns 2000 points on the first attempt or 1000 on the second.');
@@ -120,29 +122,20 @@ window.TM_ARCADE = (() => {
     mid: () => [t('Мидл','Intermediate'),t('4 варианта ответа','4 answer choices')],
     hard: () => [t('Гений','Expert'),t('Ответ на шкале','Answer on a scale')],
   };
-  function levelCat(level) {
-    const colors = {easy:['#e8b677','#52302c'],mid:['#bb85a4','#332135'],hard:['#84b6ae','#213b37']};
-    const [fill,ink] = colors[level];
-    return h('svg',{viewBox:'0 0 40 34',width:36,height:31,'aria-hidden':true},
-      h('path',{d:'M5 18V5l10 5h10l10-5v13c0 9-6 13-15 13S5 27 5 18Z',fill,stroke:ink,strokeWidth:1.5}),
-      h('path',{d:level==='easy'?'M12 19h1m14 0h1m-12 4q4 4 8 0':
-        level==='mid'?'M9 18h8v4H9zm14 0h8v4h-8zm-6 2h6m-6 6h6':
-        'm10 20 3-2 3 2m8 0 3-2 3 2m-11 5h2m-3-15 2-5 2 5',stroke:ink,strokeWidth:1.8,strokeLinecap:'round',fill:'none'}));
-  }
   function levelOptions(g) {
     const s=g.state;
     const copy = {
       ab: [t('Яркие контрасты','Clear contrasts'),t('Смешанные задачи','Mixed questions'),t('Тонкие различия','Subtle differences')],
-      rhythm: [t('Простые удары','Simple hits'),t('Разные рисунки','Mixed patterns'),t('Сложные рисунки','Complex patterns')],
+      rhythm: [t('Простые удары · без таймера','Simple hits · untimed'),t('Больше деталей · без таймера','More detail · untimed'),t('Сложные рисунки · на время','Complex patterns · timed')],
       fake: [t('Один звук','Single tone'),t('Постепенно сложнее','Rising difficulty'),t('Три звука','Three tones')],
       chord: [t('Простые аккорды','Simple chords'),t('Сложность растёт','Rising difficulty'),t('Сложные аккорды','Advanced chords')],
       kill: [t('Начальные задачи','Basic questions'),t('Сложность растёт','Rising difficulty'),t('Сложные задачи','Advanced questions')],
       daily:[t('Мягче','Easier'),t('Общее задание дня','Shared daily set'),t('Сложнее','Harder')],
     }[s.game];
-    return h('div',{className:'tm-eq-levels tm-difficulty-options'+(s.game==='eq'?' tm-radio-levels':''),role:'group','aria-label':t('Выбери сложность','Choose a difficulty')},
+    return h('div',{className:'tm-eq-levels tm-difficulty-options tm-radio-levels',role:'group','aria-label':t('Выбери сложность','Choose a difficulty')},
       ...TM_EQ.levels.map((level,index)=>{
         const [name,details]=levelCopy[level]();
-        return btn(h(React.Fragment,null,s.game==='eq' ? h('i',{className:'tm-radio-pose pose-'+level,'aria-hidden':true}) : levelCat(level),h('span',null,h('strong',null,name),h('small',null,copy?.[index] || details))),
+        return btn(h(React.Fragment,null,h('i',{className:'tm-radio-pose pose-'+level,'aria-hidden':true}),h('span',null,h('strong',null,name),h('small',null,copy?.[index] || details))),
           ()=>g.chooseDifficulty(level),
           {key:level,disabled:needsRotation(s) || (!!g._shared && g._shared.difficulty!==level),'aria-pressed':s.difficulty===level});
       }));
@@ -295,24 +288,48 @@ window.TM_ARCADE = (() => {
         ...errors.map(error=>h('details',{key:error.index},
           h('summary',null,t('Вопрос ','Question ')+(error.index+1)+' · '+error.right),
           h('p',null,t('Твой ответ: ','Your answer: ')+error.mine),
-          audio(g,error.task)))),roundSharing(g));
+          audio(g,error.task)))));
   }
   function review(g){
     const s=g.state, errors=g._misses||[];
     if (s.game==='eq') return frequencyResult(g,errors);
+    const recommended = errors.length > 0 ? theoryFor(errors[0], s.game) : theoryFor(null,s.game);
     return wrap(h('strong',null,t('Разбор ошибок','Review your answers')),errors.length===0?h('span',null,t('Без промахов','No misses')):null,
       ...errors.map((e,i)=>h('details',{key:i},h('summary',null,(i+1)+'. '+e.q),wrap(h('span',null,t('Твой ответ','Your answer'),' · ',e.mine),h('span',null,t('Ориентир','Target'),' · ',e.right),h('small',null,e.why),
-      e.kind==='ab'?row(...['A','B'].map(w=>btn('▶ '+w,()=>g.reviewSound(()=>e.task[w](g.now())),{key:w}))):e.replay?btn(t('▶ Послушать','▶ Listen'),()=>g.reviewSound(e.replay)):null))),
-      row(h('a',{href:'./index.html#'+({rhythm:'rhythm-lessons',bass:'bass-lessons'}[s.game] || 'harmony-lessons')},s.game==='rhythm'?t('Программа курса · ритм','Course syllabus · rhythm'):s.game==='bass'?t('Программа курса · бас','Course syllabus · bass'):t('Программа курса · гармония и мелодия','Course syllabus · harmony and melody')),
-      g._roundLink&&h('a',{href:g._roundLink},t('Вызов другу · ссылка на этот раунд','Challenge a friend · link to this round'))),
-      roundSharing(g));
+      e.kind==='ab'?row(...['A','B'].map(w=>btn('▶ '+w,()=>g.reviewSound(()=>e.task[w](g.now())),{key:w}))):e.replay?btn(t('▶ Послушать','▶ Listen'),()=>g.reviewSound(e.replay)):null,
+      s.game==='ab' || s.game==='chord' ? theoryLink(theoryFor(e,s.game)) : null))),
+      row(theoryLink(recommended),
+      g._roundLink&&h('a',{href:g._roundLink},t('Вызов другу · ссылка на этот раунд','Challenge a friend · link to this round'))));
   }
-  function roundSharing(g) {
-    return g._roundLink&&row(btn(t('Скопировать ссылку','Copy challenge link'),async e=>{
-        const field=e.currentTarget.parentElement.querySelector('input');
-        try {await navigator.clipboard.writeText(g._roundLink);g.setState({shareNote:t('Ссылка скопирована','Link copied')});}
-        catch {field.focus();field.select();g.setState({shareNote:t('Скопируй выделенную ссылку','Copy the selected link')});}
-      }),h('input',{readOnly:true,value:g._roundLink,'aria-label':t('Ссылка для друга','Challenge URL'),onFocus:e=>e.target.select()}),h('small',{role:'status'},g.state.shareNote));
+  const theoryLabels = {
+    notes:['Ноты','Notes'], intervals:['Интервалы','Intervals'], consonance:['Созвучие и напряжение','Consonance and tension'],
+    triads:['Трезвучия','Triads'], 'major-minor':['Мажор и минор','Major and minor'],
+    'chord-types':['Виды аккордов','Chord types'], bass:['Бас и аккорд','Bass and chords'],
+    cadences:['Каденции','Cadences'], tonality:['Лад и тональность','Key and scale'], syncopation:['Синкопа','Syncopation'], subdivision:['Доли и их деление','Beats and subdivisions']
+  };
+  function theoryFor(error,game) {
+    if (error?.kind==='ab' && Object.hasOwn(theoryLabels,error.task.theory)) return error.task.theory;
+    if (error?.kind==='boss') return 'intervals';
+    if (game==='chord' && error) {
+      const tones = error.task.target || error.task.play || [];
+      const root = tones[0];
+      const others = tones.slice(1).map(n=>(n-root+12)%12);
+      if (tones.length!==3 || !others.includes(7) || !(others.includes(3)||others.includes(4))) return 'chord-types';
+      return error.kind==='build' ? 'triads' : 'major-minor';
+    }
+    if (game==='rhythm' || error?.kind==='rhythm') return 'subdivision';
+    if (game==='bass') return 'bass';
+    if (game==='kill' && error?.task.kind==='Гамма') return 'tonality';
+    if (game==='kill') return 'chord-types';
+    if (game==='fake') return 'intervals';
+    return 'triads';
   }
-  return {t,steps,names,direct,read,needsRotation,roundUrl,settings,oddControls,frequencyGame,tutorial,review};
+  function theoryLink(chapter) {
+    const isRhythm = chapter==='syncopation' || chapter==='subdivision';
+    const url = new URL(isRhythm ? './rhythm-theory.html' : './harmony-theory.html', document.baseURI);
+    url.searchParams.set('lang',window.TM_LANG==='en'?'en':'ru');
+    url.hash = chapter;
+    return resultLink(url.href,t('Теория · ','Theory · ')+t(...theoryLabels[chapter]),'theory');
+  }
+  return {t,steps,names,RHYTHM_ROUNDS,RHYTHM_BPM,direct,read,needsRotation,roundUrl,settings,oddControls,frequencyGame,tutorial,review};
 })();
