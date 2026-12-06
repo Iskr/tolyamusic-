@@ -233,21 +233,30 @@ window.TM_ARCADE = (() => {
       checked?h('span',{role:'status'},correct?t('Точно! Удары на первой и третьей долях.', 'Exactly! The hits are on beats one and three.'):t('Удары были на первой и третьей долях. Можно послушать ещё.', 'The hits were on beats one and three. Listen again if you like.')):null,
       checked?btn(t('Начать раунд','Start round'),()=>g.setState({demoStage:null},()=>g.rhRound(false))):btn(t('Проверить','Check'),()=>g.setState({demoStage:'result'}),{disabled:!active}));
   }
-  function resultLink(href, label, kind) {
+  function telegramApp() {
+    const app = window.Telegram?.WebApp;
+    return app && (app.initData || app.initDataUnsafe?.query_id || (app.platform && app.platform!=='unknown')) ? app : null;
+  }
+  function followResultLink(event, kind='theory') {
+    if (event.defaultPrevented || event.button>0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const app = telegramApp();
+    const method = kind === 'chat' ? 'openTelegramLink' : 'openLink';
+    if (typeof app?.[method] !== 'function') return; // Ordinary browser keeps its normal link.
+    try {
+      const href=event.currentTarget.href;
+      if (kind==='chat') app.openTelegramLink(href);
+      else app.openLink(href,{try_instant_view:false});
+      event.preventDefault(); // Only the explicit tap uses Telegram's external-browser bridge.
+    } catch {
+      // Older clients keep the real anchor as a fallback.
+    }
+  }
+  function patchTheoryLink(href,label) {
+    return h('a',{className:'tm-unified-theory',href,onClick:followResultLink},label);
+  }
+  function resultLink(href,label,kind) {
     return h('a',{className:'tm-radio-result-link '+kind,href,target:'_blank',rel:'noopener',
-      onClick(event) {
-        const webApp = window.Telegram?.WebApp;
-        const method = kind === 'chat' ? 'openTelegramLink' : 'openLink';
-        if (!webApp || (!webApp.initData && (!webApp.platform || webApp.platform === 'unknown')) ||
-            typeof webApp[method] !== 'function') return;
-        try {
-          webApp[method](event.currentTarget.href);
-          event.preventDefault();
-        } catch {
-          // Keep the normal anchor as a fallback if the client cannot open it.
-        }
-      }
-    },label);
+      onClick:event=>followResultLink(event,kind)},label);
   }
   const eqProfiles = [
     {chapter:'eq-low',name:['ниже 220 Гц','below 220 Hz'],label:['Низкие частоты','Low frequencies'], tip:['Включи несколько низких тонов и прислушайся, как меняется ощущение гула и пульсации.','Play a few low tones and listen for changes in the hum and pulse.']},
@@ -371,9 +380,9 @@ window.TM_ARCADE = (() => {
           next ? h(React.Fragment,null,
             h('p',{className:'tm-unified-recommendation'},t(successRU,successEN)),
             h('p',{className:'tm-unified-refresher'},t('Если захочешь освежить теорию: ','Optional refresher: '),
-              h('a',{className:'tm-unified-theory',href:url.href},label),'.')) :
+              patchTheoryLink(url.href,label),'.')) :
             h('p',{className:'tm-unified-recommendation'},line(feedback.recommendation),' ',
-              t('Загляни в раздел «','Try the section “'),h('a',{className:'tm-unified-theory',href:url.href},label),t('».','”.'))),
+              t('Загляни в раздел «','Try the section “'),patchTheoryLink(url.href,label),t('».','”.'))),
         h('aside',{className:'tm-radio-result-actions tm-unified-result-actions','aria-label':t('Что дальше','What next')},
           next && btn(t('Играть: ','Play: ')+t(nextRU,nextEN),()=>g.selectGame(nextGame),{className:'tm-result-primary','data-next-game':nextGame}),
           btn(t('Сыграть ещё раз','Play again'),play,{className:'tm-unified-replay'+(next?'':' tm-result-primary')}),
@@ -381,7 +390,7 @@ window.TM_ARCADE = (() => {
           s.game==='bass' && s.bass?.sum && g._lv && g._lv.i+1 < (window.TM_BASS?.LEVELS.length||0) && !needsRotation(s) ?
             btn(t('Следующий уровень','Next level'),()=>g.setState({bassLevel:g._lv.i+1},g.start)) : null,
           g._roundLink && h('a',{className:'tm-unified-challenge',href:g._roundLink},t('Вызов другу','Challenge a friend')))),
-      s.game==='daily'&&feedback.skills ? TM_DAILY.report(feedback,theoryURL) : null,
+      s.game==='daily'&&feedback.skills ? TM_DAILY.report(feedback,theoryURL,followResultLink) : null,
       details.length ? h('details',{className:'tm-radio-misses tm-unified-misses'},
         h('summary',null,t('Патч: какие вопросы были сложными','Patch: which questions were tricky?')),wrap(...details)) : null);
   }
@@ -433,7 +442,7 @@ window.TM_ARCADE = (() => {
   }
   function theoryLink(chapter) {
     const link = t('Теория · ','Theory · ')+line(theoryLabels[chapter]||theoryLabels.subdivision);
-    return h('a',{className:'tm-unified-theory',href:theoryURL(chapter).href},link);
+    return patchTheoryLink(theoryURL(chapter).href,link);
   }
-  return {t,steps,names,ODD_ROUNDS,RHYTHM_ROUNDS,RHYTHM_BPM,direct,read,needsRotation,roundUrl,settings,oddControls,frequencyGame,tutorial,review,chordPrompt};
+  return {t,steps,names,ODD_ROUNDS,RHYTHM_ROUNDS,RHYTHM_BPM,direct,read,needsRotation,roundUrl,settings,oddControls,frequencyGame,tutorial,review,chordPrompt,telegramApp};
 })();

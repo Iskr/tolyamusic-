@@ -134,10 +134,10 @@
       attempted&&right<attempted?['Есть промахи, но отдельного слабого навыка по этому короткому раунду не видно.','There were misses, but this short round doesn’t point to a single weak skill.']:null;
     return {praise,observation,chapter,recommendation,summary,skills};
   }
-  function report(feedback,theoryURL) {
+  function report(feedback,theoryURL,onTheoryClick) {
     return h('section',{className:'tm-daily-report','aria-label':t('Разбор по навыкам','Skill breakdown')},
       h('header',null,h('h3',null,t('Что проверили','What you practised')),h('p',null,t('Только первые ответы; исправления в эту строку не входят.','First attempts only; corrections do not count here.'))),
-      h('div',{className:'tm-daily-report-grid'},...feedback.skills.map(skill=>h('a',{key:skill.skill,className:'tm-daily-skill','data-skill':skill.skill,href:theoryURL(skill.chapter).href,
+      h('div',{className:'tm-daily-report-grid'},...feedback.skills.map(skill=>h('a',{key:skill.skill,className:'tm-daily-skill','data-skill':skill.skill,href:theoryURL(skill.chapter).href,onClick:onTheoryClick,
         'aria-label':`${t(...skill.label)}: ${skill.right}/${skill.attempted}; ${t('открыть теорию','open theory')}`},
         h('span',{className:'tm-daily-skill-name'},h('b',{'aria-hidden':'true'},skill.symbol),t(...skill.label)),
         h('strong',null,skill.right,' / ',skill.attempted),
