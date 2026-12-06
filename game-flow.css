@@ -159,7 +159,6 @@
 @media(max-height:370px) and (orientation:landscape) {
   .tm-shell .tm-piano-mobile { height:110px !important; }
 }
-.tm-results-rotate { display:flex; align-items:center; margin:0; color:#e4c4ae; font-size:14px; }
 .tm-shell-portrait button:disabled { opacity:.55; }
 @media (max-width:600px) and (orientation:landscape) {
   /* Put Rhythm Bomb's transport below the rack when a side rail would compress the pads. */
@@ -1298,4 +1297,69 @@
   /* On a very narrow desktop window, the engine may still render two octaves.
      Keep the black keys centred between the white keys, not over their neighbours. */
   .tm-shell-patch-stage:has(.tm-chord-track) .tm-piano-mobile > button.tm-key { min-width:0!important; }
+}
+
+
+/* Portrait boards fit the viewport without stealing the pinch/scroll gesture. */
+.tm-bass-portrait-label { display:none!important; }
+@media (orientation:portrait) {
+  .tm-shell-portrait .tm-shell-main { overflow-x:hidden; }
+  .tm-shell-portrait .tm-rseq--shell .tm-rseq__quarters {
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,186px),1fr));
+    overflow:visible;
+  }
+  .tm-shell-portrait .tm-rseq--shell .tm-rseq__pad { min-width:44px; min-height:44px; }
+  .tm-shell-portrait .tm-rseq--shell :is(.tm-rseq__top,.tm-rseq__info) { flex-wrap:wrap; }
+  .tm-shell-portrait .tm-rhythm-fuse { min-width:0; }
+  .tm-shell-portrait .tm-shell-rail:has(> .tm-rhythm-rail-status) {
+    display:grid!important;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:4px!important;
+  }
+  .tm-shell-portrait .tm-shell-rail :is(.tm-rhythm-rail-status,.tm-rhythm-rail-timer) { grid-column:1 / -1; }
+  .tm-shell-portrait.tm-bass-play .tm-shell-body {
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:minmax(0,1fr) auto!important;
+    align-items:stretch;
+    gap:7px!important;
+  }
+  .tm-shell-portrait.tm-bass-play .tm-bass-feedback:not(:has(span,.tm-unified-bass-line)) { display:none!important; }
+  .tm-shell-portrait.tm-bass-play .tm-bass-task { gap:8px; }
+  .tm-shell-portrait.tm-bass-play .tm-bass-grid-label { overflow-wrap:anywhere; }
+
+  .tm-shell-portrait .tm-piano-mobile { min-width:0; }
+  .tm-shell-portrait .tm-piano-mobile > button.tm-key { min-width:0!important; }
+  .tm-shell-portrait.tm-bass-play .tm-bass-grid.steps {
+    min-width:0;
+    grid-template-columns:44px repeat(4,minmax(0,1fr)) !important;
+    grid-template-rows:auto 15px 15px minmax(44px,auto) auto 15px 15px minmax(44px,auto) !important;
+  }
+  .tm-shell-portrait .tm-bass-grid.steps > :is(.tm-bass-grid-label,.tm-bass-portrait-label) { grid-column:1; }
+  .tm-shell-portrait .tm-bass-grid.steps > .tm-bass-portrait-label { display:block!important; }
+  .tm-shell-portrait .tm-bass-grid.steps > :nth-child(-n+5) { grid-row:1; }
+  .tm-shell-portrait .tm-bass-grid.steps > :nth-child(n+10):nth-child(-n+14) { grid-row:2; }
+  .tm-shell-portrait .tm-bass-grid.steps > :nth-child(n+19):nth-child(-n+23) { grid-row:3; }
+  .tm-shell-portrait .tm-bass-grid.steps > :nth-child(n+28):nth-child(-n+32) { grid-row:4; }
+  .tm-shell-portrait .tm-bass-grid.steps > :is(:nth-child(n+6):nth-child(-n+9),:nth-child(37)) { grid-row:5; }
+  .tm-shell-portrait .tm-bass-grid.steps > :is(:nth-child(n+15):nth-child(-n+18),:nth-child(38)) { grid-row:6; }
+  .tm-shell-portrait .tm-bass-grid.steps > :is(:nth-child(n+24):nth-child(-n+27),:nth-child(39)) { grid-row:7; }
+  .tm-shell-portrait .tm-bass-grid.steps > :is(:nth-child(n+33):nth-child(-n+36),:nth-child(40)) { grid-row:8; }
+  .tm-shell-portrait .tm-bass-grid.steps > :is(:nth-child(6),:nth-child(15),:nth-child(24),:nth-child(33)) { grid-column:2; }
+  .tm-shell-portrait .tm-bass-grid.steps > :is(:nth-child(7),:nth-child(16),:nth-child(25),:nth-child(34)) { grid-column:3; }
+  .tm-shell-portrait .tm-bass-grid.steps > :is(:nth-child(8),:nth-child(17),:nth-child(26),:nth-child(35)) { grid-column:4; }
+  .tm-shell-portrait .tm-bass-grid.steps > :is(:nth-child(9),:nth-child(18),:nth-child(27),:nth-child(36)) { grid-column:5; }
+  .tm-shell-portrait :is(.tm-piano-scroll,.tm-bass-scroll) {
+    max-width:100%;
+    overscroll-behavior-x:contain;
+    touch-action:pan-x pan-y;
+  }
+}
+@media (orientation:portrait) and (max-width:360px) {
+  .tm-shell-portrait .tm-rseq--shell { padding:6px; }
+  .tm-shell-portrait .tm-rseq--shell .tm-rseq__lane { display:none; }
+  .tm-shell-portrait .tm-rseq--shell .tm-rseq__quarters { gap:4px; margin-top:3px; }
+  .tm-shell-portrait .tm-rseq--shell .tm-rseq__beat { padding:2px; }
+  .tm-shell-portrait .tm-rseq--shell .tm-rseq__ruler { height:14px; }
+  .tm-shell-portrait.tm-bass-play .tm-bass-grid { gap:3px!important; }
+  .tm-shell-portrait.tm-bass-play .tm-bass-actions { gap:4px!important; }
 }

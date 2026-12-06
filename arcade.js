@@ -9,7 +9,6 @@ window.TM_ARCADE = (() => {
   const hz = value => value + t(' Гц', ' Hz');
   const steps = pattern => pattern.flatMap((on, i) => on ? [i + 1] : []).join(', ') || '—';
   const names = notes => notes.map(n => TM.PC_NAMES[n % 12]).join(' · ') || '—';
-  const needsRotation = ({game,mob,land}) => mob && !land && game !== 'eq';
   const ODD_ROUNDS = 8;
   const RHYTHM_ROUNDS = 5;
   const RHYTHM_BPM = {easy:76, mid:94, hard:110};
@@ -146,7 +145,7 @@ window.TM_ARCADE = (() => {
         const [name,details]=levelCopy[level]();
         return btn(h(React.Fragment,null,h('i',{className:'tm-radio-pose pose-'+level,'aria-hidden':true}),h('span',null,h('strong',null,name),h('small',null,copy?.[index] || details))),
           ()=>g.chooseDifficulty(level),
-          {key:level,disabled:needsRotation(s) || (!!g._shared && g._shared.difficulty!==level),'aria-pressed':s.difficulty===level});
+          {key:level,disabled:!!g._shared && g._shared.difficulty!==level,'aria-pressed':s.difficulty===level});
       }));
   }
   const scaleTicks = [60,100,250,500,1000,2500,5000,12000];
@@ -397,7 +396,7 @@ window.TM_ARCADE = (() => {
           btn(t('Сыграть ещё раз','Play again'),play,{className:'tm-unified-replay'+(next&&!isMiniApp?'':' tm-result-primary')}),
           isMiniApp && btn(t('Сыграть в другую игру','Play another game'),()=>g.setState({tab:'games'},g.closeShell),{className:'tm-unified-catalog'}),
           chat,
-          s.game==='bass' && s.bass?.sum && g._lv && g._lv.i+1 < (window.TM_BASS?.LEVELS.length||0) && !needsRotation(s) ?
+          s.game==='bass' && s.bass?.sum && g._lv && g._lv.i+1 < (window.TM_BASS?.LEVELS.length||0) ?
             btn(t('Следующий уровень','Next level'),()=>g.setState({bassLevel:g._lv.i+1},g.start)) : null,
           g._roundLink && h('a',{className:'tm-unified-challenge',href:g._roundLink},t('Вызов другу','Challenge a friend')))),
       s.game==='daily'&&feedback.skills ? TM_DAILY.report(feedback,theoryURL,followResultLink) : null,
@@ -454,5 +453,5 @@ window.TM_ARCADE = (() => {
     const link = t('Теория · ','Theory · ')+line(theoryLabels[chapter]||theoryLabels.subdivision);
     return patchTheoryLink(theoryURL(chapter).href,link);
   }
-  return {t,steps,names,ODD_ROUNDS,RHYTHM_ROUNDS,RHYTHM_BPM,direct,read,needsRotation,roundUrl,settings,oddControls,frequencyGame,tutorial,review,chordPrompt,telegramApp};
+  return {t,steps,names,ODD_ROUNDS,RHYTHM_ROUNDS,RHYTHM_BPM,direct,read,roundUrl,settings,oddControls,frequencyGame,tutorial,review,chordPrompt,telegramApp};
 })();
