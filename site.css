@@ -101,16 +101,3 @@ html { scroll-padding-top: 68px; }
 }
 .tm-main-wordmark span { color:#a45137; }
 body .tm-hero-proof { display:none; }
-
-
-/* Small seasonal mark next to the wordmark, outside gameplay. */
-:root[data-tm-holiday="winter"] .tm-header .tm-main-wordmark::after {
-  content: "";
-  display: inline-block;
-  width: 27px;
-  height: 20px;
-  vertical-align: middle;
-  margin-inline-start: 4px;
-  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2031%2022%22%3E%3Cg%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M11%203v12m-5-9%2010%206m-10%200%2010-6%22%20stroke%3D%22%23865144%22%20stroke-width%3D%221.25%22%2F%3E%3Cpath%20d%3D%22M23%207v8m-3-6%206%204m-6%200%206-4%22%20stroke%3D%22%23a36855%22%20stroke-width%3D%221.05%22%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%2229%22%20cy%3D%2218%22%20r%3D%221.1%22%20fill%3D%22%239e5f4c%22%2F%3E%3Ccircle%20cx%3D%222%22%20cy%3D%2217%22%20r%3D%221%22%20fill%3D%22%23bc8c77%22%2F%3E%3C%2Fsvg%3E") center / contain no-repeat;
-  pointer-events: none;
-}

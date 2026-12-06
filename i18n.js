@@ -2,11 +2,6 @@
 (function () {
   if (window.__tmI18n) return;
   window.__tmI18n = true;
-  // The winter mark is decorative and disappears after the holiday period.
-  const localDay = new Date(Date.now() + 3 * 3600000).toISOString().slice(0,10);
-  if (localDay >= '2026-12-01' && localDay <= '2027-01-10') {
-    document.documentElement.dataset.tmHoliday = 'winter';
-  }
   const KEY = 'tm_lang';
   let lang = null;
   try { lang = localStorage.getItem(KEY); } catch (e) {}
