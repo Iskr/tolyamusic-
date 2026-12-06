@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light"><title>Микрофон и эквалайзер · TolyaMusic</title>
+<style>
+:root{font:16px/1.45 system-ui,-apple-system,sans-serif;color:#301f1b;background:#f8e8da;--ink:#301f1b;--muted:#715249;--accent:#873b2c;--paper:#fff8f1;--line:#e7c2ae}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 0 0,#f6ceb5,transparent 58%),#f8e8da;min-height:100vh}
+main{width:min(100%,720px);margin:auto;padding:max(16px,env(safe-area-inset-top)) 14px max(24px,env(safe-area-inset-bottom))}
+.brand{display:inline-block;color:var(--ink);font-weight:850;font-size:.81rem;letter-spacing:.03em;text-decoration:none}
+h1{font-size:clamp(1.7rem,6.6vw,2.85rem);line-height:1.04;letter-spacing:-.05em;margin:.4em 0 .22em}
+p{margin:0}.lede,.note{color:var(--muted);max-width:60ch}.note{font-size:.84rem;margin-top:8px}
+.card{margin-top:13px;border:1px solid var(--line);border-radius:16px;background:var(--paper);padding:clamp(11px,3vw,19px)}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+h2{font-size:1.12rem;margin:0;line-height:1.13}.badge{background:#f2ded2;color:#684138;border-radius:20px;padding:4px 8px;font-size:.74rem;font-weight:770;text-align:center}
+[data-active=true]{background:#e5efdd;color:#32513a}
+#chart{display:block;width:100%;height:clamp(150px,27vh,225px);background:#302329;border-radius:10px}
+.row{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+button,input{font:inherit}button{background:#f9e7da;color:var(--ink);border:1px solid #dcb4a0;border-radius:10px;min-height:44px;padding:7px 12px;font-weight:750;cursor:pointer}
+button.primary{color:#fff7ee;background:var(--accent);border-color:var(--accent)}
+button[aria-pressed=true]:not(.primary){background:#f2c5ad;border-color:#985b48}
+button[aria-disabled=true],button:disabled{opacity:.52;cursor:default}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #91402e;outline-offset:3px}
+#mic{flex:1 1 152px}#record{flex:1 1 130px}
+#analyzeStatus{margin-top:8px;color:#684434;font-size:.87rem;min-height:1.3em}
+#analyzeStatus[data-error=true]{color:#8f2f28}.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.tabs button{flex:1 1 98px}.recording{min-height:22px;font-variant-numeric:tabular-nums}.audio-tools .primary{flex:1 1 150px}
+.sliders{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:9px 0}
+.control{display:grid;grid-template-columns:1fr;gap:4px;padding:8px;background:#faece1;border-radius:10px;min-width:0}
+.control strong{font-size:.84rem}.control output{font-size:.76rem;color:#70483a;font-weight:720;min-width:3ch}
+input[type=range]{width:100%;height:28px;accent-color:var(--accent);margin:0;min-width:0}
+#clock{font-variant-numeric:tabular-nums;white-space:nowrap}footer{margin-top:12px;font-size:.78rem;color:#715249}
+@media(max-width:350px){.sliders{gap:4px}.control{padding:5px}.card{padding:10px}.tabs button{padding-inline:7px}}
+</style></head>
+<body><main>
+<a class="brand" href="https://tolyamusic.ru/">TolyaMusic</a>
+<h1>Микрофон и эквалайзер</h1>
+<p class="lede">Увидь частоты своего голоса, хлопка или инструмента. Запиши звук и сравни, как он меняется после эквалайзера.</p>
+<section class="card" aria-labelledby="spectrum">
+<div class="card-head"><h2 id="spectrum">Спектр</h2><span class="badge" id="source">Микрофон выключен</span></div>
+<canvas id="chart" role="img" aria-label="График спектра: низкие частоты слева, высокие справа"></canvas>
+<div class="row"><button id="mic" class="primary" type="button">Включить микрофон</button><button id="record" type="button">Записать звук</button></div>
+<p id="analyzeStatus" role="status">Нажми «Включить микрофон» и разреши доступ.</p>
+</section>
+<section class="card" aria-labelledby="playback">
+<div class="card-head"><h2 id="playback">Запись и эквалайзер</h2><span class="badge" id="clock">До 30 сек</span></div>
+<div class="row audio-tools"><button id="play" class="primary" type="button" disabled>Слушать запись</button><button id="clear" type="button" disabled>Удалить</button></div>
+<div class="tabs" role="group" aria-label="Режим воспроизведения"><button id="dry" type="button" aria-pressed="true" disabled>Без обработки</button><button id="wet" type="button" aria-pressed="false" disabled>С эквалайзером</button></div>
+<div class="sliders" aria-label="Полосы эквалайзера">
+<label class="control"><strong>Низ</strong><input type="range" min="-12" max="12" value="0" aria-label="Низ, 140 Гц" id="low" disabled><output for="low">0 дБ</output></label>
+<label class="control"><strong>Середина</strong><input type="range" min="-12" max="12" value="0" aria-label="Середина, 1,2 кГц" id="mid" disabled><output for="mid">0 дБ</output></label>
+<label class="control"><strong>Верх</strong><input type="range" min="-12" max="12" value="0" aria-label="Верх, 4,5 кГц" id="high" disabled><output for="high">0 дБ</output></label>
+</div>
+<p class="note">Звук с микрофона не выводится в динамики. Эквалайзер действует только при прослушивании записи.</p>
+</section>
+<footer>Запись хранится только до закрытия страницы и никуда не отправляется. График показывает относительный уровень сигнала, не измеряет громкость в помещении.</footer>
+</main>
+<script>
+(() => {
+'use strict';
+const byId=id=>document.getElementById(id);
+const mic=byId('mic'),recButton=byId('record'),playButton=byId('play'),clear=byId('clear'),dry=byId('dry'),wet=byId('wet'),status=byId('analyzeStatus'),clock=byId('clock'),sourceName=byId('source'),canvas=byId('chart');
+const bands=[['lowshelf',140,'low'],['peaking',1200,'mid'],['highshelf',4500,'high']].map(([type,hz,id])=>({type,hz,input:byId(id),label:document.querySelector('output[for="'+id+'"]')}));
+let ac, micStream, micNode, liveAnalyser, player, recording, take, stopping=false, pending=false, req=0, generation=0, eq=false, frame, lastSize, showTime=0, recordTimer;
+const Ctx=window.AudioContext||window.webkitAudioContext;
+const limits={low:35,high:16000,min:-85,max:-20};
+const ftext=f=>f>=1000?(f/1000).toLocaleString('ru-RU',{maximumFractionDigits:1})+'k':String(f);
+const now=()=>performance.now();
+const setStatus=(s,error=false)=>{status.textContent=s;status.dataset.error=String(error)};
+function makeAudio(){
+  if(!ac||ac.state==='closed')ac=new Ctx();
+  // Called in a tap handler to satisfy mobile audio activation.
+  return ac.state==='running'?Promise.resolve():ac.resume();
+}
+function createAnalyser(){
+  const n=ac.createAnalyser();
+  n.fftSize=4096;n.smoothingTimeConstant=.72;return n;
+}
+function sync(){
+  const rec=recording?.state==='recording';
+  mic.textContent=pending?'Разрешаю доступ…':micStream?'Выключить микрофон':'Включить микрофон';
+  recButton.textContent=rec?'Остановить запись':'Записать звук';
+  playButton.textContent=player?'Остановить':'Слушать запись';
+  mic.disabled=pending||stopping;recButton.disabled=pending||stopping||!window.MediaRecorder;
+  playButton.disabled=!take||rec||pending||stopping;clear.disabled=!take||rec||pending||stopping;
+  dry.disabled=wet.disabled=!take||rec||pending||stopping;
+  dry.setAttribute('aria-pressed',String(!eq));wet.setAttribute('aria-pressed',String(eq));
+  for(const band of bands)band.input.disabled=!take||rec||pending||stopping;
+  const src=micStream?(rec?'Идёт запись':'Микрофон включён'):player?(eq?'Запись с EQ':'Запись без обработки'):'Микрофон выключен';
+  sourceName.textContent=src;sourceName.dataset.active=String(!!(micStream||player));
+  if(!rec)clock.textContent=take?take.duration.toFixed(1).replace('.',',')+' сек':'До 30 сек';
+}
+function stopTrack(stream){stream?.getTracks().forEach(track=>track.stop())}
+function releaseMic(){
+  req++;pending=false;
+  try{micNode?.disconnect()}catch{}
+  stopTrack(micStream);
+  micStream=micNode=liveAnalyser=null;
+}
+function stopPlay(){
+  const p=player;player=null;showTime++;
+  if(!p)return;
+  p.node.onended=null;
+  try{p.node.stop()}catch{}
+  for(const band of bands)band.filter=null;
+  for(const n of [p.node,p.dry,p.wet,p.mix,p.meter,...p.filters])try{n.disconnect()}catch{}
+}
+function explanation(error){
+  if(error?.name==='NotAllowedError'||error?.name==='SecurityError')return 'Микрофон недоступен. Разреши доступ в настройках браузера. Если ты в Telegram, попробуй открыть страницу в Safari или Chrome.';
+  if(error?.name==='NotFoundError')return 'Браузер не нашёл микрофон.';
+  if(error?.name==='NotReadableError')return 'Не удалось включить микрофон. Проверь, не занят ли он другим приложением.';
+  return 'Не удалось запустить звук. Попробуй открыть страницу в Safari или Chrome.';
+}
+async function capture(shouldRecord){
+  if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia||!Ctx){
+    setStatus('Микрофон требует HTTPS и поддерживается не во всех браузерах. Открой HTTPS-страницу в Safari или Chrome.',true);return;
+  }
+  stopPlay();
+  if(micStream){if(shouldRecord)startRecording();return}
+  const current=++req;
+  pending=true;sync();setStatus('Жду разрешения на доступ к микрофону…');
+  // Do not await resume before opening the permission prompt.
+  let enabled;
+  try{enabled=makeAudio().catch(()=>{});}catch(error){pending=false;sync();setStatus(explanation(error),true);return;}
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({video:false,audio:{echoCancellation:{ideal:false},noiseSuppression:{ideal:false},autoGainControl:{ideal:false}}});
+    if(current!==req||document.hidden){stopTrack(stream);if(current===req){pending=false;sync();setStatus('Микрофон выключен.')}return}
+    micStream=stream;pending=false;
+    liveAnalyser=createAnalyser();
+    micNode=ac.createMediaStreamSource(stream);
+    // This graph intentionally ends here. It never connects to ac.destination.
+    micNode.connect(liveAnalyser);
+    if(ac.state==='suspended'||ac.state==='interrupted')ac.resume().catch(()=>{});
+    for(const track of stream.getAudioTracks())track.addEventListener('ended',()=>{
+      if(stream!==micStream)return;
+      if(recording?.state==='recording')stopRecording();
+      releaseMic();sync();setStatus('Микрофон отключён.');
+    });
+    sync();
+    if(shouldRecord)startRecording();else setStatus('Живой спектр. Попробуй свистнуть или хлопнуть.');
+    void enabled;
+  }catch(error){if(current!==req)return;releaseMic();sync();setStatus(explanation(error),true)}
+}
+function startRecording(){
+  if(!micStream||recording||stopping||!window.MediaRecorder)return;
+  const choices=['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus'];
+  const type=choices.find(t=>MediaRecorder.isTypeSupported?.(t));
+  let r;
+  try{r=type?new MediaRecorder(micStream,{mimeType:type}):new MediaRecorder(micStream)}catch{r=null}
+  if(!r){setStatus('Этот браузер строит живой спектр, но не умеет записывать здесь звук.',true);return}
+  const chunks=[], tok=++generation;
+  r.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+  r.onerror=()=>{clearTimeout(recordTimer);if(tok!==generation)return;recording=null;stopping=false;releaseMic();sync();setStatus('Запись прервалась. Попробуй ещё раз.',true)};
+  r.onstop=async()=>{
+    clearTimeout(recordTimer);
+    if(tok!==generation)return;
+    recording=null;stopping=true;releaseMic();sync();setStatus('Подготавливаю запись…');
+    try{
+      const data=new Blob(chunks,{type:r.mimeType||type||chunks[0]?.type||'application/octet-stream'});
+      if(!data.size)throw new Error('Empty recording');
+      const decoded=await ac.decodeAudioData(await data.arrayBuffer());
+      if(tok!==generation)return;
+      success(decoded);
+    }catch{if(tok===generation)setStatus('Запись не удалось открыть. Попробуй записать звук заново в обычном браузере.',true)}
+    finally{if(tok===generation){stopping=false;sync()}}
+  };
+  try{r.start();recording=r;showTime=now();recordTimer=setTimeout(stopRecording,30000);sync();setStatus('Запись идёт. В конце микрофон выключится.')}catch{setStatus('Не удалось начать запись.',true);sync()}
+}
+
+function success(buffer){
+  take=buffer;eq=false;resetBands();
+  setStatus('Запись готова. Для сравнения переключай «Без обработки» и «С эквалайзером».');
+}
+function stopRecording(){
+  if(recording?.state!=='recording')return;
+  clearTimeout(recordTimer);
+  try{recording.stop();stopping=true;releaseMic();sync()}catch{recording=null;stopping=false;releaseMic();sync();setStatus('Не удалось завершить запись.',true)}
+}
+function resetBands(){for(const band of bands){band.input.value=0;updateBand(band)}}
+function applyMode(value){
+  eq=value;
+  if(player){const t=ac.currentTime;player.dry.gain.setTargetAtTime(eq?0:1,t,.015);player.wet.gain.setTargetAtTime(eq?1:0,t,.015)}
+  sync();
+}
+function updateBand(band){
+  const n=Number(band.input.value);
+  band.label.textContent=(n>0?'+':'')+n+' дБ';
+  band.filter?.gain.setTargetAtTime(n,ac.currentTime,.015);
+}
+async function play(){
+  if(player){stopPlay();sync();return}
+  if(!take||stopping||recording)return;
+  releaseMic();
+  const id=++showTime;
+  try{
+    await makeAudio();
+    if(!take||showTime!==id||micStream||pending)return;
+    const node=ac.createBufferSource(),mix=ac.createGain(),d=ac.createGain(),w=ac.createGain(),meter=createAnalyser();
+    node.buffer=take;d.gain.value=eq?0:1;w.gain.value=eq?1:0;mix.gain.value=.5;
+    const filters=bands.map(band=>{const f=ac.createBiquadFilter();f.type=band.type;f.frequency.value=band.hz;f.Q.value=.85;f.gain.value=+band.input.value;band.filter=f;return f});
+    node.connect(d).connect(mix);
+    filters.reduce((previous,filter)=>previous.connect(filter),node).connect(w).connect(mix);
+    mix.connect(meter).connect(ac.destination);
+    const playing=player={node,dry:d,wet:w,mix,meter,filters};node.onended=()=>{if(player===playing){stopPlay();sync()}};
+    node.start();sync();setStatus('Переключай обработку прямо во время прослушивания.');
+  }catch(error){stopPlay();sync();setStatus(explanation(error),true)}
+}
+function cleanup(){
+  const hadRecording=!!recording, r=recording;
+  generation++;clearTimeout(recordTimer);recording=null;stopping=false;
+  if(r?.state==='recording'){r.ondataavailable=r.onstop=r.onerror=null;try{r.stop()}catch{}}
+  releaseMic();stopPlay();sync();
+  setStatus(hadRecording?'Запись остановлена при уходе со страницы.':'Микрофон выключен.');
+}
+function draw(){
+  frame=requestAnimationFrame(draw);
+  if(recording?.state==='recording')clock.textContent=Math.min(30,Math.floor((now()-showTime)/1000))+' / 30 сек';
+  const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
+  const dpr=Math.min(window.devicePixelRatio||1,2),size=w+':'+h+':'+dpr;
+  if(size!==lastSize){lastSize=size;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)}
+  const g=canvas.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
+  const x=27,y=10,plotW=w-x-9,plotH=h-y-25;
+  const fx=f=>x+Math.log(f/limits.low)/Math.log(limits.high/limits.low)*plotW;
+  const ydb=db=>y+(limits.max-db)/(limits.max-limits.min)*plotH;
+  g.font=(w<300?'9px':'10px')+' system-ui,sans-serif';g.lineWidth=1;
+  for(const db of [-80,-60,-40,-20]){const yp=ydb(db);g.strokeStyle='#655058';g.beginPath();g.moveTo(x,yp);g.lineTo(w-9,yp);g.stroke();g.fillStyle='#dbc3b7';g.fillText(String(db),4,yp+3)}
+  for(const f of [50,100,250,500,1000,2500,5000,10000]){
+    const xp=fx(f);g.strokeStyle='#5e4b54';g.beginPath();g.moveTo(xp,y);g.lineTo(xp,y+plotH);g.stroke();
+    g.fillStyle='#dbc3b7';g.textAlign='center';g.fillText(ftext(f),xp,y+plotH+15);g.textAlign='left';
+  }
+  const ana=liveAnalyser||player?.meter;if(!ana)return;
+  const data=new Float32Array(ana.frequencyBinCount);ana.getFloatFrequencyData(data);
+  const fps=ac.sampleRate/ana.fftSize,cols=Math.min(180,Math.floor(plotW/2));let previous=1;
+  g.beginPath();g.moveTo(x,y+plotH);
+  for(let i=0;i<cols;i++){
+    const f=limits.low*Math.pow(limits.high/limits.low,i/(cols-1)), ix=Math.max(1,Math.floor(f/fps));
+    let db=-Infinity;
+    for(let j=previous;j<=Math.min(ix,data.length-1);j++)db=Math.max(db,data[j]);previous=ix;
+    g.lineTo(x+i*plotW/(cols-1),ydb(Math.max(limits.min,Math.min(limits.max,db))));
+  }
+  g.lineTo(x+plotW,y+plotH);g.closePath();
+  const gradient=g.createLinearGradient(0,y,0,y+plotH);gradient.addColorStop(0,'#ffb88d');gradient.addColorStop(1,'#b36a4c88');g.fillStyle=gradient;g.fill();g.strokeStyle='#ffc49f';g.stroke();
+}
+mic.addEventListener('click',()=>{if(recording?.state==='recording'){stopRecording();return}if(micStream){releaseMic();sync();setStatus('Микрофон выключен.');return}capture(false)});
+recButton.addEventListener('click',()=>{if(recording?.state==='recording')stopRecording();else capture(true)});
+playButton.addEventListener('click',play);
+clear.addEventListener('click',()=>{stopPlay();take=null;eq=false;resetBands();sync();setStatus('Запись удалена.')});
+dry.addEventListener('click',()=>applyMode(false));wet.addEventListener('click',()=>applyMode(true));
+for(const band of bands)band.input.addEventListener('input',()=>{updateBand(band);if(!eq)applyMode(true)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&(micStream||pending||recording||player||stopping))cleanup()});
+window.addEventListener('pagehide',()=>{cleanup();cancelAnimationFrame(frame)});
+window.addEventListener('pageshow',()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(draw)});
+sync();frame=requestAnimationFrame(draw);
+if(!window.MediaRecorder)setStatus('Здесь доступен только живой спектр. Для записи попробуй Safari или Chrome.');
+})();
+</script></body></html>
