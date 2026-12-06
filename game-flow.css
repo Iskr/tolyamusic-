@@ -503,3 +503,58 @@
 .tm-shell-desktop.tm-shell-playing.tm-shell-ab .tm-shell-rail { justify-content:center; max-height:min(100%,260px)!important; }
 .tm-shell-desktop.tm-shell-playing.tm-shell-ab .tm-shell-rail > div { flex:0 1 auto!important; background:#241d19; }
 .tm-shell-desktop.tm-shell-playing.tm-shell-ab .tm-ab-question { font-size:clamp(24px,4.5vh,38px); }
+
+/* A short, useful finish: Patch's verdict, one exercise, details on demand. */
+.tm-chord-prompt { margin:0; color:#fff1df; font-size:clamp(22px,4vh,38px); line-height:1.13; letter-spacing:-.025em; font-weight:800; }
+.tm-shell-patch-result {
+  background:radial-gradient(ellipse at 33% 34%,#402c23,#1e1b16 71%)!important;
+}
+.tm-shell-patch-result .tm-shell-main { overscroll-behavior:contain; }
+.tm-patch-result {
+  flex:none; display:grid; grid-template-columns:minmax(112px,28%) minmax(0,1fr);
+  align-items:center; gap:clamp(10px,2.4vw,26px); padding:clamp(12px,3vw,28px);
+  margin-block:3px 6px; border:1px solid #dc9f7e; border-radius:18px;
+  background:radial-gradient(ellipse at 10% 50%,#f3bf9e 0%,#fbeddf 51%); color:#30231e;
+  box-shadow:0 10px 22px #1e1b1640;
+}
+.tm-patch-result-art { display:grid; place-items:center; width:100%; }
+.tm-patch-result-art img { display:block; width:100%; height:clamp(125px,28vh,232px); object-fit:contain; }
+.tm-patch-result-copy { display:grid; gap:clamp(5px,1vh,10px); min-width:0; }
+.tm-patch-result-meta { display:flex; flex-wrap:wrap; gap:4px 13px; font:700 11px/1.3 "IBM Plex Mono",monospace; letter-spacing:.06em; text-transform:uppercase; color:#85412e; }
+.tm-patch-result h2 { margin:0; font-size:clamp(20px,3.1vw,37px); line-height:1.04; text-wrap:balance; letter-spacing:-.035em; }
+.tm-patch-result p { margin:0; font-size:clamp(14px,1.7vw,17px); line-height:1.36; }
+.tm-patch-result-link { justify-self:start; padding:8px 12px; min-height:40px; display:inline-flex; align-items:center; border-radius:10px; background:#7e3d2b; color:#fff5e8; font-size:var(--tm-result-link-size,14px); text-decoration:none; font-weight:750; }
+.tm-patch-result-link:hover,.tm-patch-result-link:focus-visible { background:#572c22; color:#fff; }
+.tm-patch-error-list { border:1px solid #6a4c3c; border-radius:10px; padding:8px 12px; color:#fcf7f1; }
+.tm-patch-error-list summary { cursor:pointer; }
+.tm-patch-error-list > .tm-lesson { margin-top:6px; }
+@media (max-height:470px) and (orientation:landscape) {
+  .tm-chord-prompt { font-size:clamp(17px,5.5vh,25px); }
+  .tm-patch-result { grid-template-columns:minmax(70px,23%) minmax(0,1fr); padding:9px; gap:8px; }
+  .tm-patch-result-art img { height:clamp(94px,31vh,140px); }
+  .tm-patch-result-copy { gap:4px; }
+  .tm-patch-result h2 { font-size:clamp(17px,4vh,24px); }
+  .tm-patch-result p { font-size:13px; }
+  .tm-patch-result-link { min-height:33px; padding:5px 9px; }
+}
+@media (max-width:460px) and (orientation:portrait) {
+  .tm-patch-result { grid-template-columns:minmax(66px,24%) minmax(0,1fr); gap:8px; padding:10px; }
+  .tm-patch-result-art img { height:130px; }
+}
+
+/* Eight equal catalogue cards. Keep one readable card per row on narrow phones. */
+.tm-game-card-title { font-size:clamp(24px,2.6vw,30px); font-weight:800; letter-spacing:-.02em; line-height:1.04; }
+.tm-game-card-copy { font-size:15px; line-height:1.45; color:#4a4339; }
+.tm-card-title-en, :lang(en) .tm-card-title-ru { display:none; }
+:lang(en) .tm-card-title-en { display:inline; }
+.tm-games-root .tm-catalog-tabs { margin-top:14px; }
+@media (min-width:1050px) {
+  .tm-games-root .tm-cards { grid-template-columns:repeat(4,minmax(0,1fr)); grid-auto-rows:1fr; gap:12px; }
+  .tm-games-root .tm-catalog { padding-top:clamp(18px,2.8vh,40px); }
+  .tm-games-root .tm-catalog h1 { font-size:clamp(40px,7.8vh,66px); }
+  .tm-games-root .tm-catalog-intro { max-width:100%; margin-block:7px 13px; font-size:clamp(16px,2.4vh,19px); }
+  .tm-games-root .tm-catalog button.tm-game-card { padding:10px 14px; gap:5px; }
+  .tm-games-root .tm-game-card-art { height:clamp(70px,11.2vh,111px); }
+  .tm-game-card-title { font-size:clamp(20px,3.2vh,28px); min-height:2.08em; display:block; text-wrap:balance; }
+  .tm-game-card-copy { font-size:14px; line-height:1.3; }
+}

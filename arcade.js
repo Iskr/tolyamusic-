@@ -290,33 +290,92 @@ window.TM_ARCADE = (() => {
           h('p',null,t('Твой ответ: ','Your answer: ')+error.mine),
           audio(g,error.task)))));
   }
+  function chordPrompt(task) {
+    const names = {C:'до',D:'ре',E:'ми',F:'фа',G:'соль',A:'ля',B:'си'};
+    const root = names[task.label[0]] || task.label[0];
+    const accidental = {'♭':'-бемоль','♯':'-диез'}[task.label[1]] || '';
+    const base = root + accidental, q = task.quality;
+    const simple = q === '' || q === 'm';
+    const known = {dim:'уменьшённое трезвучие',aug:'увеличенное трезвучие',sus4:'аккорд с квартой вместо терции',maj7:'большой мажорный септаккорд',m7:'малый минорный септаккорд',7:'доминантсептаккорд','m7♭5':'полууменьшённый септаккорд',dim7:'уменьшённый септаккорд',9:'доминантнонаккорд',maj9:'большой мажорный нонаккорд',m9:'минорный нонаккорд',6:'аккорд с добавленной секстой'};
+    return t(simple ? 'Собери аккорд: '+base+(q==='m'?' минор':' мажор')+' ('+task.label+')' :
+      'Собери '+(known[q] || 'аккорд')+' от '+base+' ('+task.label+')', 'Build the chord: '+task.label);
+  }
+  const majorMinor = q => q === '' || q === 'm';
+  function chordReason(attempt) {
+    const {task,kind,chosen,picked} = attempt;
+    if (kind==='boss') return 'intervals';
+    if (kind==='pick') {
+      return majorMinor(task.quality) && majorMinor(chosen) ? 'major-minor' : 'chord-types';
+    }
+    if (!majorMinor(task.quality)) return 'chord-types';
+    const root = task.target[0], opposite = task.quality === 'm' ? 4 : 3;
+    if (picked?.includes(root) && picked.includes((root+7)%12) && picked.includes((root+opposite)%12)) return 'major-minor';
+    return 'triads';
+  }
+  function chordFeedback(attempts) {
+    const good = attempts.filter(a=>a.ok).length, bad = attempts.length-good;
+    const counts = {};
+    for (const a of attempts) if (!a.ok) {
+      const chapter=chordReason(a);
+      counts[chapter]=(counts[chapter]||0)+1;
+    }
+    const chapter = Object.keys(counts).sort((a,b)=>counts[b]-counts[a])[0] || (good ? 'chord-types' : 'triads');
+    const sample = attempts.find(a=>a.ok && a.kind!=='boss');
+    const target = sample?.kind==='build' ? sample.task.label : sample?.task.options?.find(o=>o.correct)?.name;
+    const praise = !attempts.length ? ['Начнём с трезвучий?','Shall we start with triads?'] : !bad ?
+      ['Все ответы с первой попытки. Отлично!','Every answer was right first time. Nice!'] : good && target ?
+        ['С первой попытки ты '+(sample.kind==='build'?'собрал ':'узнал ')+target+'. Отличное начало.','You '+(sample.kind==='build'?'built ':'identified ')+target+' first time. Nice start.'] :
+      good ? ['Есть верные ответы с первой попытки.','You got some answers right first time.'] : ['Хорошо, что попробовал. Давай разберём один момент.','Good on you for trying. Let’s work on one thing.'];
+    const notes = {
+      'major-minor':[['В этом раунде ты путал мажор и минор.','In this round you mixed up major and minor.'],['Сравни два трезвучия: услышишь, что меняется, когда среднюю ноту сдвигают на полутон.','Compare two triads and hear what changes when the middle note moves by one semitone.']],
+      triads:[['В этом раунде были промахи при сборке трезвучий.','You missed some notes when building triads this round.'],['На слайде есть простой способ собрать аккорд: основной тон, терция и квинта. Каждую ноту можно услышать.','Use the slide to build a chord from its root, third and fifth. You can hear each note.']],
+      'chord-types':[['Здесь полезно сравнить разные виды аккордов.','This is a good point to compare chord types.'],['Послушай рядом трезвучие и септаккорд: услышишь, что добавляет верхняя нота.','Hear a triad next to a seventh chord and listen to what the extra note adds.']],
+      intervals:[['В этом раунде сложнее далась цепочка интервалов.','The interval chain was trickier in this round.'],['Потренируйся считать полутоны от одной ноты к следующей, потом попробуй ещё раз.','Practise counting semitones from one note to the next, then try again.']]
+    };
+    const [observation,recommendation] = notes[chapter];
+    return {praise, observation:bad ? observation : null, recommendation, chapter,
+      summary:attempts.length ? ['С первой попытки: '+good+' / '+attempts.length,'First try: '+good+' / '+attempts.length] : null};
+  }
+  function line(pair) { return Array.isArray(pair) ? t(...pair) : pair; }
+  function patchPanel(feedback) {
+    if (!feedback) return null;
+    return h('section',{className:'tm-patch-result','aria-label':t('Разбор от Патча','Review with Patch')},
+      h('div',{className:'tm-patch-result-art','aria-hidden':true},h('img',{src:'./img/cat-f1.png',alt:''})),
+      h('div',{className:'tm-patch-result-copy'},
+        h('div',{className:'tm-patch-result-meta'},h('span',null,t('Патч · разбор раунда','Patch · round review')),feedback.summary && h('span',null,line(feedback.summary))),
+        h('h2',null,line(feedback.praise)),
+        feedback.observation && h('p',null,line(feedback.observation)),
+        h('p',null,line(feedback.recommendation)),
+        theoryLink(feedback.chapter,true)));
+  }
   function review(g){
     const s=g.state, errors=g._misses||[];
     if (s.game==='eq') return frequencyResult(g,errors);
+    const isPatch = s.game==='rhythm' || s.game==='chord';
+    const feedback = s.game==='rhythm' ? window.TM_PATCH_RHYTHM?.analyze((g._rhythmAttempts||[]).filter(Boolean)) :
+      s.game==='chord' ? chordFeedback([...(g._chordAttempts?.values()||[])]) : null;
+    const unique = !isPatch ? errors : [...new Map(errors.slice().reverse().map(e=>[e.task,e])).values()].reverse();
+    const detailRows=unique.map((e,i)=>h('details',{key:i},h('summary',null,(i+1)+'. '+e.q),wrap(h('span',null,t('Твой ответ','Your answer'),' · ',e.mine),h('span',null,t('Ориентир','Target'),' · ',e.right),h('small',null,e.why),
+      e.kind==='ab'?row(...['A','B'].map(w=>btn('▶ '+w,()=>g.reviewSound(()=>e.task[w](g.now())),{key:w}))):e.replay?btn(t('▶ Послушать','▶ Listen'),()=>g.reviewSound(e.replay)):null,
+      s.game==='ab' || s.game==='chord' ? theoryLink(theoryFor(e,s.game)) : null)));
+    const sharing=g._roundLink&&h('a',{href:g._roundLink},t('Вызов другу · ссылка на этот раунд','Challenge a friend · link to this round'));
+    if (feedback) return h(React.Fragment,null,patchPanel(feedback),
+      unique.length ? h('details',{className:'tm-patch-error-list'},h('summary',null,t('Посмотреть ошибки','See missed answers')),wrap(...detailRows)) : null,
+      sharing && row(sharing));
     const recommended = errors.length > 0 ? theoryFor(errors[0], s.game) : theoryFor(null,s.game);
     return wrap(h('strong',null,t('Разбор ошибок','Review your answers')),errors.length===0?h('span',null,t('Без промахов','No misses')):null,
-      ...errors.map((e,i)=>h('details',{key:i},h('summary',null,(i+1)+'. '+e.q),wrap(h('span',null,t('Твой ответ','Your answer'),' · ',e.mine),h('span',null,t('Ориентир','Target'),' · ',e.right),h('small',null,e.why),
-      e.kind==='ab'?row(...['A','B'].map(w=>btn('▶ '+w,()=>g.reviewSound(()=>e.task[w](g.now())),{key:w}))):e.replay?btn(t('▶ Послушать','▶ Listen'),()=>g.reviewSound(e.replay)):null,
-      s.game==='ab' || s.game==='chord' ? theoryLink(theoryFor(e,s.game)) : null))),
-      row(theoryLink(recommended),
-      g._roundLink&&h('a',{href:g._roundLink},t('Вызов другу · ссылка на этот раунд','Challenge a friend · link to this round'))));
+      ...detailRows,row(theoryLink(recommended),sharing));
   }
   const theoryLabels = {
     notes:['Ноты','Notes'], intervals:['Интервалы','Intervals'], consonance:['Созвучие и напряжение','Consonance and tension'],
     triads:['Трезвучия','Triads'], 'major-minor':['Мажор и минор','Major and minor'],
     'chord-types':['Виды аккордов','Chord types'], bass:['Бас и аккорд','Bass and chords'],
-    cadences:['Каденции','Cadences'], tonality:['Лад и тональность','Key and scale'], syncopation:['Синкопа','Syncopation'], subdivision:['Доли и их деление','Beats and subdivisions']
+    cadences:['Каденции','Cadences'], tonality:['Лад и тональность','Key and scale'], syncopation:['Синкопа','Syncopation'], subdivision:['Доли и их деление','Beats and subdivisions'], meter:['Сильные и слабые доли','Strong and weak beats'], pulse:['Пульс','Pulse']
   };
   function theoryFor(error,game) {
     if (error?.kind==='ab' && Object.hasOwn(theoryLabels,error.task.theory)) return error.task.theory;
     if (error?.kind==='boss') return 'intervals';
-    if (game==='chord' && error) {
-      const tones = error.task.target || error.task.play || [];
-      const root = tones[0];
-      const others = tones.slice(1).map(n=>(n-root+12)%12);
-      if (tones.length!==3 || !others.includes(7) || !(others.includes(3)||others.includes(4))) return 'chord-types';
-      return error.kind==='build' ? 'triads' : 'major-minor';
-    }
+    if (game==='chord' && error && (error.kind==='pick'||error.kind==='build')) return chordReason(error);
     if (game==='rhythm' || error?.kind==='rhythm') return 'subdivision';
     if (game==='bass') return 'bass';
     if (game==='kill' && error?.task.kind==='Гамма') return 'tonality';
@@ -324,12 +383,13 @@ window.TM_ARCADE = (() => {
     if (game==='fake') return 'intervals';
     return 'triads';
   }
-  function theoryLink(chapter) {
-    const isRhythm = chapter==='syncopation' || chapter==='subdivision';
+  function theoryLink(chapter, inGame = false) {
+    const isRhythm = ['syncopation','subdivision','meter','pulse'].includes(chapter);
     const url = new URL(isRhythm ? './rhythm-theory.html' : './harmony-theory.html', document.baseURI);
     url.searchParams.set('lang',window.TM_LANG==='en'?'en':'ru');
     url.hash = chapter;
-    return resultLink(url.href,t('Теория · ','Theory · ')+t(...theoryLabels[chapter]),'theory');
+    const link = t('Теория · ','Theory · ')+t(...(theoryLabels[chapter]||theoryLabels.subdivision));
+    return inGame ? h('a',{className:'tm-patch-result-link',href:url.href},link+' →') : resultLink(url.href,link,'theory');
   }
-  return {t,steps,names,RHYTHM_ROUNDS,RHYTHM_BPM,direct,read,needsRotation,roundUrl,settings,oddControls,frequencyGame,tutorial,review};
+  return {t,steps,names,RHYTHM_ROUNDS,RHYTHM_BPM,direct,read,needsRotation,roundUrl,settings,oddControls,frequencyGame,tutorial,review,chordPrompt};
 })();
