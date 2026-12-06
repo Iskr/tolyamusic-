@@ -1,0 +1,66 @@
+/* Patch has one seat below the arena instead of an explanation rail on the right. */
+.tm-shell.tm-shell-patch-stage {
+  grid-template-rows:44px minmax(0,1fr) auto!important;
+}
+.tm-patch-stage {
+  --ps-ink:#58382b;
+  --ps-border:#d7ac92;
+  --ps-bg:#fae4d2;
+  display:grid;
+  grid-template-columns:clamp(47px,7vw,71px) auto minmax(0,1fr);
+  align-items:center;
+  gap:clamp(6px,1.3vw,13px);
+  width:min(100%,1080px);
+  min-width:0;
+  min-height:50px;
+  margin:0 auto;
+  padding:3px clamp(10px,2vw,18px) 3px 5px;
+  color:var(--ps-ink);
+  background:var(--ps-bg);
+  border:1px solid var(--ps-border);
+  border-radius:12px;
+  box-shadow:0 1px 2px #613c2a18;
+}
+.tm-patch-stage-art {
+  width:100%; height:clamp(44px,6.5vh,62px);
+  object-fit:contain;
+  object-position:center;
+  display:block; border-radius:7px;
+}
+.tm-patch-stage-name {
+  color:inherit; display:block;
+  padding:4px 7px; border:1px solid var(--ps-border);
+  border-radius:6px; background:#fff1e58c;
+  font:750 clamp(10px,1.4vw,13px)/1.1 'IBM Plex Mono',monospace;
+  white-space:nowrap;
+}
+.tm-patch-stage-line { margin:0; font-size:clamp(13px,1.65vw,16px); line-height:1.3; font-weight:620; overflow-wrap:anywhere; }
+.tm-patch-stage[data-game="rhythm"] { --ps-bg:#f7dfc6; }
+.tm-patch-stage[data-game="chord"] { --ps-bg:#efe2cc; }
+.tm-patch-stage[data-game="eq"] { --ps-bg:#f8e6ce; }
+.tm-patch-stage[data-game="bass"] { --ps-bg:#f1e0c9; }
+.tm-patch-stage[data-game="fake"] { --ps-bg:#f6e2dd; }
+.tm-patch-stage[data-game="kill"] { --ps-bg:#f7dbc8; }
+.tm-patch-stage[data-game="daily"] { --ps-bg:#f6e7c9; }
+.tm-patch-stage:is([data-verdict="listen"],[data-verdict="listening"]) { --ps-border:#ae734c; }
+.tm-patch-stage[data-verdict="correct"] { --ps-bg:#e9efd9; --ps-ink:#405637; --ps-border:#a5af8d; }
+.tm-patch-stage:is([data-verdict="wrong"],[data-verdict="incorrect"]) { --ps-bg:#f9dcd2; --ps-ink:#743d30; --ps-border:#ce9885; }
+.tm-patch-stage[data-verdict="boss"] { --ps-bg:#f1ddca; --ps-ink:#68432c; --ps-border:#be9071; }
+
+@media(max-height:430px) and (orientation:landscape) {
+  .tm-shell.tm-shell-patch-stage { grid-template-rows:44px minmax(0,1fr) auto!important; }
+  .tm-patch-stage {
+    grid-template-columns:35px auto minmax(0,1fr); gap:6px;
+    min-height:30px; padding:2px 8px 2px 3px;
+    border-radius:8px;
+  }
+  .tm-patch-stage-art { height:29px; }
+  .tm-patch-stage-name { padding:3px 5px; font-size:10px; }
+  .tm-patch-stage-line { font-size:12px; line-height:1.16; }
+}
+@media(max-width:420px) and (orientation:portrait) {
+  .tm-patch-stage { grid-template-columns:43px minmax(0,1fr); grid-template-areas:'art name' 'art line'; gap:3px 7px; padding-right:8px; }
+  .tm-patch-stage-art { grid-area:art; height:44px; }
+  .tm-patch-stage-name { grid-area:name; justify-self:start; align-self:end; padding:2px 4px; }
+  .tm-patch-stage-line { grid-area:line; align-self:start; font-size:13px; }
+}

@@ -1189,3 +1189,89 @@
   .tm-chord-track::before { inset-block:4px; }
   .tm-chord-track .tm-chord-runner { width:33px; }
 }
+
+/* The guide introduces himself once, just above the eight games. */
+.tm-games-root .tm-catalog-welcome {
+  display:grid; grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);
+  align-items:center; gap:clamp(10px,3vw,38px); margin-bottom:clamp(10px,1.8vw,20px);
+}
+.tm-games-root .tm-catalog-welcome h1 {margin:0}
+.tm-catalog-patch {
+  position:relative; display:grid; grid-template-columns:clamp(54px,8vw,86px) minmax(0,1fr);
+  gap:clamp(8px,1.2vw,14px); align-items:center;
+  border:1px solid #d9af94; border-radius:15px; background:#fae6d5;
+  color:#573c2f; padding:6px clamp(10px,1.6vw,18px) 6px 6px;
+  box-shadow:0 2px 0 #94664b24;
+}
+.tm-catalog-patch img {
+  width:100%; height:clamp(54px,9vh,84px); object-fit:contain;
+  border-radius:10px; background:radial-gradient(ellipse,#e9b78d,transparent 68%);
+}
+.tm-catalog-patch p {margin:0; font-size:clamp(13px,1.28vw,16px); line-height:1.34; text-wrap:pretty}
+.tm-catalog-patch .tm-catalog-patch-hi {font-weight:850; font-size:clamp(16px,1.8vw,24px); line-height:1.16; color:#423026; margin-bottom:3px}
+@media(max-width:760px) {
+  .tm-games-root .tm-catalog-welcome {grid-template-columns:1fr}
+}
+.tm-catalog-patch-bubble {position:relative;isolation:isolate;padding:6px 8px;border-radius:11px;background:#fff4e8}
+.tm-catalog-patch-bubble::before {
+  content:"";position:absolute;z-index:-1;left:-4px;top:21px;
+  width:10px;height:10px;background:inherit;transform:rotate(45deg);
+}
+.tm-catalog-patch-invite {color:#873e29;white-space:nowrap}
+@keyframes tm-catalog-patch-enter {
+  0% {opacity:0; transform:translateY(15px) scale(.93)}
+  65% {opacity:1; transform:translateY(-4px) rotate(-4deg)}
+  100% {opacity:1; transform:none}
+}
+@keyframes tm-catalog-patch-talk {
+  from {opacity:0;transform:translate(-4px,6px) scale(.97)}
+  to {opacity:1;transform:none}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .tm-catalog-patch img {animation:tm-catalog-patch-enter .45s cubic-bezier(.25,.7,.2,1) both}
+  .tm-catalog-patch-bubble {transform-origin:0 20px;animation:tm-catalog-patch-talk .35s .22s ease-out both}
+  .tm-catalog-patch-copy {animation:tm-catalog-patch-talk .35s .52s ease-out both}
+  .tm-catalog-patch-invite {display:inline-block;animation:tm-catalog-patch-talk .35s .9s ease-out both}
+}
+@media(min-width:1050px) and (max-height:800px) {
+  .tm-games-root .tm-catalog-welcome {margin-bottom:12px}
+  .tm-games-root .tm-catalog button.tm-game-card {padding-block:8px}
+  .tm-games-root .tm-game-card-art {height:clamp(56px,8.8vh,70px)}
+}
+
+/* Make room for Patch's bottom dialogue on short landscape screens. */
+@media (max-height:430px) and (orientation:landscape) {
+  .tm-shell-patch-stage.tm-shell-radio .tm-radio.tm-eq-play {
+    gap:3px 7px;
+    padding:2px 7px;
+  }
+  .tm-shell-patch-stage.tm-shell-radio .tm-radio-head h2 {
+    font-size:clamp(18px,3.2vw,24px);
+    line-height:1.08;
+  }
+  .tm-shell-patch-stage.tm-shell-radio .tm-radio-head > span {
+    font-size:13px;
+    padding-block:3px;
+  }
+  .tm-shell-patch-stage.tm-shell-radio .tm-radio-task { gap:3px; }
+  .tm-shell-patch-stage.tm-shell-radio .tm-radio-hint {
+    padding-block:1px;
+    grid-column:1 / -1;
+  }
+  /* The compact Patch strip already explains the reference comparison. */
+  .tm-shell-patch-stage.tm-shell-radio .tm-radio-hint small { display:none; }
+  .tm-shell-patch-stage.tm-shell-radio .tm-radio-task:has(> .tm-eq-scale) {
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    align-items:center;
+  }
+  .tm-shell-patch-stage.tm-shell-radio .tm-radio-task > :is(.tm-radio-listen,.tm-eq-scale) { grid-column:1 / -1; }
+  .tm-shell-patch-stage.tm-shell-radio .tm-eq-track { margin:15px 12px 11px; height:12px; }
+  .tm-shell-patch-stage.tm-shell-radio .tm-eq-tick { top:7px; }
+  .tm-shell-patch-stage.tm-shell-radio .tm-radio-task:has(> .tm-eq-scale) .tm-radio-check { grid-column:2; }
+  .tm-shell-patch-stage.tm-shell-radio .tm-radio-task:has(> .tm-eq-scale) .tm-eq-submit { min-width:min(100%,118px)!important; }
+}
+@media (max-width:640px) and (orientation:landscape) and (hover:hover) and (pointer:fine) {
+  /* On a very narrow desktop window, the engine may still render two octaves.
+     Keep the black keys centred between the white keys, not over their neighbours. */
+  .tm-shell-patch-stage:has(.tm-chord-track) .tm-piano-mobile > button.tm-key { min-width:0!important; }
+}

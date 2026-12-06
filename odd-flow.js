@@ -25,10 +25,9 @@
       h('path',{d:'M5 3.5c0-.74.79-1.21 1.45-.85l9 5.5a1 1 0 0 1 0 1.7l-9 5.5A.98.98 0 0 1 5 14.5z'}));
     return h('section',{className:'tm-odd-flow','aria-label':t('Лишняя нота','Odd Note')},
       h('div',{className:'tm-odd-flow-head'},
-        h('img',{className:'tm-odd-flow-patch',src:'./img/cat-f1.png',alt:''}),
+        h('img',{className:'tm-odd-flow-patch',src:window.TM_PATCH_STAGE?.art('fake')||'./img/cat-f1.png',alt:''}),
         h('div',{className:'tm-odd-flow-title'},
-          h('h2',null,t('Какого звука не было в образце?','Which sound was not in the example?')),
-          h('p',null,t('Послушай образец, сравни звуки и выбери лишний.','Listen to the example, compare the sounds and choose the odd one.'))),
+          h('h2',null,t('Сравни звуки','Compare the sounds'))),
         h('span',{className:'tm-odd-flow-progress','aria-label':t('Задание ','Question ')+progress+t(' из ',' of ')+rounds},progress+' / '+rounds)),
       h('div',{className:'tm-odd-flow-sample'},
         h('button',{type:'button',className:'tm-odd-flow-example',onClick:()=>g.oddListen(),disabled:loading,'data-playing':loading || s.oddPlaying === 'sample'},
