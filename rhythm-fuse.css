@@ -99,5 +99,7 @@
 }
 @media (max-width:360px) and (orientation:portrait) {
   /* The action legend replaces the technical rack header on the narrowest phones. */
+  .tm-rseq[data-repairing="true"] {padding-block:2px;}
+  .tm-rseq[data-repairing="true"] .tm-rseq__quarters {gap:3px;}
   .tm-rseq[data-repairing="true"] .tm-rseq__top {display:none;}
 }
