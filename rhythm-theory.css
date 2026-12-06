@@ -53,3 +53,8 @@
 .rhythm-grid li[data-hit="1"],.rhythm-grid li[data-hit="3"] { background:#f4c8ab; border-color:#d69a7d; }
 .rhythm-grid li.active { outline:2px solid #432214; outline-offset:1px; }
 @media (min-width:701px) { .rhythm-slide .theory-notes { display:grid; align-content:start; } }
+
+/* Two-layer listening grid: the dot is the kick, the filled cell is the bass. */
+.rhythm-bass-key { display:flex; flex-wrap:wrap; gap:4px 14px; margin:0 0 8px; font-size:12px; color:#66463a; }
+#bass-timing .rhythm-grid li { position:relative; }
+#bass-timing .rhythm-grid li[data-kick=true]::after { content:""; width:5px; height:5px; background:currentColor; border-radius:50%; position:absolute; inset:auto 3px 3px auto; }

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="444" height="750" viewBox="0 0 444 750" fill="none">
+  <defs>
+    <linearGradient id="copper" x1="177" y1="445" x2="226" y2="555" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ffd19d"/>
+      <stop offset=".46" stop-color="#ed9c61"/>
+      <stop offset="1" stop-color="#b85637"/>
+    </linearGradient>
+  </defs>
+  <g transform="rotate(-23 230 484)" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Strap, double-cutaway body and four-in-line headstock. -->
+    <path d="M188 496q-12-85 18-136" stroke="#33251f" stroke-width="13"/>
+    <path d="M188 496q-12-85 18-136" stroke="#b67c58" stroke-width="5"/>
+    <path d="M199 463c20-4 24-15 28-28 4-13 3-30 16-29 12 3 0 20 5 30 4 8 10 15 18 20l-3 32c-13 3-19 11-22 18-5 13-24 31-46 37-38 9-70-6-75-38-2-26 12-44 31-48 18-4 32 9 48 6Z" fill="url(#copper)" stroke="#35231d" stroke-width="6"/>
+    <path d="M148 483c8-13 28-17 45-12 16 5 29-1 45-16l19 6-3 22c-17 2-25 10-32 20-14 17-40 25-60 16-13-6-20-21-14-36Z" fill="#fff0d2" stroke="#57392a" stroke-width="3"/>
+    <path d="M228 458 385 457 384 474 228 483Z" fill="#76503d" stroke="#35231d" stroke-width="5"/>
+    <path d="M378 456c11-9 28-12 54-18l5 11-6 17-47 11Z" fill="#ebaa74" stroke="#35231d" stroke-width="5"/>
+    <path d="M240 458v24m12-24v23m13-24v23m15-23v22m16-22v21m18-21v20m20-20v19m24-19v18m24-18v17" stroke="#eac1a7" stroke-width="2"/>
+    <path d="m176 478 14 2-5 28-15-3Zm23-6 14 1-5 27-14-1Z" fill="#453633" stroke="#35231d" stroke-width="2"/>
+    <path d="m149 482 10 2-4 28-10-3Z" fill="#f7decc" stroke="#624339" stroke-width="3"/>
+    <g stroke="#ffeece" stroke-width="1.8">
+      <path d="m153 487 230-27 10-3 35-9"/>
+      <path d="m152 492 231-27 15-3 20-10"/>
+      <path d="m151 497 232-27 11-1 14-12"/>
+      <path d="m150 502 233-27 6-1 10-13"/>
+    </g>
+    <path d="m394 448-3-6m13 3-2-7m12 5-2-7m12 4-2-7" stroke="#392824" stroke-width="5"/>
+    <g fill="#392824">
+      <circle cx="191" cy="521" r="4.5"/>
+      <circle cx="205" cy="516" r="4.5"/>
+      <circle cx="217" cy="508" r="4.5"/>
+    </g>
+  </g>
+</svg>

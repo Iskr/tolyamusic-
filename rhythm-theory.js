@@ -5,7 +5,7 @@
   "Все главы": "All chapters",
   "Игры": "Games",
   "Ритм: от пульса до синкопы": "Rhythm: from pulse to syncopation",
-  "Шесть слайдов с примерами, которые можно послушать и простучать": "Six slides to listen to and tap along with",
+  "Семь слайдов с примерами, которые можно послушать и простучать": "Seven slides to listen to and tap along with",
   "Слайды по ритму": "Rhythm slides",
   "01 · Что такое ритм": "01 · What is rhythm?",
   "02 · Пульс": "02 · Pulse",
@@ -58,6 +58,20 @@
   "Восьмые со свингом": "Swung eighths",
   "Отмечай четверти ногой и хлопай только на «и». Переключись на свинг: хлопок чуть позже, но нога продолжает двигаться с той же скоростью.": "Tap quarter notes with your foot and clap only on the “and”. Switch to swing: your hands are a little later, but your foot stays at the same speed.",
   "К тренажёру грува ›": "To the groove trainer ›",
+  "07 · Бас и бочка": "07 · Bass and kick",
+  "Бас и бочка: вместе или вразнобой?": "Bass and kick: together or apart?",
+  "Бочка во всех трёх примерах бьёт на «раз» и «три». Бас играет одну и ту же ноту, меняется только момент её начала. Вместе с бочкой атаки складываются в общий акцент; на второй и четвёртой бас занимает паузы между её ударами.": "The kick lands on one and three in all three examples. The bass plays the same note; only its starting time changes. With the kick, their attacks make one accent. On two and four, the bass fills the gaps between those hits.",
+  "В третьем примере бас вступает на «и» после второй и четвёртой долей, перед следующей бочкой. Такой вход тянет фразу вперёд. Ни один рисунок не лучше сам по себе: выбирай тот, который даёт нужное движение.": "In the third example, the bass comes in on the “and” of two and four, just ahead of the next kick. That entrance pulls the phrase forward. No pattern is inherently better; choose the one that creates the motion you want.",
+  "Точка: бочка": "Dot: kick",
+  "Цвет клетки: бас": "Filled cell: bass",
+  "Вместе с бочкой": "Together with the kick",
+  "Бас на 1 и 3": "Bass on 1 and 3",
+  "В паузах между ударами": "In the gaps between kicks",
+  "Бас на 2 и 4": "Bass on 2 and 4",
+  "С опережением": "Just ahead of the kick",
+  "Бас на «и» после 2 и 4": "Bass on the “and” of 2 and 4",
+  "Слушай только бочку и отбивай ногой все четыре доли. Напой начало каждой басовой ноты, не меняя шаг. В каком варианте атаки совпадают, а в каком бас приходит раньше?": "Listen for the kick and tap all four beats with your foot. Hum each bass entrance without changing your step. Which pattern lines up the attacks, and which brings the bass in early?",
+  "В игру «Собери бас» ›": "Play Build the Bass ›",
   "Звук недоступен в этом браузере.": "Sound is unavailable in this browser.",
   "Пульс, метр, длительности, синкопа и свинг": "Pulse, meter, note values, syncopation and swing"
 });
@@ -146,6 +160,7 @@
       const division = Number(button.dataset.division);
       const isSwung = button.dataset.swing === '1';
       const pattern = [...button.dataset.rhythm].map(Number);
+      const kick = button.dataset.kick;
       const cells = [...button.parentElement.querySelectorAll('.rhythm-grid li')];
       const bus = context.createGain();
       bus.connect(context.destination);
@@ -159,7 +174,8 @@
         for (let step = 0; step < pattern.length; step++) {
           const time = start + bar*length + startAt(step);
           hit(playhead,time,pattern[step],beat);
-          if (pattern[step] === 4 && step % division === 0) hit(playhead,time,3,beat);
+          if (kick?.[step] === '1') hit(playhead,time,2,beat);
+          else if (!kick && pattern[step] === 4 && step % division === 0) hit(playhead,time,3,beat);
         }
       }
       function draw() {
