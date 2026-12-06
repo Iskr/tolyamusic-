@@ -17,8 +17,19 @@ h2{font-size:1.12rem;margin:0;line-height:1.13}.badge{background:#f2ded2;color:#
 .mic-gain-row>span{font-size:.82rem;color:#6b483b;font-weight:700}
 .mic-gain-options{display:flex;align-items:center;gap:3px}
 .mic-gain {min-width:44px;min-height:44px;background:#fae8da;color:#5d3527;white-space:nowrap;font-size:.84rem;padding:4px 7px}
-.mic-gain[aria-pressed=true] {background:#824130;color:#fff9f0;border-color:#824130}
+.mic-gain-options .mic-gain[aria-pressed=true] {background:#824130;color:#fff9f0;border-color:#824130}
 #chart{display:block;width:100%;height:clamp(150px,27vh,225px);background:#302329;border-radius:10px}
+.peaks{margin:8px 0 10px;padding:8px 9px;border:1px solid #e8c6b5;border-radius:10px;background:#f9e8dc}
+.peaks h3{margin:0 0 5px;font-size:.81rem;line-height:1.15;color:#633f31}
+#peaks{margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;list-style:none;min-height:31px}
+#peaks>li.peak-lead{grid-column:1/-1;display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 8px;padding:4px 8px;text-align:left}
+.peak-frequency{font-size:clamp(1.22rem,5.4vw,1.66rem);line-height:1.13}
+.peak-note{font-size:.77rem;line-height:1.2;color:#684438;font-weight:700;white-space:normal}
+#peaks>li{padding:4px 3px;border-radius:6px;background:#fff7ef;text-align:center;white-space:nowrap;font-size:clamp(.85rem,3.8vw,1.08rem);font-weight:850;font-variant-numeric:tabular-nums}
+#peaks>li:first-child{color:#783a29;border:1px solid #d5a28a}
+#peaks>li.peaks-status{grid-column:1/-1;background:none;color:#715249;border:0;text-align:left;font-size:.77rem;font-weight:650;white-space:normal}
+.peaks p{margin-top:5px;font-size:.72rem;color:var(--muted)}
+.mic-gain-note{margin-top:3px;font-size:.72rem;color:var(--muted)}
 .row{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
 button,input{font:inherit}button{background:#f9e7da;color:var(--ink);border:1px solid #dcb4a0;border-radius:10px;min-height:44px;padding:7px 12px;font-weight:750;cursor:pointer}
 button.primary{color:#fff7ee;background:var(--accent);border-color:var(--accent)}
@@ -45,15 +56,22 @@ input[type=range]{width:100%;height:28px;accent-color:var(--accent);margin:0;min
 </nav>
 <a class="brand" href="https://tolyamusic.ru/">TolyaMusic</a>
 <h1>Микрофон и эквалайзер</h1>
-<p class="lede">Увидь частоты своего голоса, хлопка или инструмента. Запиши звук и сравни, как он меняется после эквалайзера.</p>
+<p class="lede">Поднеси микрофон телефона к источнику: увидишь главные частоты звука. Или запиши фрагмент и послушай его с эквалайзером.</p>
 <section class="card" aria-labelledby="spectrum">
 <div class="card-head"><h2 id="spectrum">Спектр</h2><span class="badge" id="source">Микрофон выключен</span></div>
+<section class="peaks" aria-labelledby="peaks-title">
+<h3 id="peaks-title">Самый сильный пик</h3>
+<ul id="peaks"><li class="peaks-status">Включи микрофон, чтобы увидеть пики.</li></ul>
+<p>Нота ближайшая к пику (Ля4 = 440 Гц). Самый сильный пик может быть обертоном.</p>
+</section>
 <canvas id="chart" role="img" aria-label="График спектра: низкие частоты слева, высокие справа"></canvas>
 <div class="mic-gain-row"><span id="mic-gain-label">Чувствительность</span><div class="mic-gain-options" role="group" aria-labelledby="mic-gain-label">
 <button type="button" class="mic-gain" data-mic-gain="1" aria-pressed="false">×1</button>
-<button type="button" class="mic-gain" data-mic-gain="5" aria-pressed="true">×5</button>
+<button type="button" class="mic-gain" data-mic-gain="5" aria-pressed="false">×5</button>
 <button type="button" class="mic-gain" data-mic-gain="10" aria-pressed="false">×10</button>
+<button type="button" class="mic-gain" data-mic-gain="50" aria-pressed="true">×50</button>
 </div></div>
+<p class="mic-gain-note">×50 для тихих звуков. Усиливается экранный анализ, а не микрофон или запись.</p>
 <div class="row"><button id="mic" class="primary" type="button">Включить микрофон</button><button id="record" type="button">Записать звук</button></div>
 <p id="analyzeStatus" role="status">Нажми «Включить микрофон» и разреши доступ.</p>
 </section>
@@ -66,7 +84,7 @@ input[type=range]{width:100%;height:28px;accent-color:var(--accent);margin:0;min
 <label class="control"><strong>Середина</strong><input type="range" min="-12" max="12" value="0" aria-label="Середина, 1,2 кГц" id="mid" disabled><output for="mid">0 дБ</output></label>
 <label class="control"><strong>Верх</strong><input type="range" min="-12" max="12" value="0" aria-label="Верх, 4,5 кГц" id="high" disabled><output for="high">0 дБ</output></label>
 </div>
-<p class="note">Звук с микрофона не выводится в динамики. Чувствительность влияет только на график, не на запись. Эквалайзер действует при прослушивании записи.</p>
+<p class="note">Звук с микрофона не выводится в динамики. Чувствительность влияет только на отображение, не на запись. Эквалайзер действует при прослушивании записи.</p>
 </section>
 <footer>Запись хранится только до закрытия страницы и никуда не отправляется. График показывает относительный уровень сигнала, не измеряет громкость в помещении.</footer>
 </main>
@@ -76,7 +94,9 @@ input[type=range]{width:100%;height:28px;accent-color:var(--accent);margin:0;min
 const byId=id=>document.getElementById(id);
 const mic=byId('mic'),recButton=byId('record'),playButton=byId('play'),clear=byId('clear'),dry=byId('dry'),wet=byId('wet'),status=byId('analyzeStatus'),clock=byId('clock'),sourceName=byId('source'),canvas=byId('chart');
 const sensitivities=[...document.querySelectorAll('[data-mic-gain]')];
-let sensitivityGain=5;
+let sensitivityGain=50;
+const peakList=byId('peaks');
+let analysisFrame=null, bins=null, peaks=[], tracking=[], lastPeakRead=0, renderedPeaks='';
 const bands=[['lowshelf',140,'low'],['peaking',1200,'mid'],['highshelf',4500,'high']].map(([type,hz,id])=>({type,hz,input:byId(id),label:document.querySelector('output[for="'+id+'"]')}));
 let ac, micStream, micNode, liveGain, liveAnalyser, player, recording, take, stopping=false, pending=false, req=0, generation=0, eq=false, frame, lastSize, showTime=0, recordTimer;
 const Ctx=window.AudioContext||window.webkitAudioContext;
@@ -91,7 +111,7 @@ function makeAudio(){
 }
 function createAnalyser(){
   const n=ac.createAnalyser();
-  n.fftSize=4096;n.smoothingTimeConstant=.72;return n;
+  n.fftSize=16384;n.smoothingTimeConstant=.58;return n;
 }
 function sync(){
   const rec=recording?.state==='recording';
@@ -114,10 +134,12 @@ function releaseMic(){
   try{liveGain?.disconnect()}catch{}
   stopTrack(micStream);
   micStream=micNode=liveGain=liveAnalyser=null;
+  resetPeaks();
 }
 function stopPlay(){
   const p=player;player=null;showTime++;
   if(!p)return;
+  resetPeaks();
   p.node.onended=null;
   try{p.node.stop()}catch{}
   for(const band of bands)band.filter=null;
@@ -158,7 +180,7 @@ async function capture(shouldRecord){
       releaseMic();sync();setStatus('Микрофон отключён.');
     });
     sync();
-    if(shouldRecord)startRecording();else setStatus('Живой спектр. Попробуй свистнуть или хлопнуть.');
+    if(shouldRecord)startRecording();else setStatus('Живой спектр. Поднеси микрофон ближе к источнику.');
     void enabled;
   }catch(error){if(current!==req)return;releaseMic();sync();setStatus(explanation(error),true)}
 }
@@ -233,6 +255,83 @@ function cleanup(){
   releaseMic();stopPlay();sync();
   setStatus(hadRecording?'Запись остановлена при уходе со страницы.':'Микрофон выключен.');
 }
+const notesRu=['До','До♯','Ре','Ре♯','Ми','Фа','Фа♯','Соль','Соль♯','Ля','Ля♯','Си'];
+const notesLatin=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+function labelNote(hz){
+  const pitch=69+12*Math.log2(hz/440), midi=Math.round(pitch), name=((midi%12)+12)%12, octave=Math.floor(midi/12)-1;
+  const cents=Math.round((pitch-midi)*100);
+  return notesRu[name]+octave+' ('+notesLatin[name]+octave+') · '+(cents>0?'+':cents<0?'−':'')+Math.abs(cents)+' ¢';
+}
+function renderPeaks(){
+  const readings=peaks.map(item=>Math.round(item.hz));
+  const leadNote=readings.length?labelNote(readings[0]):'';
+  const labels=readings.map(hz=>hz.toLocaleString('ru-RU')+' Гц');
+  const message=(liveAnalyser||player)?'Пока нет устойчивых пиков.':'Включи микрофон, чтобы увидеть пики.';
+  const signature=labels.length?labels.join('|')+'|'+leadNote:message;
+  if(signature===renderedPeaks)return;
+  renderedPeaks=signature;
+  if(!labels.length){const li=document.createElement('li');li.className='peaks-status';li.textContent=message;peakList.replaceChildren(li);return}
+  peakList.replaceChildren(...labels.map((label,i)=>{
+    const li=document.createElement('li');
+    if(i>0){li.textContent=label;return li}
+    li.className='peak-lead';
+    const freq=document.createElement('strong');freq.className='peak-frequency';freq.textContent=label;
+    const note=document.createElement('span');note.className='peak-note';note.textContent=leadNote;
+    li.append(freq,note);return li;
+  }));
+}
+function resetPeaks(){
+  analysisFrame=null;bins=null;peaks=[];tracking=[];lastPeakRead=0;renderPeaks();
+}
+function estimatePeaks(samples, hzPerBin, gainDb){
+  const first=Math.max(2,Math.ceil(limits.low/hzPerBin));
+  const last=Math.min(samples.length-2,Math.floor(limits.high/hzPerBin));
+  let highest=-Infinity;
+  for(let i=first;i<=last;i++)highest=Math.max(highest,samples[i]);
+  if(!Number.isFinite(highest)||highest-gainDb<-106)return [];
+  const minDb=Math.max(-106+gainDb,highest-32);
+  const candidates=[];
+  for(let i=first;i<=last;i++){
+    const db=samples[i], left=samples[i-1], right=samples[i+1];
+    if(db<minDb||db<=left||db<right)continue;
+    const floor=[];
+    const extent=Math.max(10,Math.round((i*hzPerBin*.045+100)/hzPerBin));
+    for(let n=Math.max(first,i-extent);n<=Math.min(last,i+extent);n+=1)
+      if(Math.abs(n-i)>4)floor.push(samples[n]);
+    if(floor.length<5)continue;
+    floor.sort((a,b)=>a-b);
+    // Compare with the local floor, not the global floor, so wide-band noise is not mistaken for tones.
+    if(db-floor[Math.floor(floor.length*.59)]<13)continue;
+    if(db-Math.max(samples[Math.max(first,i-3)],samples[Math.min(last,i+3)])<4)continue;
+    const curvature=left-2*db+right;
+    const offset=Number.isFinite(curvature)&&curvature<0?Math.max(-.5,Math.min(.5,.5*(left-right)/curvature)):0;
+    candidates.push({hz:(i+offset)*hzPerBin,db});
+  }
+  candidates.sort((a,b)=>b.db-a.db);
+  const result=[];
+  for(const candidate of candidates){
+    if(result.every(p=>Math.abs(p.hz-candidate.hz)>=Math.max(4*hzPerBin,Math.min(p.hz,candidate.hz)*.018)))
+      result.push(candidate);
+    if(result.length>=5)break;
+  }
+  return result;
+}
+function updatePeaks(ana,samples,hzPerBin){
+  const time=now();
+  if(analysisFrame!==ana){analysisFrame=ana;peaks=[];tracking=[];lastPeakRead=0}
+  if(time-lastPeakRead<127)return;
+  lastPeakRead=time;
+  const gainDb=ana===liveAnalyser?20*Math.log10(sensitivityGain):0;
+  const estimates=estimatePeaks(samples,hzPerBin,gainDb);
+  const seen=new Set();
+  tracking=estimates.map(item=>{
+    const ref=tracking.find(r=>!seen.has(r)&&Math.abs(r.hz-item.hz)<=Math.max(hzPerBin*1.6,item.hz*.009));
+    if(ref)seen.add(ref);
+    return {hz:ref?ref.hz*.74+item.hz*.26:item.hz,db:ref?ref.db*.65+item.db*.35:item.db,hits:(ref?.hits||0)+1};
+  });
+  peaks=tracking.filter(p=>p.hits>=3).sort((a,b)=>b.db-a.db).slice(0,3);
+  renderPeaks();
+}
 function draw(){
   frame=requestAnimationFrame(draw);
   if(recording?.state==='recording')clock.textContent=Math.min(30,Math.floor((now()-showTime)/1000))+' / 30 сек';
@@ -250,8 +349,10 @@ function draw(){
     g.fillStyle='#dbc3b7';g.textAlign='center';g.fillText(ftext(f),xp,y+plotH+15);g.textAlign='left';
   }
   const ana=liveAnalyser||player?.meter;if(!ana)return;
-  const data=new Float32Array(ana.frequencyBinCount);ana.getFloatFrequencyData(data);
-  const fps=ac.sampleRate/ana.fftSize,cols=Math.min(180,Math.floor(plotW/2));let previous=1;
+  if(!bins||bins.length!==ana.frequencyBinCount)bins=new Float32Array(ana.frequencyBinCount);
+  const data=bins;ana.getFloatFrequencyData(data);
+  const fps=ac.sampleRate/ana.fftSize;updatePeaks(ana,data,fps);
+  const cols=Math.min(180,Math.floor(plotW/2));let previous=1;
   g.beginPath();g.moveTo(x,y+plotH);
   for(let i=0;i<cols;i++){
     const f=limits.low*Math.pow(limits.high/limits.low,i/(cols-1)), ix=Math.max(1,Math.floor(f/fps));
@@ -261,9 +362,15 @@ function draw(){
   }
   g.lineTo(x+plotW,y+plotH);g.closePath();
   const gradient=g.createLinearGradient(0,y,0,y+plotH);gradient.addColorStop(0,'#ffb88d');gradient.addColorStop(1,'#b36a4c88');g.fillStyle=gradient;g.fill();g.strokeStyle='#ffc49f';g.stroke();
+  g.fillStyle='#ffcb9f';
+  for(const p of peaks){
+    g.beginPath();g.arc(fx(p.hz),ydb(Math.max(limits.min,Math.min(limits.max,p.db))),2.8,0,Math.PI*2);g.fill();
+  }
 }
 for(const control of sensitivities)control.addEventListener('click',()=>{
-  sensitivityGain=Number(control.dataset.micGain);
+  const next=Number(control.dataset.micGain);
+  if(next!==sensitivityGain)resetPeaks();
+  sensitivityGain=next;
   if(liveGain)liveGain.gain.setTargetAtTime(sensitivityGain,ac.currentTime,.015);
   for(const button of sensitivities)button.setAttribute('aria-pressed',String(button===control));
 });
