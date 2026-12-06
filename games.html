@@ -9,11 +9,16 @@
 <script src="./scores.js"></script>
 <script src="./eq.js?v=20261206.1"></script>
 <script src="./patch-rhythm.js?v=20261206.2"></script>
-<script src="./arcade.js?v=20261206.2"></script>
+<script src="./patch-more.js?v=20261206.3"></script>
+<script src="./odd-flow.js?v=20261206.3"></script>
+<script src="./note-shoot-flow.js?v=20261206.3"></script>
+<script src="./arcade.js?v=20261206.3"></script>
 <script src="./support.js"></script>
 <link rel="stylesheet" href="./site.css">
-<link rel="stylesheet" href="./game-flow.css?v=20261206.2">
-<script defer src="./i18n-games.js?v=20261206.1"></script>
+<link rel="stylesheet" href="./game-flow.css?v=20261206.3">
+<link rel="stylesheet" href="./odd-flow.css?v=20261206.3">
+<link rel="stylesheet" href="./note-shoot-flow.css?v=20261206.3">
+<script defer src="./i18n-games.js?v=20261206.3"></script>
 <script defer src="./i18n.js"></script>
 </head>
 <body>
@@ -382,7 +387,7 @@
                   <div style="{{ bgFbStyle }}">
                     <sc-if value="{{ bgEval }}" hint-placeholder-val="{{ false }}">
                       <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap"><span style="{{ bgBadge }}">{{ bgEval.label }}</span><sc-if value="{{ bgStale }}" hint-placeholder-val="{{ false }}"><span style="font-family:'IBM Plex Mono',monospace; font-size:11px; color:#a99d8b">Изменено — проверь ещё раз</span></sc-if></div>
-                      <sc-for list="{{ bgLines }}" as="l" hint-placeholder-count="2"><div style="{{ l.style }}">{{ l.t }}</div></sc-for>
+                      <sc-for list="{{ bgLines }}" as="l" hint-placeholder-count="2"><div class="tm-unified-bass-line" style="{{ l.style }}">{{ l.t }}</div></sc-for>
                       <div style="display:flex; flex-wrap:wrap; gap:4px"><sc-for list="{{ bgChips }}" as="c" hint-placeholder-count="5"><span style="padding:3px 7px; border:1px solid #4a4238; border-radius:100px; font-family:'IBM Plex Mono',monospace; font-size:10px; color:#d8cdbd; white-space:nowrap">{{ c.t }}</span></sc-for></div>
                     </sc-if>
                     <sc-if value="{{ bgHint }}" hint-placeholder-val="{{ true }}"><div style="{{ bgHintStyle }}">{{ bgHint }}</div></sc-if>
@@ -390,7 +395,7 @@
                   <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; flex:none">
                     <button type="button" onClick="{{ bgPlay }}" style="{{ bgPlayStyle }}">{{ bgPlayLabel }}</button>
                     <button type="button" onClick="{{ bgReset }}" disabled="{{ bgNoReset }}" style="{{ bgResetStyle }}">↻ Сбросить</button>
-                    <button type="button" onClick="{{ bgCheck }}" disabled="{{ bgNoCheck }}" style="{{ bgCheckStyle }}">{{ bgCheckLabel }}</button>
+                    <button type="button" data-primary="{{ bgNoNext }}" onClick="{{ bgCheck }}" disabled="{{ bgNoCheck }}" style="{{ bgCheckStyle }}">{{ bgCheckLabel }}</button>
                     <button type="button" onClick="{{ bgNext }}" disabled="{{ bgNoNext }}" style="{{ bgNextStyle }}">{{ bgNextLabel }}</button>
                   </div>
                 </div>
@@ -436,9 +441,9 @@
             </sc-if>
             {{ reviewPanel }}
         <sc-if value="{{ isBassOver }}" hint-placeholder-val="{{ false }}">
-              <div style="width:100%; max-width:660px; display:flex; flex-direction:column; gap:8px">
+              <div class="tm-unified-bass" style="width:100%; max-width:660px; display:flex; flex-direction:column; gap:8px">
                 <sc-for list="{{ bassSum }}" as="l" hint-placeholder-count="3">
-                  <div style="{{ l.style }}">{{ l.t }}</div>
+                  <div class="tm-unified-bass-line" style="{{ l.style }}">{{ l.t }}</div>
                 </sc-for>
               </div>
             </sc-if>
@@ -587,7 +592,7 @@
           </div>
           <div style="{{ shOptsStyle }}">
             <sc-for list="{{ opts }}" as="o" hint-placeholder-count="8">
-              <button class="tm-answer" type="button" onClick="{{ o.press }}" style="{{ o.style }}">{{ o.name }}</button>
+              <button class="tm-answer" type="button" data-state="{{ o.state }}" onClick="{{ o.press }}" style="{{ o.style }}">{{ o.name }}</button>
             </sc-for>
           </div>
         </sc-if>
@@ -598,11 +603,11 @@
           <div class="tm-piano-scroll"><div class="tm-piano-mobile" style="{{ shPianoStyle }}">
             <div style="display:flex; gap:4px; height:100%">
               <sc-for list="{{ whiteKeys }}" as="k" hint-placeholder-count="7">
-                <button type="button" class="tm-key" onClick="{{ k.press }}" style="{{ k.style }}">{{ k.a }}</button>
+                <button type="button" class="tm-key" data-state="{{ k.state }}" onClick="{{ k.press }}" style="{{ k.style }}">{{ k.a }}</button>
               </sc-for>
             </div>
             <sc-for list="{{ blackKeys }}" as="k" hint-placeholder-count="5">
-              <button type="button" class="tm-key" onClick="{{ k.press }}" style="{{ k.style }}"><span>{{ k.a }}</span><span>{{ k.b }}</span></button>
+              <button type="button" class="tm-key" data-state="{{ k.state }}" onClick="{{ k.press }}" style="{{ k.style }}"><span>{{ k.a }}</span><span>{{ k.b }}</span></button>
             </sc-for>
           </div></div>
         </sc-if>
@@ -614,7 +619,7 @@
           <h3 class="tm-ab-question">{{ abQ }}</h3>
           <div class="tm-ab-decks">
             <sc-for list="{{ abTiles }}" as="t" hint-placeholder-count="2">
-              <div class="tm-ab-deck" style="{{ t.shStyle }}">
+              <div class="tm-ab-deck" data-state="{{ t.state }}" data-playing="{{ t.playing }}" style="{{ t.shStyle }}">
                 <div class="tm-ab-display"><strong>{{ t.letter }}</strong><svg viewBox="0 0 124 34" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M3 17v0m8-4v8m8-13v18m8-21v24m8-15v6m8-10v14m8-18v22m8-25v28m8-19v10m8-13v16m8-20v24m8-16v8m8-10v12m8-9v6m8-3v0"/></svg></div>
                 <button class="tm-audio-button" type="button" onClick="{{ t.play }}" aria-label="{{ t.listenName }}" style="{{ t.playStyle }}">{{ t.playLabel }}</button>
                 <button class="tm-answer" type="button" onClick="{{ t.choose }}" style="{{ t.chooseStyle }}">{{ t.chooseLabel }}</button>
@@ -623,21 +628,24 @@
           </div>
         </sc-if>
         <sc-if value="{{ showBass }}" hint-placeholder-val="{{ false }}">
-          <div style="display:flex; gap:8px; align-items:baseline; min-width:0; flex:none"><span style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:0.1em; color:#f4a582; white-space:nowrap">{{ bgLevelShort }}</span><span style="font-size:14px; font-weight:600; color:#e8ddcc; overflow:hidden; text-overflow:ellipsis; white-space:nowrap">{{ bgTask }}</span></div>
+          <div class="tm-bass-task">
+            <img class="tm-bass-task-art" src="./img/cat-f1.png" alt=""/>
+            <div class="tm-bass-task-copy"><small>{{ bgLevelLabel }}</small><strong>{{ bgTaskTitle }}</strong><p>{{ bgTask }}</p></div>
+          </div>
           <div class="tm-bass-scroll"><div class="{{ bassGridClass }}" style="{{ bgGridStyle }}">
             <span></span>
-            <sc-for list="{{ bgHead }}" as="h" hint-placeholder-count="8"><span style="{{ h.style }}">{{ h.t }}</span></sc-for>
+            <sc-for list="{{ bgHead }}" as="h" hint-placeholder-count="8"><span class="tm-bass-count" data-current="{{ h.current }}" style="{{ h.style }}">{{ h.t }}</span></sc-for>
             <span style="{{ bgLblStyle }}">Бочка</span>
-            <sc-for list="{{ bgKick }}" as="c" hint-placeholder-count="8"><span style="{{ c.style }}"></span></sc-for>
+            <sc-for list="{{ bgKick }}" as="c" hint-placeholder-count="8"><span class="tm-bass-lane-cell" data-hit="{{ c.on }}" data-current="{{ c.current }}" style="{{ c.style }}"></span></sc-for>
             <span style="{{ bgLblStyle }}">Малый</span>
-            <sc-for list="{{ bgSnare }}" as="c" hint-placeholder-count="8"><span style="{{ c.style }}"></span></sc-for>
+            <sc-for list="{{ bgSnare }}" as="c" hint-placeholder-count="8"><span class="tm-bass-lane-cell tm-bass-snare" data-hit="{{ c.on }}" data-current="{{ c.current }}" style="{{ c.style }}"></span></sc-for>
             <sc-if value="{{ bgIsPads }}" hint-placeholder-val="{{ true }}">
               <span style="{{ bgLblStyle }}"><span>Бас</span><span style="font-size:10px; letter-spacing:0; text-transform:none; color:#f4a582">{{ bgNotes }}</span></span>
-              <sc-for list="{{ bgPads }}" as="c" hint-placeholder-count="8"><button type="button" class="tm-pad" aria-label="{{ c.aria }}" onPointerDown="{{ c.down }}" onClick="{{ c.click }}" style="{{ c.style }}"><span style="{{ c.vis }}">{{ c.t }}</span></button></sc-for>
+              <sc-for list="{{ bgPads }}" as="c" hint-placeholder-count="8"><button type="button" class="tm-pad" aria-pressed="{{ c.on }}" data-current="{{ c.current }}" aria-label="{{ c.aria }}" onPointerDown="{{ c.down }}" onClick="{{ c.click }}" style="{{ c.style }}"><span style="{{ c.vis }}">{{ c.t }}</span></button></sc-for>
             </sc-if>
             <sc-if value="{{ bgIsChoose }}" hint-placeholder-val="{{ false }}">
               <sc-for list="{{ bgOpts }}" as="o" hint-placeholder-count="3">
-                <button type="button" onClick="{{ o.pick }}" style="{{ o.style }}"><span style="{{ o.idStyle }}">{{ o.id }}</span><sc-for list="{{ o.cells }}" as="c" hint-placeholder-count="8"><span style="{{ c.style }}"></span></sc-for></button>
+                <button class="tm-bass-choice" type="button" aria-pressed="{{ o.on }}" aria-label="{{ o.aria }}" onClick="{{ o.pick }}" style="{{ o.style }}"><span style="{{ o.idStyle }}">{{ o.id }}</span><sc-for list="{{ o.cells }}" as="c" hint-placeholder-count="8"><span class="tm-bass-choice-cell" data-hit="{{ c.on }}" data-current="{{ c.current }}" style="{{ c.style }}"></span></sc-for></button>
               </sc-for>
             </sc-if>
           </div></div>
@@ -657,14 +665,14 @@
           </sc-if>
           {{ reviewPanel }}
         <sc-if value="{{ isBassOver }}" hint-placeholder-val="{{ false }}">
-            <div style="width:100%; max-width:660px; display:flex; flex-direction:column; gap:8px">
+            <div class="tm-unified-bass" style="width:100%; max-width:660px; display:flex; flex-direction:column; gap:8px">
               <sc-for list="{{ bassSum }}" as="l" hint-placeholder-count="3">
-                <div style="{{ l.style }}">{{ l.t }}</div>
+                <div class="tm-unified-bass-line" style="{{ l.style }}">{{ l.t }}</div>
               </sc-for>
             </div>
           </sc-if>
           <sc-if value="{{ isDailyOver }}" hint-placeholder-val="{{ false }}">
-            <div style="display:flex; flex-direction:column; gap:6px; padding:12px; background:#26221c; border-radius:8px; max-width:560px">
+            <div class="tm-unified-board" style="display:flex; flex-direction:column; gap:6px; padding:12px; background:#26221c; border-radius:8px; max-width:560px">
               <div style="font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:0.14em; color:#f4a582">{{ boardTitle }}</div>
               <sc-if value="{{ boardNote }}" hint-placeholder-val="{{ false }}"><div style="font-size:14px; color:#a99d8b">{{ boardNote }}</div></sc-if>
               <sc-for list="{{ board }}" as="b" hint-placeholder-count="3">
@@ -686,35 +694,35 @@
     <div class="tm-shell-rail" style="{{ shRailStyle }}">
       <sc-if value="{{ isPlay }}" hint-placeholder-val="{{ false }}">
         <sc-if value="{{ shDrums }}" hint-placeholder-val="{{ false }}">
-          <div class="tm-rhythm-rail-status" style="display:flex; align-items:baseline; justify-content:space-between; gap:6px; flex:none"><span style="font-size:18px; font-weight:800; line-height:1.1; min-width:0">{{ rhStatus }}</span><span style="font-family:'IBM Plex Mono',monospace; font-size:15px; color:#f4a582; font-variant-numeric:tabular-nums">{{ rhTime }}</span></div>
+          <div class="tm-rhythm-rail-status tm-light-game-status" style="display:flex; align-items:baseline; justify-content:space-between; gap:6px; flex:none"><span style="font-size:18px; font-weight:800; line-height:1.1; min-width:0">{{ rhStatus }}</span><span style="font-family:'IBM Plex Mono',monospace; font-size:15px; color:#f4a582; font-variant-numeric:tabular-nums">{{ rhTime }}</span></div>
           <sc-if value="{{ rhTime }}"><div class="tm-rhythm-rail-timer" style="height:6px; background:#3a342b; border-radius:3px; overflow:hidden; flex:none"><div style="{{ rhTimerStyle }}"></div></div></sc-if>
           <div class="tm-rhythm-rail-note" style="flex:1 1 auto; min-height:0; overflow:hidden; font-family:'IBM Plex Mono',monospace; font-size:11px; line-height:1.45; color:#a99d8b">{{ rhMobNote }}</div>
           <button type="button" onClick="{{ rhReplay }}" disabled="{{ rhNoAct }}" style="{{ shReplayStyle }}">{{ shReplayLabel }}</button>
-          <button type="button" onClick="{{ rhCheck }}" disabled="{{ rhNoAct }}" style="{{ shDoneStyle }}">Готово</button>
+          <button class="tm-light-primary" type="button" onClick="{{ rhCheck }}" disabled="{{ rhNoAct }}" style="{{ shDoneStyle }}">Готово</button>
         </sc-if>
         <sc-if value="{{ shExplainOn }}" hint-placeholder-val="{{ false }}">
-          <div style="flex:1 1 auto; min-height:0; overflow-y:auto; font-size:13px; line-height:1.45; color:#e8ddcc; padding:10px; border:1px solid #3a342b; border-radius:8px">{{ shExplain }}</div>
+          <div class="tm-light-game-hint" style="flex:1 1 auto; min-height:0; overflow-y:auto; font-size:13px; line-height:1.45; color:#e8ddcc; padding:10px; border:1px solid #3a342b; border-radius:8px">{{ shExplain }}</div>
         </sc-if>
         <sc-if value="{{ showBuildActions }}" hint-placeholder-val="{{ false }}">
-          <button type="button" onClick="{{ checkBuild }}" style="flex:none; min-height:48px; border-radius:100px; background:#f4a582; color:#1e1b16; border:none; font-size:16px; font-weight:800; cursor:pointer">Проверить</button>
+          <button class="tm-light-primary" type="button" onClick="{{ checkBuild }}" style="flex:none; min-height:48px; border-radius:100px; background:#f4a582; color:#1e1b16; border:none; font-size:16px; font-weight:800; cursor:pointer">Проверить</button>
           <button type="button" onClick="{{ clearBuild }}" style="flex:none; min-height:44px; border-radius:100px; background:transparent; color:#fcf7f1; border:1px solid #4a4238; font-size:15px; cursor:pointer">Сбросить</button>
         </sc-if>
         <sc-if value="{{ showAbNext }}" hint-placeholder-val="{{ false }}">
-          <button type="button" onClick="{{ abNext }}" style="flex:none; min-height:48px; border-radius:100px; background:#f4a582; color:#1e1b16; border:none; font-size:16px; font-weight:800; cursor:pointer">Дальше →</button>
+          <button class="tm-light-primary" type="button" onClick="{{ abNext }}" style="flex:none; min-height:48px; border-radius:100px; background:#f4a582; color:#1e1b16; border:none; font-size:16px; font-weight:800; cursor:pointer">Дальше →</button>
         </sc-if>
         <sc-if value="{{ showBass }}" hint-placeholder-val="{{ false }}">
-          <div style="{{ bgFbStyle }}">
+          <div class="tm-bass-feedback" style="{{ bgFbStyle }}">
             <sc-if value="{{ bgEval }}" hint-placeholder-val="{{ false }}">
               <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap"><span style="{{ bgBadge }}">{{ bgEval.label }}</span><sc-if value="{{ bgStale }}" hint-placeholder-val="{{ false }}"><span style="font-family:'IBM Plex Mono',monospace; font-size:11px; color:#a99d8b">Изменено — проверь ещё раз</span></sc-if></div>
-              <sc-for list="{{ bgLines }}" as="l" hint-placeholder-count="2"><div style="{{ l.style }}">{{ l.t }}</div></sc-for>
+              <sc-for list="{{ bgLines }}" as="l" hint-placeholder-count="2"><div class="tm-unified-bass-line" style="{{ l.style }}">{{ l.t }}</div></sc-for>
               <div style="display:flex; flex-wrap:wrap; gap:4px"><sc-for list="{{ bgChips }}" as="c" hint-placeholder-count="5"><span style="padding:3px 7px; border:1px solid #4a4238; border-radius:100px; font-family:'IBM Plex Mono',monospace; font-size:10px; color:#d8cdbd; white-space:nowrap">{{ c.t }}</span></sc-for></div>
             </sc-if>
             <sc-if value="{{ bgHint }}" hint-placeholder-val="{{ true }}"><div style="{{ bgHintStyle }}">{{ bgHint }}</div></sc-if>
           </div>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; flex:none">
+          <div class="tm-bass-actions" style="display:grid; grid-template-columns:1fr 1fr; gap:8px; flex:none">
             <button type="button" onClick="{{ bgPlay }}" style="{{ bgPlayStyle }}">{{ bgPlayLabel }}</button>
             <button type="button" onClick="{{ bgReset }}" disabled="{{ bgNoReset }}" style="{{ bgResetStyle }}">↻ Сбросить</button>
-            <button type="button" onClick="{{ bgCheck }}" disabled="{{ bgNoCheck }}" style="{{ bgCheckStyle }}">{{ bgCheckLabel }}</button>
+            <button type="button" data-primary="{{ bgNoNext }}" onClick="{{ bgCheck }}" disabled="{{ bgNoCheck }}" style="{{ bgCheckStyle }}">{{ bgCheckLabel }}</button>
             <button type="button" onClick="{{ bgNext }}" disabled="{{ bgNoNext }}" style="{{ bgNextStyle }}">{{ bgNextLabel }}</button>
           </div>
         </sc-if>
@@ -731,8 +739,8 @@
   </div>
 
   <sc-if value="{{ rulesOpen }}" hint-placeholder-val="{{ false }}">
-    <div style="position:absolute; inset:0; z-index:10; display:flex; align-items:center; justify-content:center; padding:max(10px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); background:rgba(20,18,15,0.92)">
-      <div style="width:min(680px,100%); max-height:100%; overflow-y:auto; display:flex; flex-direction:column; gap:10px; padding:16px 18px; background:#26221c; border:1px solid #3a342b; border-radius:12px">
+    <div class="tm-rules-overlay" style="position:absolute; inset:0; z-index:10; display:flex; align-items:center; justify-content:center; padding:max(10px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); background:rgba(20,18,15,0.92)">
+      <div class="tm-rules-panel" style="width:min(680px,100%); max-height:100%; overflow-y:auto; display:flex; flex-direction:column; gap:10px; padding:16px 18px; background:#26221c; border:1px solid #3a342b; border-radius:12px">
         <div style="display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap"><span style="font-size:20px; font-weight:800">{{ gameTitle }}</span><span style="font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:#f4a582">{{ gameMeta }}</span></div>
         <ol style="margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:8px">
           <sc-for list="{{ rules }}" as="r" hint-placeholder-count="4">
@@ -762,7 +770,7 @@ class Component extends DCLogic {
 
   META = {
     eq: { title: 'УГАДАЙ ЧАСТОТУ', meta: '8 заданий · без таймера', rules: ['Послушай неизвестный тон и сравни его высоту с опорным тоном 440 Гц.', 'Выбери один из вариантов или укажи частоту на шкале. После трёх верных ответов подряд станет сложнее, после ошибки — проще.'] },
-    fake: { title: 'ЛИШНЯЯ НОТА', meta: '12 заданий · без таймера', rules: ['Слушай образец и варианты. Выбери звук, которого не было в образце.', 'Первые восемь заданий — с одним опорным звуком. Потом появятся два звука и трезвучие.'] },
+    fake: { title: 'ЛИШНЯЯ НОТА', meta: '8 заданий · без таймера', rules: ['Слушай образец и варианты. Выбери звук, которого не было в образце.', 'Выбор засчитывается только после нажатия «Далее».', 'В каждом раунде восемь заданий. Образцы постепенно усложняются.'] },
     rhythm: { title: 'РИТМ-БОМБА', meta: '5 ритмов · таймер только на «Гении»', rules: ['Сначала отсчёт, потом рисунок. Он прозвучит дважды. Каждый рисунок можно прослушать ещё раз.', 'Сетка — один такт 4/4: четыре доли, каждая делится на четыре шага. Отметь клетки, в которых слышишь удар.', 'На «Новичке» и «Мидле» времени сколько угодно. На «Гении» таймер ставится на паузу при повторном прослушивании. Пятый рисунок на «Гении» — босс.'] },
     kill: { title: 'НОТНЫЙ ТИР', meta: '60 сек на раунд', rules: ['Наборы нот идут один за другим без пауз.', 'Бей ноту, которая не подходит к аккорду или гамме.', 'Быстрый ответ — больше очков. Ошибка: −100, сброс серии и вторая попытка.', 'Каждое десятое задание открывает босса, таймер ждёт.'] },
     chord: { title: 'АККОРДОВЫЙ ЗАБЕГ', meta: '60 сек на раунд', rules: ['«Собери Dm» — отметь нужные звуки на клавиатуре.', 'Иногда наоборот: по нотам назови аккорд.', 'На раунд даётся 60 секунд. На ошибку есть одно исправление, потом звучат твой аккорд и правильный.', 'Сложность растёт каждые три задания. Каждое десятое задание открывает босса.'] },
@@ -823,7 +831,12 @@ class Component extends DCLogic {
       this.setState({game:p.game, pickOpen:true, shell:false, chordMode:'challenge', difficulty:p.difficulty, oldEqLink:p.oldEqLink, bassSelected:!!this._shared && p.game === 'bass', ...(this._shared ? {bpm:p.bpm,bassLevel:p.bassLevel} : {})}, this.showPicker);
     });
   }
-  componentDidUpdate() {
+  componentDidUpdate(_prevProps,prevState) {
+    if (prevState?.phase !== 'over' && this.state.phase === 'over') requestAnimationFrame(() => {
+      const main = document.querySelector('.tm-shell-unified-result .tm-shell-main');
+      if (main) main.scrollTop = 0;
+      main?.querySelector('.tm-unified-result h2')?.focus({preventScroll:true});
+    });
     // The modal hides the live arena from focus without resetting its state.
     const pauseDialog = document.getElementById('tm-pause');
     if (pauseDialog && !pauseDialog.open) {
@@ -1076,7 +1089,7 @@ class Component extends DCLogic {
     const adaptiveEq = g === 'eq' && !shared && !drill;
     this._roundLink = drill || adaptiveEq ? null : TM_ARCADE.roundUrl(this._round);
     this.r = TM.rng(seed);
-    this._misses = []; this._rhythmAttempts = []; this._chordAttempts = new Map(); this._taskIndex = 0; this._bossIndex = 0;
+    this._misses = []; this._rhythmAttempts = []; this._chordAttempts = new Map(); this._moreAttempts = new Map(); this._taskIndex = 0; this._bossIndex = 0;
     const base = { shareNote:'', bpm, abRetried:false, eqIndex:0, eqAnswer:null, eqChoice:null,  eqDry:false, eqPlaying:null, demoStage:null, demoPads:0, phase: 'play', score: 0, combo: 0, maxCombo: 0, level: 1, streak: 0, right: 0, total: 0, task: null, fb: null, sel: [], marks: null, round: 0, boss: null, bossFb: null, rh: null, ab: null, abPicked: null, playing: null, di: 0, isBest: false, bursts: [], time: 60 };
     this._seen = new Set();
     if (g === 'eq') {
@@ -1119,18 +1132,32 @@ class Component extends DCLogic {
     const s = this.state, g = s.game;
     const tier = s.difficulty;
     const standard = Math.min(4, 1 + Math.floor(this._taskIndex / 3));
-    const level = g === 'fake' ? tier === 'easy' ? 1 : tier === 'hard' ? 3 : TM.oddLevel(this._taskIndex) :
+    const oddOrder = {easy:[0,1,4,5,6,7,8,9],mid:[0,4,5,8,9,10,10,11],hard:[8,9,9,10,10,11,11,11]}[tier] || [0,4,5,8,9,10,10,11];
+    const oddIndex = oddOrder[Math.min(this._taskIndex,oddOrder.length-1)];
+    const level = g === 'fake' ? TM.oddLevel(oddIndex) :
       tier === 'easy' ? Math.min(2,standard) : tier === 'hard' ? Math.min(4,standard+2) : standard;
-    const index = this._taskIndex++;
+    this._taskIndex++;
     let task;
     const gen = () => {
-      if (g === 'fake') return TM.oddTask(tier === 'easy' ? (index%8) : tier === 'hard' ? 10 + index%2 : index, this.r);
-      if (g === 'kill') return TM.wrongNoteTask(level, this.r, { shuffle: true, verb: 'Какая нота не подходит к' });
+      if (g === 'fake') return TM.oddTask(oddIndex, this.r);
+      if (g === 'kill') {
+        const question = TM.wrongNoteTask(level,this.r,{shuffle:true});
+        const [key, ...modeParts] = question.label.split(' '), mode=modeParts.join(' ');
+        const label = mode==='major' ? key : mode==='minor' ? key+'m' : question.label;
+        const tonic = question.kind==='Гамма';
+        const prompt = tonic
+          ? TM_ARCADE.t((mode==='major'||mode==='minor'?'Какая нота не подходит к тональности ':'Какой ноты нет в гамме ')+label+'?', 'Which note is outside '+question.label+'?')
+          : TM_ARCADE.t('Какая нота не подходит к аккорду '+label+'?','Which note does not fit '+label+'?');
+        return {...question,question:prompt};
+      }
       if (g === 'chord') return this.r() < 0.3 ? TM.chordNameTask(level, this.r) : TM.chordBuildTask(level, this.r, s.task && s.task.label);
     };
     for (let i = 0; i < 25; i++) { task = this._drill?.task || gen(); if (!task || !this.seenTask(task)) break; }
     if (task) this.markTask(task);
-    this.setState({ task, level, fb: null, sel: [], marks: null, wrongPicks: [], buildRetry: false, listenLbl: '' });
+    this.setState({ task, level, fb: null, sel: [], marks: null, wrongPicks: [], buildRetry: false, listenLbl: '',
+      ...(g==='fake' ? {oddPhase:'sample',oddSelected:null,oddPlaying:null} : {}) }, () => {
+      if (g==='fake') this.later(()=>{if(this.state.task===task) this.oddListen();},260);
+    });
     this._t0 = performance.now();
   }
   advance() {
@@ -1140,7 +1167,7 @@ class Component extends DCLogic {
     if (!this._drill && s.difficulty !== 'easy' && ['kill','chord'].includes(g) && s.total > 0 && s.total % 10 === 0 && this._bossIndex < s.total / 10) {
       this._bossIndex++; return this.startBoss();
     }
-    if (g === 'fake') return s.total >= 12 ? this.finish() : this.nextTask();
+    if (g === 'fake') return s.total >= TM_ARCADE.ODD_ROUNDS ? this.finish() : this.nextTask();
     if (g === 'daily') { const di = s.di + 1; if (di >= s.dq.length) return this.finish(); return this.setState({ di }, () => this.runDaily()); }
     if (this.timed() && s.time <= 0) return this.finish();
     this.nextTask();
@@ -1175,6 +1202,7 @@ class Component extends DCLogic {
     if (wp.includes(i)) return;
     const t = s.task, o = t.options[i], fast = s.game === 'kill', daily = s.game === 'daily';
     if (s.game==='chord') this.recordChord(t,{kind:'pick',ok:o.correct,chosen:o.quality});
+    if (fast || daily) this.recordMore(t,'pick',o.correct);
     if (!o.correct) this.miss({kind:'pick',task:t,chosen:o.quality,q:t.wide ? t.question+' '+t.label : t.question,mine:o.name,right:t.options.find(opt=>opt.correct).name,why:t.explain,replay:()=>t.reference ? this.playOdd(t.reference) : this.playSet(t.play,this.now(),t.kind==='Гамма')});
     if (s.chordMode === 'practice' && !o.correct) {
       this.setState({wrongPicks:[...wp,i],combo:0,streak:0}); this.say('wrong'); this.blip(false); return;
@@ -1215,6 +1243,41 @@ class Component extends DCLogic {
     const d2 = this.playSet(t.play, at + d1 + 0.5, scale);
     this.later(() => { this.setState({ listenLbl: '' }); this.advance(); }, (d1 + 0.5 + d2 + 0.7) * 1000);
   }
+  oddListen = () => {
+    const s=this.state;
+    if (s.game!=='fake'||s.phase!=='play'||!s.task?.reference||s.oddPhase==='feedback') return;
+    this.oddSound(s.task.reference,'sample');
+  };
+  oddListenOption = index => {
+    const s=this.state, option=s.task?.options[index];
+    if (s.game!=='fake'||s.phase!=='play'||s.oddPhase==='sample'||!option) return;
+    this.oddSound([option.midi],index);
+  };
+  oddSound(notes,which) {
+    const task=this.state.task, token=this._oddSoundToken={};
+    this.reviewSound(()=>this.playOdd(notes));
+    this.setState({oddPlaying:which});
+    this.later(()=>{
+      const now=this.state;
+      if (this._oddSoundToken!==token||now.phase!=='play'||now.task!==task) return;
+      this.setState({oddPlaying:null,...(now.oddPhase==='sample' ? {oddPhase:'ready'}:{})});
+    },notes.length*420+70);
+  }
+  oddSelect = index => {
+    const s=this.state;
+    if (s.oddPhase==='ready' && s.task?.options[index]) this.setState({oddSelected:index});
+  };
+  oddSubmit = () => {
+    const s=this.state, task=s.task, i=s.oddSelected, chosen=task?.options[i];
+    if (s.game!=='fake'||s.phase!=='play'||s.oddPhase!=='ready'||!chosen||this._oddSubmitted===task) return;
+    this._oddSubmitted=task;
+    this._oddSoundToken=null; this.stopReview();
+    this.recordMore(task,'pick',chosen.correct);
+    if(!chosen.correct) this.miss({kind:'pick',task,q:task.question,mine:chosen.name,right:task.options.find(o=>o.correct).name,why:task.explain,replay:()=>this.playOdd(task.reference)});
+    this.award(chosen.correct,{fixed:true,silent:true});
+    this.setState({oddPhase:'feedback',oddPlaying:null,fb:{i,ok:chosen.correct}});
+    this.later(()=>{if(this.state.task===task) this.advance();},900);
+  };
   playOdd(notes) {
     const at = this.now();
     notes.forEach((note,i) => this.keys(note, at + i * .42, .34, .12));
@@ -1295,6 +1358,7 @@ class Component extends DCLogic {
     if (!s.boss || s.bossFb || s.bossWrong === k) return;
     const ok = k % 12 === s.boss.answerPc;
     if (s.game==='chord') this.recordChord(s.boss,{kind:'boss',ok});
+    if (s.game==='kill') this.recordMore(s.boss,'boss',ok);
     this.keys(48 + k, this.now(), 0.6, 0.16);
     if (!ok) this.miss({kind:'boss',task:s.boss,q:s.boss.steps.join(' '),mine:TM.PC_NAMES[k%12],right:s.boss.answerName,why:s.boss.steps.join(' ')+' → '+s.boss.answerName});
     if (!ok && (s.bossWrong == null || s.chordMode === 'practice')) { this.setState({ bossWrong: k }); this.say('wrong', ['Мимо. Ещё одна попытка — за неё +1000.']); this.blip(false); return; }
@@ -1403,6 +1467,7 @@ class Component extends DCLogic {
     }
     const res = rh.target.map((v, i) => (v && rh.input[i] ? 'hit' : v ? 'miss' : rh.input[i] ? 'extra' : ''));
     const daily = s.game === 'daily';
+    if (daily) this.recordMore(rh.target,'rhythm',ok);
     if (!ok) this.miss({kind:'rhythm',task:rh.target,q:TM_ARCADE.t('Повтори удары на сетке','Repeat the hits on the grid'),mine:TM_ARCADE.steps(rh.input),right:TM_ARCADE.steps(rh.target),why:TM_ARCADE.t('Каждое число — шаг из шестнадцати. Слушай, какие удары приходятся между долями.', 'Each number is a step out of sixteen. Listen for hits between beats.'),replay:()=>this.playPattern(rh.target,false,null,1)});
     if (!ok && (!rh.fix || s.chordMode === 'practice')) {
       this.patchRh({ fix: true, hint: res, t: 8, max: 8, pos: -1 });
@@ -1699,6 +1764,7 @@ class Component extends DCLogic {
     const s = this.state;
     if (!s.ab || s.abPicked) return;
     const it = s.ab.list[s.ab.i];
+    this.recordMore(it,'ab',w===it.correct);
     if (w !== it.correct) this.miss({kind:'ab',task:it,q:it.q,mine:w,right:it.correct,why:it.explain});
     if (!s.abRetried) this.award(w === it.correct, { base: 200, fixed: true });
     this.setState({ abPicked: w });
@@ -1711,6 +1777,9 @@ class Component extends DCLogic {
     this.say('idle', ['Следующий. Слушай оба.']);
   };
 
+  recordMore(task,kind,ok) {
+    if (this._moreAttempts && !this._moreAttempts.has(task)) this._moreAttempts.set(task,{task,kind,ok});
+  }
   recordChord(task,data) {
     if (this._chordAttempts && !this._chordAttempts.has(task)) this._chordAttempts.set(task,{task,...data});
   }
@@ -1768,7 +1837,9 @@ class Component extends DCLogic {
     const curDaily = g === 'daily' && s.dq ? s.dq[s.di] : null;
     const isRh = play && !s.boss && !!s.rh && (g === 'rhythm' || (curDaily && curDaily.kind === 'rhythm'));
     const task = s.task;
-    const showPick = play && !s.boss && !isRh && !!task && task.type === 'pick';
+    const oddPlay = play && g==='fake' && !!task?.reference;
+    const noteShoot = play && g==='kill' && !s.boss && task?.type==='pick';
+    const showPick = play && !oddPlay && !noteShoot && !s.boss && !isRh && !!task && task.type === 'pick';
     const showBuild = play && !s.boss && g === 'chord' && !!task && task.type === 'build';
     const showAB = play && g === 'ab' && !!s.ab;
     // mp — старая встроенная мобильная раскладка больше не используется: на телефоне игры живут в оболочке (sh)
@@ -1786,8 +1857,9 @@ class Component extends DCLogic {
     const radioPlay = play && g === 'eq';
     const pickerRadioPortrait = g === 'eq' && mob && !land;
     const needsRotation = TM_ARCADE.needsRotation(s);
-    const radioResult = s.phase === 'over' && g === 'eq';
-    const radioStage = radioPlay || radioResult;
+    const radioResult = s.phase === 'over';
+    const radioStage = radioPlay || radioResult || oddPlay || noteShoot;
+    const lightGame = play && (['ab','rhythm','chord','daily'].includes(g) || (g==='kill' && !!s.boss));
     const shListeningCat = sh && play && (['ab','bass','rhythm'].includes(g) || isRh);
     const tier = bossActive ? 4 : s.combo >= 15 ? 3 : s.combo >= 10 ? 2 : s.combo >= 5 ? 1 : 0;
     const fxKids = [];
@@ -1809,7 +1881,7 @@ class Component extends DCLogic {
     let progLabel = 'ЗАДАНИЕ', progValue = '', progPct = 0;
     if (this.timed()) { progLabel = 'ВРЕМЯ'; progValue = s.time.toFixed(1); progPct = (s.time / 60) * 100; }
     else if (g === 'chord' || g === 'kill') { progLabel = 'ТРЕНИРОВКА'; progValue = Math.min(12,s.total+1) + '/12'; progPct = 100; }
-    else if (g === 'fake') { progValue = Math.min(s.total + 1, 12) + '/12'; progPct = (s.total / 12) * 100; }
+    else if (g === 'fake') { progValue = Math.min(s.total + 1, TM_ARCADE.ODD_ROUNDS) + '/' + TM_ARCADE.ODD_ROUNDS; progPct = (s.total / TM_ARCADE.ODD_ROUNDS) * 100; }
     else if (g === 'rhythm') { progLabel = 'РАУНД'; progValue = (s.round + 1) + '/' + TM_ARCADE.RHYTHM_ROUNDS; progPct = (s.round / TM_ARCADE.RHYTHM_ROUNDS) * 100; }
     else if (g === 'ab' && s.ab) { progLabel = 'ВОПРОС'; progValue = s.ab.i + 1 + '/' + s.ab.list.length; progPct = (s.ab.i / 6) * 100; }
     else if (g === 'bass' && showBass) { const n = this._lv.rounds.length; progLabel = 'РАУНД'; progValue = s.bass.ri + 1 + '/' + n; progPct = ((s.bass.ri + (s.bass.first ? 1 : 0)) / n) * 100; }
@@ -1830,7 +1902,7 @@ class Component extends DCLogic {
     const wpk = s.wrongPicks || [];
     const opts = showPick ? task.options.map((o, i) => {
       const st = fb ? (fb.i === i ? (fb.ok ? 'good' : 'bad') : wpk.includes(i) ? 'bad' : !fb.ok && o.correct ? 'answer' : 'dim') : wpk.includes(i) ? 'bad' : 'idle';
-      return { name: o.name, press: () => this.pick(i), style: optStyle(st) };
+      return { name: o.name, state:st, press: () => this.pick(i), style: optStyle(st) };
     }) : [];
 
     // piano
@@ -1849,14 +1921,14 @@ class Component extends DCLogic {
     const KW = mob ? '((100% - 24px) / 7)' : '((100% - 52px) / 14)';
     const whiteKeys = octs.flatMap((o) => W.map(([pc, a]) => {
       const k = o * 12 + pc, st = keyState(k);
-      return { a: pc === 0 ? a + (o + 3) : a, press: press(k), style: { flex: '1 1 0', minWidth: 0, height: '100%', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', paddingBottom: 10, borderRadius: '0 0 5px 5px', cursor: 'pointer', fontFamily: '"IBM Plex Mono", monospace', fontSize: mob ? 15 : 'clamp(10px,1.4vw,13px)', fontWeight: 500, overflow: 'hidden', outline: 'none', touchAction: 'manipulation',
+      return { state:st, a: pc === 0 ? a + (o + 3) : a, press: press(k), style: { flex: '1 1 0', minWidth: 0, height: '100%', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', paddingBottom: 10, borderRadius: '0 0 5px 5px', cursor: 'pointer', fontFamily: '"IBM Plex Mono", monospace', fontSize: mob ? 15 : 'clamp(10px,1.4vw,13px)', fontWeight: 500, overflow: 'hidden', outline: 'none', touchAction: 'manipulation',
         border: 'none', background: st === 'sel' || st === 'good' ? '#f4a582' : st === 'bad' ? '#c84b31' : '#fcf7f1', color: st === 'bad' ? '#fcf7f1' : pc === 0 ? '#b9542c' : '#1e1b16',
         boxShadow: st === 'answer' ? 'inset 0 0 0 4px #e0794f' : 'inset 0 -6px 0 rgba(0,0,0,0.08)' } };
     }));
     const blackKeys = octs.flatMap((o) => B.map(([pc, a, b, w]) => {
       const k = o * 12 + pc, wi = o * 7 + w, st = keyState(k);
       const width = mob ? 'max(44px, calc(' + KW + ' * 0.64))' : 'calc(' + KW + ' * 0.64)';
-      return { a, b, press: press(k), style: { position: 'absolute', top: 0, height: '60%', width, left: 'calc(' + (wi + 1) + ' * ' + KW + ' + ' + (wi * 4 + 2) + 'px - ' + width + ' / 2)', zIndex: 2,
+      return { a, b, state:st, press: press(k), style: { position: 'absolute', top: 0, height: '60%', width, left: 'calc(' + (wi + 1) + ' * ' + KW + ' + ' + (wi * 4 + 2) + 'px - ' + width + ' / 2)', zIndex: 2,
         display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-end', gap: 1, paddingBottom: 6, padding: '0 0 6px', borderRadius: '0 0 4px 4px', cursor: 'pointer', fontFamily: '"IBM Plex Mono", monospace', fontSize: mob ? 11 : 'clamp(7px,1vw,9px)', lineHeight: 1.1, overflow: 'hidden', outline: 'none', touchAction: 'manipulation',
         border: '1px solid #4a4238', background: st === 'sel' || st === 'good' ? '#f4a582' : st === 'bad' ? '#c84b31' : '#141210', color: st === 'sel' || st === 'good' ? '#1e1b16' : '#d8cdbd',
         boxShadow: st === 'answer' ? 'inset 0 0 0 3px #f4a582' : 'none' } };
@@ -1913,7 +1985,7 @@ class Component extends DCLogic {
       return {
         letter: w === 'A' ? 'А' : 'Б', play: () => this.abPlay(w), choose: () => this.abChoose(w),
         listenName: TM_ARCADE.t('Послушать пример ', 'Listen to example ') + (w === 'A' ? 'A' : 'B'),
-        playLabel: playingMe ? '♪ Играет…' : '▶ Слушать', chooseLabel: picked ? (isC ? '✓ Верно' : picked === w ? '✕ Мимо' : '—') : 'Выбрать ' + (w === 'A' ? 'А' : 'Б'),
+        state, playing:playingMe?'yes':'no', playLabel: playingMe ? '♪ Играет…' : '▶ Слушать', chooseLabel: picked ? (isC ? '✓ Верно' : picked === w ? '✕ Мимо' : '—') : 'Выбрать ' + (w === 'A' ? 'А' : 'Б'),
         style: { display: 'flex', flexDirection: 'column', gap: 12, padding: 'clamp(16px,2vw,24px)', borderRadius: 8, background: state === 'good' ? '#f4a582' : '#2f2a23', color: state === 'good' ? '#1e1b16' : '#fcf7f1', border: state === 'bad' ? '2px solid #c84b31' : '1px solid #4a4238' },
         playStyle: { padding: '6px 12px', borderRadius: 100, border: 'none', cursor: 'pointer', fontSize: 16, fontWeight: 600, background: playingMe ? '#fcf7f1' : state === 'good' ? '#1e1b16' : '#fcf7f1', color: playingMe ? '#1e1b16' : state === 'good' ? '#fcf7f1' : '#1e1b16', opacity: s.playing && !playingMe ? 0.5 : 1 },
         chooseStyle: { padding: '6px 12px', borderRadius: 100, cursor: picked ? 'default' : 'pointer', fontSize: 16, fontWeight: 600, background: 'transparent', border: '1px solid ' + (state === 'good' ? '#1e1b16' : '#6a5f50'), color: 'inherit' },
@@ -1924,17 +1996,24 @@ class Component extends DCLogic {
     // bass (ритм)
     const BB = window.TM_BASS, lv = this._lv, bs = s.bass, EN = window.TM_LANG === 'en', MONOF = '"IBM Plex Mono", monospace';
     const R = showBass ? lv.rounds[bs.ri] : null, isChoose = !!R && R.type === 'choose';
+    const bassGuide = {
+      kick:[['Найди удары бочки','Find the kick hits'],['Послушай барабаны. Нажми в строке «Бас» на те же шаги, что отмечены в строке «Бочка».','Listen to the drums. In the Bass row, tap the same steps marked in the Kick row.']],
+      move:[['Добавь движение между ударами','Add movement between hits'],['Оставь несколько нот вместе с бочкой, а одну-две поставь в промежутках. Послушай, как меняется рисунок.','Keep some notes with the kick, then place one or two in the gaps and listen to how the pattern changes.']],
+      synco:[['Смести часть баса на «и»','Move some bass notes onto the offbeat'],['Поставь бас между долями, на шаги «и». Не заполняй весь такт: дай нотам и барабанам место.','Put the bass on the “and” steps between beats. Leave some space rather than filling the bar.']],
+      choose:[['Сравни три басовых рисунка','Compare three bass patterns'],['Нажимай A, B и C: каждый вариант прозвучит с теми же барабанами. Когда услышишь подходящий, нажми «Выбрать».','Tap A, B and C to hear each pattern against the same drums, then press Choose to confirm.']],
+      fix:[['Освободи место барабанам','Give the drums some room'],['Включи луп. Сними лишние ноты или переставь их, чтобы первая доля оставалась опорой, а удары малого не терялись.','Play the loop. Remove or move notes so beat one stays clear and the snare can cut through.']]
+    }[lv?.L.id];
     const bPos = s.bassPlay && s.bassPos >= 0 ? s.bassPos % 8 : -1;
     const labW = sh ? 44 : 64, colGap = sh ? 4 : 6;
     let bgHead = [], bgKick = [], bgSnare = [], bgPads = [], bgOpts = [], bgGridStyle = {}, bgLines = [], bgChips = [], bgEval = null, bgBadge = {}, bgHint = '';
     if (R) {
-      const cellRow = (arr, color) => arr.map((v, i) => ({ style: { minHeight: 12, borderRadius: 5, background: v ? color : '#2a2620', border: '1px solid ' + (bPos === i ? '#fcf7f1' : v ? color : '#3a342b') } }));
-      bgHead = BB.STEP_LBL.map((t, i) => ({ t, style: { textAlign: 'center', fontFamily: MONOF, fontSize: 12, lineHeight: 1.2, color: bPos === i ? '#fcf7f1' : i % 2 ? '#8a7f70' : '#f4a582', fontWeight: i % 2 ? 400 : 700 } }));
+      const cellRow = (arr, color) => arr.map((v, i) => ({on:v, current:bPos===i, style: { minHeight: 12, borderRadius: 5, background: v ? color : '#2a2620', border: '1px solid ' + (bPos === i ? '#fcf7f1' : v ? color : '#3a342b') } }));
+      bgHead = BB.STEP_LBL.map((t, i) => ({ t:!EN && t==='&' ? 'и' : t, current:bPos===i, style: { textAlign: 'center', fontFamily: MONOF, fontSize: 12, lineHeight: 1.2, color: bPos === i ? '#fcf7f1' : i % 2 ? '#8a7f70' : '#f4a582', fontWeight: i % 2 ? 400 : 700 } }));
       bgKick = cellRow(R.K, '#f4a582');
       bgSnare = cellRow(R.S, '#d8cdbd');
       const noteTxt = R.chords.map((c) => c.name).join('/');
       bgPads = isChoose ? [] : bs.pat.map((v, i) => ({
-        t: v ? noteTxt : '', aria: 'Bass ' + BB.STEP_LBL[i] + (i % 2 ? '+' : ''),
+        on:v, current:bPos===i, t: v ? noteTxt : '', aria: (EN?'Bass, beat ':'Бас, доля ') + BB.STEP_LBL[i-i%2] + (i%2?(EN?' and':' и'):''),
         down: (e) => { if (e && e.button > 0) return; this.bassTap(i); }, click: (e) => { if (e && e.detail) return; this.bassTap(i); },
         style: { display: 'block', width: '100%', height: '100%', minWidth: 0, minHeight: 0, margin: 0, padding: 3, border: 'none', background: 'transparent', cursor: 'pointer', outline: 'none' },
         vis: { display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', height: '100%', borderRadius: 10, background: v ? '#f4a582' : '#2f2a23', color: v ? '#1e1b16' : '#6a5f50', border: bPos === i ? '2px solid #fcf7f1' : '1px solid ' + (v ? '#f4a582' : i % 2 ? '#3a342b' : '#4a4238'), fontFamily: MONOF, fontSize: sh ? 13 : 15, fontWeight: 700, pointerEvents: 'none', transition: 'background .06s' },
@@ -1942,10 +2021,10 @@ class Component extends DCLogic {
       bgOpts = isChoose ? R.options.map((o) => {
         const on = bs.choice === o.id, best = bs.ev && o.pts >= 100;
         return {
-          id: o.id, pick: () => this.bassPick(o.id),
+          id: o.id, on, aria: TM_ARCADE.t('Послушать вариант ','Listen to option ')+o.id, pick: () => this.bassPick(o.id),
           style: { gridColumn: '1 / -1', display: 'grid', gridTemplateColumns: labW - 4 + 'px repeat(8, minmax(0,1fr))', columnGap: colGap, alignItems: 'stretch', minHeight: 0, height: '100%', padding: '5px 0', margin: 0, borderRadius: 10, border: '2px solid ' + (on ? '#fcf7f1' : best ? '#f4a582' : 'transparent'), background: on ? '#3a342b' : 'transparent', cursor: 'pointer', color: '#fcf7f1', textAlign: 'left' },
           idStyle: { alignSelf: 'center', paddingLeft: sh ? 6 : 10, fontSize: 20, fontWeight: 800 },
-          cells: o.P.map((v, i) => ({ style: { minHeight: 10, borderRadius: 6, background: v ? (on ? '#f4a582' : '#b8957c') : '#2a2620', border: '1px solid ' + (on && bPos === i ? '#fcf7f1' : v ? 'transparent' : '#3a342b') } })),
+          cells: o.P.map((v, i) => ({on:v, current:on&&bPos===i, style: { minHeight: 10, borderRadius: 6, background: v ? (on ? '#f4a582' : '#b8957c') : '#2a2620', border: '1px solid ' + (on && bPos === i ? '#fcf7f1' : v ? 'transparent' : '#3a342b') } })),
         };
       }) : [];
       bgGridStyle = { display: 'grid', gridTemplateColumns: labW + 'px repeat(8, minmax(' + (isChoose ? 0 : 44) + 'px,1fr))', gridTemplateRows: 'auto ' + (sh ? '16px 16px' : '22px 22px') + (isChoose ? ' repeat(3, minmax(44px,auto))' : ' minmax(44px,auto)'), columnGap: colGap, rowGap: sh ? 5 : 8, alignItems: 'stretch' };
@@ -1965,7 +2044,7 @@ class Component extends DCLogic {
         style: { display: 'flex', alignItems: 'center', gap: 10, minHeight: 48, padding: '8px 14px', borderRadius: 10, cursor: 'pointer', textAlign: 'left', fontSize: 16, border: '1px solid ' + (on ? '#f4a582' : '#4a4238'), background: on ? '#f4a582' : 'transparent', color: on ? '#1e1b16' : '#fcf7f1' } };
     }) : [];
     const SHORT = {
-      fake: 'Слушай образец и найди лишний звук. 12 заданий.',
+      fake: 'Слушай образец и найди лишний звук. 8 заданий.',
       rhythm: 'Услышь ритм и отметь удары на сетке. 5 рисунков.',
       kill: 'Скоростная «Лишняя нота»: 60 секунд, чем быстрее ответ, тем больше очков.',
       chord: 'Собирай аккорды на клавиатуре и узнавай их по нотам.',
@@ -2036,7 +2115,7 @@ class Component extends DCLogic {
       rotationHelp:TM_ARCADE.t('Поверни телефон горизонтально, чтобы продолжить с того же места.','Turn your phone sideways to pick up where you left off.'),
       rotationExit:TM_ARCADE.t('Все игры','All games'), closePicker:this.closePicker,
       reviewPanel: s.phase === 'over' ? TM_ARCADE.review(this) : null,
-      extraPlay: play && g==='ab' && practice && s.abPicked && s.abPicked!==s.ab.list[s.ab.i].correct ? h('button',{type:'button',onClick:()=>this.setState({abPicked:null,abRetried:true})},TM_ARCADE.t('Повторить вопрос','Retry question')) : play && g === 'eq' ? TM_ARCADE.frequencyGame(this) : play && s.demoStage ? TM_ARCADE.tutorial(this) : null,
+      extraPlay: play && g==='ab' && practice && s.abPicked && s.abPicked!==s.ab.list[s.ab.i].correct ? h('button',{type:'button',onClick:()=>this.setState({abPicked:null,abRetried:true})},TM_ARCADE.t('Повторить вопрос','Retry question')) : play && g === 'eq' ? TM_ARCADE.frequencyGame(this) : oddPlay ? window.TM_ODD_FLOW?.view(this) : noteShoot ? window.TM_NOTE_SHOOT?.view(this) : play && s.demoStage ? TM_ARCADE.tutorial(this) : null,
       streakHud: !['bass','eq'].includes(g),
       rewardText: ['eq','bass'].includes(g) ? '' : th.map(n=>n+' → ×'+this.mult(n)).join('  ·  '),
       showRank: s.tab === 'rank', showList: s.tab !== 'rank', rankCards,
@@ -2054,7 +2133,7 @@ class Component extends DCLogic {
       pianoStyle: { position: 'relative', width: '100%', maxWidth: 760, height: 'clamp(140px,22vw,200px)', userSelect: 'none' },
       mobOpen: false, openShell: this.openShell,
       // мобильная landscape-оболочка (общая для всех игр)
-      shellClass: 'tm-shell' + (s.phase==='over' && (g==='rhythm'||g==='chord') ? ' tm-shell-patch-result' : '') + (play ? ' tm-shell-playing' : '') + (g === 'ab' ? ' tm-shell-ab' : '') + (!mob ? ' tm-shell-desktop' : '') + (radioStage ? ' tm-shell-radio' : '') + (land ? '' : ' tm-shell-portrait') + (isRh && land ? ' tm-shell-rhythm' : showBass && land ? ' tm-shell-bass' : ''),
+      shellClass: 'tm-shell' + (radioResult ? ' tm-shell-unified-result' : '') + (oddPlay ? ' tm-shell-odd-flow tm-shell-odd' : '') + (showBass ? ' tm-bass-play' : '') + (noteShoot ? ' tm-shell-note-shoot' : '') + (lightGame ? ' tm-shell-light-game' : '') + (play ? ' tm-shell-playing' : '') + (g === 'ab' ? ' tm-shell-ab' : '') + (!mob ? ' tm-shell-desktop' : '') + (radioStage ? ' tm-shell-radio' : '') + (land ? '' : ' tm-shell-portrait') + (isRh && land ? ' tm-shell-rhythm' : showBass && land ? ' tm-shell-bass' : ''),
       shellOn: sh && (!needsRotation || !play), portraitResult:sh && needsRotation && !play,
       resultsRotate:TM_ARCADE.t('Для следующего раунда поверни телефон горизонтально.','Turn your phone sideways for the next round.'), rulesOpen: sh && land && !!s.rulesOpen, canFull,
       closeShell: this.closeShell, openRules: this.openRules, closeRules: this.closeRules, goFull: this.goFull,
@@ -2079,7 +2158,7 @@ class Component extends DCLogic {
       showBass, bgGridStyle, bassGridClass: isChoose ? 'tm-bass-grid choices' : 'tm-bass-grid steps', bgHead, bgKick, bgSnare, bgPads, bgOpts, bgIsPads: !!R && !isChoose, bgIsChoose: isChoose,
       bgNotes: R ? R.chords.map((c) => c.name).join(' → ') : '',
       bgLblStyle: { alignSelf: 'center', display: 'flex', flexDirection: 'column', gap: 2, fontFamily: MONOF, fontSize: 11, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#a99d8b', lineHeight: 1.1 },
-      bgLevelLabel: showBass ? 'Уровень ' + (lv.i + 1) + ' · ' + lv.title : '', bgLevelShort: showBass ? 'УР. ' + (lv.i + 1) : '', bgTask: showBass ? lv.intro : '',
+      bgLevelLabel: showBass ? 'Уровень ' + (lv.i + 1) + ' · ' + lv.title : '', bgLevelShort: showBass ? 'УР. ' + (lv.i + 1) : '', bgTaskTitle: showBass&&bassGuide ? TM_ARCADE.t(...bassGuide[0]) : '', bgTask: showBass ? (bassGuide ? TM_ARCADE.t(...bassGuide[1]) : lv.intro) : '',
       bgEval, bgStale: !!(bs && bs.stale), bgLines, bgChips, bgBadge, bgHint,
       bgHintStyle: { fontSize: sh ? 12.5 : 15, lineHeight: 1.45, color: '#a99d8b' },
       bgFbStyle: { display: 'flex', flexDirection: 'column', gap: 8, flex: sh ? '1 1 auto' : 'none', minHeight: sh ? 0 : 120, overflowY: sh ? 'auto' : 'visible', padding: sh ? 10 : 14, border: '1px solid #3a342b', borderRadius: 8, background: '#26221c' },
