@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>От ноты до аккорда | Tolya Music</title>
+  <link rel="stylesheet" href="./site.css">
+  <link rel="stylesheet" href="./theory.css?v=4">
+  <link rel="stylesheet" href="./harmony-theory.css?v=4">
+  <script defer src="./harmony-theory.js"></script>
+  <script defer src="./i18n.js"></script>
+</head>
+<body class="theory-page harmony-page">
+  <header class="theory-site-header">
+    <a class="theory-brand" href="./index.html">Tolya<span>•</span>Music</a>
+    <nav aria-label="Разделы сайта"><a href="./theory.html">Все главы</a><a href="./games.html">Игры</a></nav>
+    <button type="button" class="tm-lang" hidden></button>
+  </header>
+  <main class="theory">
+    <header class="theory-intro">
+      <div><h1>От ноты до аккорда</h1><p>Девять слайдов, чтобы услышать, как устроена гармония</p></div>
+      <img src="./img/theory-scientist.webp" alt="" width="160" height="160">
+    </header>
+    <nav class="theory-tabs harmony-index" aria-label="Слайды по гармонии">
+      <a href="#notes">01 · Ноты</a>
+      <a href="#intervals">02 · Интервалы</a>
+      <a href="#consonance">03 · Созвучия</a>
+      <a href="#triads">04 · Трезвучия</a>
+      <a href="#major-minor">05 · Мажор и минор</a>
+      <a href="#chord-types">06 · Виды аккордов</a>
+      <a href="#tonality">07 · Тональность</a>
+      <a href="#bass">08 · Бас</a>
+      <a href="#cadences">09 · Каденции</a>
+    </nav>
+    <div class="theory-cards">
+      <article class="theory-slide harmony-slide" id="notes" aria-labelledby="notes-title">
+        <header class="theory-slide-head"><div><p class="theory-range">01 / 09</p><h2 id="notes-title" tabindex="-1">Одна нота, две ноты, аккорд</h2></div><span class="harmony-slide-glyph" aria-hidden="true">♪</span></header>
+        <div class="theory-notes">
+          <p>Нота обозначает музыкальный звук определённой высоты. До на фортепиано и до на гитаре могут иметь одну высоту, но разный тембр. До октавой выше — уже другая высота, хотя название ноты то же.</p>
+          <p>Две ноты дают интервал: расстояние между высотами. Из нескольких нот можно собрать аккорд. Аккорд остаётся узнаваемым, даже если сыграть его ноты по очереди: так получается арпеджио.</p>
+        </div>
+        <div class="theory-listen">
+          <h3>Сравни на слух</h3>
+          <div class="harmony-examples">
+            <button type="button" data-notes="60"><span><strong>Нота</strong><small>C</small></span></button>
+            <button type="button" data-notes="60 64" data-mode="steps"><span><strong>Интервал</strong><small>C → E</small></span></button>
+            <button type="button" data-notes="60 64 67"><span><strong>Аккорд</strong><small>C + E + G</small></span></button>
+            <button type="button" data-notes="60 64 67" data-mode="steps"><span><strong>Арпеджио</strong><small>C → E → G</small></span></button>
+          </div>
+        </div>
+        <aside class="theory-practice"><h3>Попробуй</h3><p>Сначала напой одну ноту из аккорда. Затем послушай арпеджио: проще ли теперь отследить остальные?</p></aside>
+        <nav class="theory-pagination" aria-label="Навигация по слайдам"><a href="./theory.html">‹ Все главы</a><a href="#intervals">Дальше ›</a></nav>
+      </article>
+
+      <article class="theory-slide harmony-slide" id="intervals" aria-labelledby="intervals-title">
+        <header class="theory-slide-head"><div><p class="theory-range">02 / 09</p><h2 id="intervals-title" tabindex="-1">Как услышать расстояние</h2></div><span class="harmony-slide-glyph" aria-hidden="true">↔</span></header>
+        <div class="theory-notes">
+          <p>На клавиатуре полутон — шаг до соседней клавиши, белой или чёрной. От до до ми-бемоля три полутона, до ми — четыре. Оба интервала называются терциями, потому что охватывают три названия нот: до, ре, ми.</p>
+          <p>Интервал бывает мелодическим, когда ноты идут одна за другой, и гармоническим, когда звучат вместе. Расстояние между ними от этого не меняется.</p>
+        </div>
+        <div class="theory-listen">
+          <h3>Сравни на слух</h3>
+          <div class="harmony-examples">
+            <button type="button" data-notes="60 63" data-mode="steps"><span><strong>Малая терция</strong><small>C → E♭ · 3</small></span></button>
+            <button type="button" data-notes="60 64" data-mode="steps"><span><strong>Большая терция</strong><small>C → E · 4</small></span></button>
+            <button type="button" data-notes="60 67"><span><strong>Чистая квинта</strong><small>C + G · 7</small></span></button>
+            <button type="button" data-notes="60 72"><span><strong>Октава</strong><small>C + C · 12</small></span></button>
+          </div>
+        </div>
+        <aside class="theory-practice"><h3>Попробуй</h3><p>Послушай две терции подряд. Нижняя нота не меняется. Напой верхнюю в каждом примере: разница между ними всего один полутон.</p></aside>
+        <nav class="theory-pagination" aria-label="Навигация по слайдам"><a href="#notes">‹ Назад</a><a href="#consonance">Дальше ›</a></nav>
+      </article>
+
+      <article class="theory-slide harmony-slide" id="consonance" aria-labelledby="consonance-title">
+        <header class="theory-slide-head"><div><p class="theory-range">03 / 09</p><h2 id="consonance-title" tabindex="-1">Созвучие и напряжение</h2></div><span class="harmony-slide-glyph" aria-hidden="true">≈</span></header>
+        <div class="theory-notes">
+          <p>«Гармонический» может означать две разные вещи. В акустике гармоники — составляющие одной ноты с частотами, кратными основной. А гармонический интервал — две разные ноты, звучащие одновременно.</p>
+          <p>Квинта или октава обычно звучат устойчивее малой секунды или тритона. Но диссонанс — не ошибка сам по себе: степень напряжения зависит от регистра, тембра и контекста, а в музыке напряжение часто нужно.</p>
+        </div>
+        <div class="theory-listen">
+          <h3>Сравни на слух</h3>
+          <div class="harmony-examples">
+            <button type="button" data-notes="60 67"><span><strong>Квинта</strong><small>C + G</small></span></button>
+            <button type="button" data-notes="60 61"><span><strong>Малая секунда</strong><small>C + D♭</small></span></button>
+            <button type="button" data-notes="60 66"><span><strong>Тритон</strong><small>C + F♯</small></span></button>
+            <button type="button" data-notes="60 66;59 67"><span><strong>Напряжение и разрешение</strong><small>C + F♯ → B + G</small></span></button>
+          </div>
+        </div>
+        <aside class="theory-practice"><h3>Попробуй</h3><p>Послушай тритон сам по себе, потом с разрешением. Меняется ли его ощущение, когда слышно, куда движутся голоса?</p></aside>
+        <nav class="theory-pagination" aria-label="Навигация по слайдам"><a href="#intervals">‹ Назад</a><a href="#triads">Дальше ›</a></nav>
+      </article>
+
+      <article class="theory-slide harmony-slide" id="triads" aria-labelledby="triads-title">
+        <header class="theory-slide-head"><div><p class="theory-range">04 / 09</p><h2 id="triads-title" tabindex="-1">Собери трезвучие из терций</h2></div><span class="harmony-slide-glyph" aria-hidden="true">1·3·5</span></header>
+        <div class="theory-notes">
+          <p>Возьми до. Положи над ним терцию — ми. Добавь над ми ещё терцию — соль. Получается трезвучие до–ми–соль: основной тон, терция и квинта. Формула 1–3–5 означает ступени от основного тона, а не количество полутонов.</p>
+          <p>Те же три ноты можно расположить иначе. Ми–соль–до — первое обращение: ми в басу, но основной тон аккорда всё ещё до.</p>
+        </div>
+        <div class="theory-listen">
+          <h3>Сравни на слух</h3>
+          <div class="harmony-examples">
+            <button type="button" data-notes="60 64" data-mode="steps"><span><strong>Первая терция</strong><small>C → E</small></span></button>
+            <button type="button" data-notes="64 67" data-mode="steps"><span><strong>Вторая терция</strong><small>E → G</small></span></button>
+            <button type="button" data-notes="60 64 67"><span><strong>Вместе</strong><small>C + E + G</small></span></button>
+            <button type="button" data-notes="64 67 72"><span><strong>Обращение</strong><small>E + G + C</small></span></button>
+          </div>
+        </div>
+        <aside class="theory-practice"><h3>Попробуй</h3><p>Собери такую же форму от соль: соль–си–ре. Затем перенеси соль на октаву вверх и найди, какая нота оказалась в басу.</p></aside>
+        <nav class="theory-pagination" aria-label="Навигация по слайдам"><a href="#consonance">‹ Назад</a><a href="#major-minor">Дальше ›</a></nav>
+      </article>
+
+      <article class="theory-slide harmony-slide" id="major-minor" aria-labelledby="major-minor-title">
+        <header class="theory-slide-head"><div><p class="theory-range">05 / 09</p><h2 id="major-minor-title" tabindex="-1">Мажор и минор: меняется одна нота</h2></div><span class="harmony-slide-glyph" aria-hidden="true">E/E♭</span></header>
+        <div class="theory-notes">
+          <p>У до мажора и до минора одинаковые края: до и соль. В мажоре между ними ми (четыре полутона от до), в миноре — ми-бемоль (три). Меняется терция, а не основной тон и не квинта.</p>
+          <p>Не своди это к «весело или грустно»: характер трека меняют ещё ритм, тембр и соседние аккорды. Здесь сравниваем только одну ноту, чтобы не гадать по настроению.</p>
+        </div>
+        <div class="theory-listen">
+          <h3>Сравни на слух</h3>
+          <div class="harmony-examples">
+            <button type="button" data-notes="60 64 67"><span><strong>До мажор</strong><small>C + E + G · 0 / 4 / 7</small></span></button>
+            <button type="button" data-notes="60 63 67"><span><strong>До минор</strong><small>C + E♭ + G · 0 / 3 / 7</small></span></button>
+            <button type="button" data-notes="60 64 67;60 63 67"><span><strong>А потом Б</strong><small>C → Cm</small></span></button>
+          </div>
+        </div>
+        <aside class="theory-practice"><h3>Попробуй</h3><p>Послушай А и Б. Попробуй напеть только среднюю ноту в каждом аккорде. Если трудно, вернись к двум терциям на втором слайде.</p></aside>
+        <nav class="theory-pagination" aria-label="Навигация по слайдам"><a href="#triads">‹ Назад</a><a href="#chord-types">Дальше ›</a></nav>
+      </article>
+
+      <article class="theory-slide harmony-slide" id="chord-types" aria-labelledby="chord-types-title">
+        <header class="theory-slide-head"><div><p class="theory-range">06 / 09</p><h2 id="chord-types-title" tabindex="-1">Что ещё бывает кроме мажора и минора</h2></div><span class="harmony-slide-glyph" aria-hidden="true">+7</span></header>
+        <div class="theory-notes">
+          <p>Уменьшённое трезвучие складывается из двух малых терций, увеличенное — из двух больших. В sus4 вместо терции звучит кварта, поэтому мажорная или минорная терция в самом аккорде не задана.</p>
+          <p>У септаккорда к трезвучию добавляется септима от основного тона. Cmaj7 и C7 начинаются с одного и того же трезвучия: меняется верхняя нота, си или си-бемоль. Девятые аккорды продолжают эту идею: к септаккорду добавляется нона.</p>
+        </div>
+        <div class="theory-listen">
+          <h3>Сравни на слух</h3>
+          <div class="harmony-examples">
+            <button type="button" data-notes="60 63 66"><span><strong>Уменьшённое</strong><small>Cdim · 0 / 3 / 6</small></span></button>
+            <button type="button" data-notes="60 64 68"><span><strong>Увеличенное</strong><small>Caug · 0 / 4 / 8</small></span></button>
+            <button type="button" data-notes="60 65 67"><span><strong>Вместо терции</strong><small>Csus4 · 0 / 5 / 7</small></span></button>
+            <button type="button" data-notes="60 64 67 71"><span><strong>Большая септима</strong><small>Cmaj7 · 0 / 4 / 7 / 11</small></span></button>
+            <button type="button" data-notes="60 64 67 70"><span><strong>Малая септима</strong><small>C7 · 0 / 4 / 7 / 10</small></span></button>
+            <button type="button" data-notes="60 64 67 70 74"><span><strong>Добавили нону</strong><small>C9 · 0 / 4 / 7 / 10 / 14</small></span></button>
+          </div>
+        </div>
+        <aside class="theory-practice"><h3>Попробуй</h3><p>Переключись между Cmaj7 и C7. В обоих три нижние ноты одинаковы: вслушайся, как один полутон сверху меняет весь аккорд.</p></aside>
+        <nav class="theory-pagination" aria-label="Навигация по слайдам"><a href="#major-minor">‹ Назад</a><a href="#tonality">Дальше ›</a></nav>
+      </article>
+
+      <article class="theory-slide harmony-slide" id="tonality" aria-labelledby="tonality-title">
+        <header class="theory-slide-head"><div><p class="theory-range">07 / 09</p><h2 id="tonality-title" tabindex="-1">Ноты внутри и вне тональности</h2></div><span class="harmony-slide-glyph" aria-hidden="true">♯</span></header>
+        <div class="theory-notes">
+          <p>Тональность задаёт опорный звук и привычный набор нот. В до мажоре это до, ре, ми, фа, соль, ля и си; до ощущается как точка опоры.</p>
+          <p>Нота вне тональности не обязательно ошибка. Фа-диез, например, может создать напряжение перед солью. Сравни два окончания одной фразы: отличается только подход к последней ноте.</p>
+        </div>
+        <div class="theory-listen"><h3>Сравни на слух</h3><div class="harmony-examples">
+            <button type="button" data-notes="64 65 67" data-mode="steps"><span><strong>Ступень гаммы</strong><small>E → F → G</small></span></button>
+            <button type="button" data-notes="64 66 67" data-mode="steps"><span><strong>Хроматический подход</strong><small>E → F♯ → G</small></span></button>
+        </div></div>
+        <aside class="theory-practice"><h3>Попробуй</h3><p>Остановись мысленно на предпоследней ноте. Какой вариант сильнее тянет тебя к соль?</p></aside>
+        <nav class="theory-pagination" aria-label="Навигация по слайдам"><a href="#chord-types">‹ Назад</a><a href="#bass">Дальше ›</a></nav>
+      </article>
+
+      <article class="theory-slide harmony-slide" id="bass" aria-labelledby="bass-title">
+        <header class="theory-slide-head"><div><p class="theory-range">08 / 09</p><h2 id="bass-title" tabindex="-1">Как бас меняет аккорд</h2></div><span class="harmony-slide-glyph" aria-hidden="true">↓</span></header>
+        <div class="theory-notes">
+          <p>Бас — это самый низкий голос. Если внизу до, трезвучие до–ми–соль звучит в основном виде. Если внизу ми, получается обращение, но тот же аккорд.</p>
+          <p>А вот ре-бемоль внизу меняет не только расположение. Между ним и до возникает ощущение полутонового трения. В игре ориентируйся на задачу: нужна опора или специально выбранное напряжение?</p>
+        </div>
+        <div class="theory-listen"><h3>Сравни на слух</h3><div class="harmony-examples">
+            <button type="button" data-notes="48 60 64 67"><span><strong>Основной тон в басу</strong><small>C + C–E–G</small></span></button>
+            <button type="button" data-notes="52 60 64 67"><span><strong>Терция в басу</strong><small>E + C–E–G</small></span></button>
+            <button type="button" data-notes="49 60 64 67"><span><strong>Полутоновое трение</strong><small>D♭ + C–E–G</small></span></button>
+        </div></div>
+        <aside class="theory-practice"><h3>Попробуй</h3><p>На одних и тех же верхних нотах переключи бас. Какой вариант держит аккорд устойчивее?</p></aside>
+        <nav class="theory-pagination" aria-label="Навигация по слайдам"><a href="#tonality">‹ Назад</a><a href="#cadences">Дальше ›</a></nav>
+      </article>
+
+      <article class="theory-slide harmony-slide" id="cadences" aria-labelledby="cadences-title">
+        <header class="theory-slide-head"><div><p class="theory-range">09 / 09</p><h2 id="cadences-title" tabindex="-1">Куда приходит фраза</h2></div><span class="harmony-slide-glyph" aria-hidden="true">V→I</span></header>
+        <div class="theory-notes">
+          <p>Каденция — оборот, который отмечает конец музыкальной фразы. В до мажоре аккорд G (V ступень) часто ведёт в C (I ступень). Это ход от доминанты к тонике.</p>
+          <p>После G можно прийти и в Am (VI ступень). Такой оборот называется прерванной каденцией: привычное движение к тонике ожидается, но вместо неё слышен другой аккорд.</p>
+        </div>
+        <div class="theory-listen"><h3>Сравни на слух</h3><div class="harmony-examples">
+            <button type="button" data-notes="55 59 62;60 64 67"><span><strong>В тонику</strong><small>G → C · V → I</small></span></button>
+            <button type="button" data-notes="55 59 62;57 60 64"><span><strong>Обманули ожидание</strong><small>G → Am · V → vi</small></span></button>
+        </div></div>
+        <aside class="theory-practice"><h3>Попробуй</h3><p>Послушай оба варианта. Какой звучит как точка, а какой оставляет место для продолжения?</p></aside>
+        <nav class="theory-pagination" aria-label="Навигация по слайдам"><a href="#bass">‹ Назад</a><a href="./games.html#arcade">К играм ›</a></nav>
+      </article>
+    </div>
+    <p class="harmony-audio-status" role="status" hidden>Звук недоступен в этом браузере.</p>
+  </main>
+</body>
+</html>

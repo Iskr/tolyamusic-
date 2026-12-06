@@ -220,3 +220,11 @@
 })();
 
 window.TM_DICT['Теория'] = 'Theory';
+
+Object.assign(window.TM_DICT ||= {}, {
+  'Послушай пять ритмов и собери каждый на 16 шагах. Таймер только на «Гении».':'Listen to five patterns and build them on 16 steps. Only Expert is timed.',
+  '5 ритмов · таймер только на «Гении»':'5 patterns · only Expert is timed',
+  'Сначала отсчёт, потом рисунок. Он прозвучит дважды. Каждый рисунок можно прослушать ещё раз.':'There is a count-in, then the pattern plays twice. You can listen again.',
+  'Сетка — один такт 4/4: четыре доли, каждая делится на четыре шага. Отметь клетки, в которых слышишь удар.':'The grid is a bar of 4/4: four beats, each split into four steps. Mark the steps where you hear a hit.',
+  'На «Новичке» и «Мидле» времени сколько угодно. На «Гении» таймер ставится на паузу при повторном прослушивании. Пятый рисунок на «Гении» — босс.':'Beginner and Intermediate are untimed. On Expert, replay pauses the timer, and pattern five is the boss.'
+});

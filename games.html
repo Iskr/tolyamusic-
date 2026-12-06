@@ -7,12 +7,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script defer src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="./scores.js"></script>
-<script src="./eq.js?v=20261205.12"></script>
-<script src="./arcade.js?v=20261205.13"></script>
+<script src="./eq.js?v=20261206.1"></script>
+<script src="./arcade.js?v=20261206.1"></script>
 <script src="./support.js"></script>
 <link rel="stylesheet" href="./site.css">
-<link rel="stylesheet" href="./game-flow.css?v=20261205.13">
-<script defer src="./i18n-games.js?v=20261205.9"></script>
+<link rel="stylesheet" href="./game-flow.css?v=20261206.1">
+<script defer src="./i18n-games.js?v=20261206.1"></script>
 <script defer src="./i18n.js"></script>
 </head>
 <body>
@@ -91,10 +91,10 @@
 </style>
 </helmet>
 
-<div class="tm-root">
+<div class="tm-root tm-games-root">
 
 <header class="tm-header">
-  <a href="./index.html" style="font-family:'IBM Plex Mono',monospace; font-size:13px; letter-spacing:0.14em; text-transform:uppercase">Толя<span style="color:#e0794f">•</span>Music</a>
+  <a class="tm-main-wordmark" href="./index.html">Tolya<span>•</span>Music</a>
   <nav class="tm-nav" aria-label="{{ navigationLabel }}">
     <a href="./index.html#about" style="color:#6b6255">О себе</a>
     <a href="./index.html#courses" style="color:#6b6255">Курсы</a>
@@ -114,57 +114,65 @@
   <h1>Музыкальные игры</h1>
   <p class="tm-catalog-intro">Игры для развития музыкального мышления: тренируй слух, чувство ритма и умение различать ноты и аккорды.</p>
   <div class="tm-cards">
-    <button class="tm-card" type="button" onClick="{{ go.ab }}" style="text-align:left; position:relative; overflow:hidden; isolation:isolate; display:flex; flex-direction:column; background:#fffdfa; border:1px solid #ead9c6; border-radius:8px; color:#1e1b16; cursor:pointer" style-hover="background:#fde6d8; border-color:#1e1b16">
-        <svg viewBox="0 0 200 140" aria-hidden="true" style="position:absolute; right:-10px; bottom:-16px; width:42%; max-width:180px; height:auto; z-index:-1; pointer-events:none; opacity:.75"><path d="M10 52 L16 58 L26 39 L36 59 L46 38 L56 60 L66 37 L76 61 L86 36 L96 62 L106 35 L116 63 L126 34 L136 64 L146 46 L156 65 L166 45 L176 66 L186 44" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 104 Q15 118 20 104 Q25 90 30 104 Q35 118 40 104 Q45 90 50 104 Q55 118 60 104 Q65 90 70 104 Q75 118 80 104 Q85 90 90 104 Q95 118 100 104 Q105 90 110 104 Q115 118 120 104 Q125 90 130 104 Q135 118 140 104 Q145 90 150 104 Q155 118 160 104 Q165 90 170 104 Q175 118 180 104 Q185 90 190 104" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text x="182" y="40" font-family="IBM Plex Mono, monospace" font-size="18" fill="#b9542c" fill-opacity=".5">А</text><text x="182" y="94" font-family="IBM Plex Mono, monospace" font-size="18" fill="#b9542c" fill-opacity=".5">Б</text></svg>
+    <button class="tm-card tm-game-card tm-game-card--ab" type="button" onClick="{{ go.ab }}">
+        <span class="tm-game-card-art" aria-hidden="true"><svg viewBox="0 0 200 140" aria-hidden="true"><path d="M10 52 L16 58 L26 39 L36 59 L46 38 L56 60 L66 37 L76 61 L86 36 L96 62 L106 35 L116 63 L126 34 L136 64 L146 46 L156 65 L166 45 L176 66 L186 44" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 104 Q15 118 20 104 Q25 90 30 104 Q35 118 40 104 Q45 90 50 104 Q55 118 60 104 Q65 90 70 104 Q75 118 80 104 Q85 90 90 104 Q95 118 100 104 Q105 90 110 104 Q115 118 120 104 Q125 90 130 104 Q135 118 140 104 Q145 90 150 104 Q155 118 160 104 Q165 90 170 104 Q175 118 180 104 Q185 90 190 104" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text x="182" y="40" font-family="IBM Plex Mono, monospace" font-size="18" fill="#b9542c" fill-opacity=".5">А</text><text x="182" y="94" font-family="IBM Plex Mono, monospace" font-size="18" fill="#b9542c" fill-opacity=".5">Б</text></svg></span>
+
         <span style="display:flex; justify-content:space-between; width:100%; font-family:'IBM Plex Mono',monospace; font-size:12px; color:#b9542c"><span>≈ 90 сек</span></span>
         <span style="font-size:clamp(24px,2.6vw,30px); font-weight:800; letter-spacing:-0.02em; line-height:1">ПОСЛУШАЙ A ИЛИ B</span>
         <span style="font-size:15px; line-height:1.5; color:#4a4339">Послушай А и Б. Сравни, например, где больше напряжения, и нажми «Выбрать» под своим вариантом.</span>
         <span style="margin-top:auto; font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:#8a8172">Начни здесь · без знания нот</span>
       </button>
-    <button class="tm-card" type="button" onClick="{{ go.rhythm }}" style="text-align:left; position:relative; overflow:hidden; isolation:isolate; display:flex; flex-direction:column; background:#fffdfa; border:1px solid #ead9c6; border-radius:8px; color:#1e1b16; cursor:pointer" style-hover="background:#fde6d8; border-color:#1e1b16">
-        <svg viewBox="0 0 200 140" aria-hidden="true" style="position:absolute; right:-10px; bottom:-16px; width:42%; max-width:180px; height:auto; z-index:-1; pointer-events:none; opacity:.75"><rect x="18" y="46" width="17" height="20" rx="3" fill="#e0845e" fill-opacity="0.28" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="40" y="46" width="17" height="20" rx="3" fill="none" fill-opacity="0" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="62" y="46" width="17" height="20" rx="3" fill="none" fill-opacity="0" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="84" y="46" width="17" height="20" rx="3" fill="#e0845e" fill-opacity="0.28" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="112" y="46" width="17" height="20" rx="3" fill="none" fill-opacity="0" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="134" y="46" width="17" height="20" rx="3" fill="none" fill-opacity="0" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="156" y="46" width="17" height="20" rx="3" fill="#e0845e" fill-opacity="0.28" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="178" y="46" width="17" height="20" rx="3" fill="none" fill-opacity="0" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="18" y="72" width="17" height="20" rx="3" fill="#e0845e" fill-opacity="0.28" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="40" y="72" width="17" height="20" rx="3" fill="none" fill-opacity="0" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="62" y="72" width="17" height="20" rx="3" fill="#e0845e" fill-opacity="0.28" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="84" y="72" width="17" height="20" rx="3" fill="none" fill-opacity="0" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="112" y="72" width="17" height="20" rx="3" fill="none" fill-opacity="0" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="134" y="72" width="17" height="20" rx="3" fill="#e0845e" fill-opacity="0.28" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="156" y="72" width="17" height="20" rx="3" fill="none" fill-opacity="0" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="178" y="72" width="17" height="20" rx="3" fill="none" fill-opacity="0" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="168" cy="112" r="14" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M176 100 q8 -10 16 -6" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M192 90 l3 -4 M194 96 l5 0 M189 88 l-1 -5" stroke="#b9542c" stroke-opacity="0.5" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <button class="tm-card tm-game-card tm-game-card--rhythm" type="button" onClick="{{ go.rhythm }}">
+        <span class="tm-game-card-art" aria-hidden="true"><svg viewBox="0 0 200 140" aria-hidden="true"><rect x="18" y="46" width="17" height="20" rx="3" fill="#e0845e" fill-opacity="0.28" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="40" y="46" width="17" height="20" rx="3" fill="none" fill-opacity="0" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="62" y="46" width="17" height="20" rx="3" fill="none" fill-opacity="0" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="84" y="46" width="17" height="20" rx="3" fill="#e0845e" fill-opacity="0.28" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="112" y="46" width="17" height="20" rx="3" fill="none" fill-opacity="0" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="134" y="46" width="17" height="20" rx="3" fill="none" fill-opacity="0" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="156" y="46" width="17" height="20" rx="3" fill="#e0845e" fill-opacity="0.28" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="178" y="46" width="17" height="20" rx="3" fill="none" fill-opacity="0" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="18" y="72" width="17" height="20" rx="3" fill="#e0845e" fill-opacity="0.28" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="40" y="72" width="17" height="20" rx="3" fill="none" fill-opacity="0" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="62" y="72" width="17" height="20" rx="3" fill="#e0845e" fill-opacity="0.28" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="84" y="72" width="17" height="20" rx="3" fill="none" fill-opacity="0" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="112" y="72" width="17" height="20" rx="3" fill="none" fill-opacity="0" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="134" y="72" width="17" height="20" rx="3" fill="#e0845e" fill-opacity="0.28" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="156" y="72" width="17" height="20" rx="3" fill="none" fill-opacity="0" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="178" y="72" width="17" height="20" rx="3" fill="none" fill-opacity="0" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="168" cy="112" r="14" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M176 100 q8 -10 16 -6" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M192 90 l3 -4 M194 96 l5 0 M189 88 l-1 -5" stroke="#b9542c" stroke-opacity="0.5" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+
         <span style="display:flex; justify-content:space-between; width:100%; font-family:'IBM Plex Mono',monospace; font-size:12px; color:#b9542c"><span>≈ 2–3 мин</span></span>
         <span style="font-size:clamp(24px,2.6vw,30px); font-weight:800; letter-spacing:-0.02em; line-height:1">РИТМ-БОМБА</span>
-        <span style="font-size:15px; line-height:1.5; color:#4a4339">Услышь ритм и собери его на 16 шагах, пока не вышло время.</span>
+        <span style="font-size:15px; line-height:1.5; color:#4a4339">Послушай пять ритмов и собери каждый на 16 шагах. Таймер только на «Гении».</span>
         <span style="margin-top:auto; font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:#8a8172">ритм · слух</span>
       </button>
-    <button class="tm-card" type="button" onClick="{{ go.chord }}" style="text-align:left; position:relative; overflow:hidden; isolation:isolate; display:flex; flex-direction:column; background:#fffdfa; border:1px solid #ead9c6; border-radius:8px; color:#1e1b16; cursor:pointer" style-hover="background:#fde6d8; border-color:#1e1b16">
-        <svg viewBox="0 0 200 140" aria-hidden="true" style="position:absolute; right:-10px; bottom:-16px; width:42%; max-width:180px; height:auto; z-index:-1; pointer-events:none; opacity:.75"><rect x="22" y="40" width="24" height="88" rx="2" fill="#e0845e" fill-opacity="0.22" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="46" y="40" width="24" height="88" rx="2" fill="none" fill-opacity="0" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="70" y="40" width="24" height="88" rx="2" fill="#e0845e" fill-opacity="0.22" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="94" y="40" width="24" height="88" rx="2" fill="none" fill-opacity="0" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="118" y="40" width="24" height="88" rx="2" fill="#e0845e" fill-opacity="0.22" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="142" y="40" width="24" height="88" rx="2" fill="none" fill-opacity="0" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="166" y="40" width="24" height="88" rx="2" fill="none" fill-opacity="0" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="38" y="40" width="15" height="52" rx="2" fill="#e0845e" fill-opacity=".2" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="62" y="40" width="15" height="52" rx="2" fill="#e0845e" fill-opacity=".2" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="110" y="40" width="15" height="52" rx="2" fill="#e0845e" fill-opacity=".2" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="134" y="40" width="15" height="52" rx="2" fill="#e0845e" fill-opacity=".2" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="158" y="40" width="15" height="52" rx="2" fill="#e0845e" fill-opacity=".2" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M34 30 V18 M82 30 V18 M130 30 V18 M34 18 H130" stroke="#b9542c" stroke-opacity="0.45" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <button class="tm-card tm-game-card tm-game-card--chord" type="button" onClick="{{ go.chord }}">
+        <span class="tm-game-card-art" aria-hidden="true"><svg viewBox="0 0 200 140" aria-hidden="true"><rect x="22" y="40" width="24" height="88" rx="2" fill="#e0845e" fill-opacity="0.22" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="46" y="40" width="24" height="88" rx="2" fill="none" fill-opacity="0" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="70" y="40" width="24" height="88" rx="2" fill="#e0845e" fill-opacity="0.22" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="94" y="40" width="24" height="88" rx="2" fill="none" fill-opacity="0" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="118" y="40" width="24" height="88" rx="2" fill="#e0845e" fill-opacity="0.22" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="142" y="40" width="24" height="88" rx="2" fill="none" fill-opacity="0" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="166" y="40" width="24" height="88" rx="2" fill="none" fill-opacity="0" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="38" y="40" width="15" height="52" rx="2" fill="#e0845e" fill-opacity=".2" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="62" y="40" width="15" height="52" rx="2" fill="#e0845e" fill-opacity=".2" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="110" y="40" width="15" height="52" rx="2" fill="#e0845e" fill-opacity=".2" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="134" y="40" width="15" height="52" rx="2" fill="#e0845e" fill-opacity=".2" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="158" y="40" width="15" height="52" rx="2" fill="#e0845e" fill-opacity=".2" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M34 30 V18 M82 30 V18 M130 30 V18 M34 18 H130" stroke="#b9542c" stroke-opacity="0.45" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+
         <span style="display:flex; justify-content:space-between; width:100%; font-family:'IBM Plex Mono',monospace; font-size:12px; color:#b9542c"><span>60 сек</span></span>
         <span style="font-size:clamp(24px,2.6vw,30px); font-weight:800; letter-spacing:-0.02em; line-height:1">АККОРДОВЫЙ ЗАБЕГ</span>
         <span style="font-size:15px; line-height:1.5; color:#4a4339">Собирай аккорды из 12 звуков и узнавай их по нотам.</span>
         <span style="margin-top:auto; font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:#8a8172">аккорды · интервалы</span>
       </button>
-    <button class="tm-card" type="button" onClick="{{ go.eq }}" style="text-align:left; position:relative; overflow:hidden; isolation:isolate; display:flex; flex-direction:column; background:#fffdfa; border:1px solid #ead9c6; border-radius:8px; color:#1e1b16; cursor:pointer" style-hover="background:#fde6d8; border-color:#1e1b16">
-        <span style="display:flex; justify-content:space-between; width:100%; font-family:'IBM Plex Mono',monospace; font-size:12px; color:#b9542c"><span>10 заданий · без таймера</span></span>
+    <button class="tm-card tm-game-card tm-game-card--eq" type="button" onClick="{{ go.eq }}">
+        <span class="tm-game-card-art" aria-hidden="true"><svg viewBox="0 0 200 100" aria-hidden="true"><rect x="15" y="12" width="170" height="76" rx="13" fill="none" stroke="#e0845e" stroke-width="2"/><path d="M28 51H172M51 24V76M76 24V76M101 24V76M126 24V76M151 24V76" stroke="#e0845e"/><path d="M28 51C40 51 42 24 53 24S67 76 79 76 93 24 105 24 119 76 131 76 145 24 157 24 166 51 172 51" fill="none" stroke="#b9542c" stroke-width="3" stroke-linecap="round"/></svg></span>
+        <span style="display:flex; justify-content:space-between; width:100%; font-family:'IBM Plex Mono',monospace; font-size:12px; color:#b9542c"><span>8 заданий · без таймера</span></span>
         <span style="font-size:clamp(24px,2.6vw,30px); font-weight:800; letter-spacing:-0.02em; line-height:1">УГАДАЙ ЧАСТОТУ</span>
         <span style="font-size:15px; line-height:1.5; color:#4a4339">Послушай чистый синус и определи его частоту на слух.</span>
         <span style="margin-top:auto; font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:#8a8172">частота · слух</span>
       </button>
-    <button class="tm-card" type="button" onClick="{{ go.bass }}" style="text-align:left; position:relative; overflow:hidden; isolation:isolate; display:flex; flex-direction:column; background:#fffdfa; border:1px solid #ead9c6; border-radius:8px; color:#1e1b16; cursor:pointer" style-hover="background:#fde6d8; border-color:#1e1b16">
-        <svg viewBox="0 0 200 140" aria-hidden="true" style="position:absolute; right:-10px; bottom:-16px; width:42%; max-width:180px; height:auto; z-index:-1; pointer-events:none; opacity:.75"><path d="M14 30 H192 M14 52 H192 M14 74 H192 M14 96 H192" stroke="#e0845e" stroke-opacity="0.22" stroke-width="2" fill="none" stroke-linecap="round"/><rect x="22" y="44" width="48" height="16" rx="4" fill="#e0845e" fill-opacity="0.3" stroke="#e0845e" stroke-opacity="0.35" stroke-width="2"/><rect x="76" y="66" width="30" height="16" rx="4" fill="#e0845e" fill-opacity="0.3" stroke="#e0845e" stroke-opacity="0.35" stroke-width="2"/><rect x="112" y="88" width="40" height="16" rx="4" fill="#b9542c" fill-opacity="0.45" stroke="#b9542c" stroke-opacity="0.5" stroke-width="2"/><rect x="158" y="22" width="30" height="16" rx="4" fill="none" stroke="#b9542c" stroke-opacity="0.5" stroke-width="2" stroke-dasharray="4 4"/><text x="166" y="35" font-family="IBM Plex Mono, monospace" font-size="13" fill="#b9542c" fill-opacity=".6">?</text><path d="M22 122 q8 -12 16 0 t16 0 t16 0 t16 0" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+    <button class="tm-card tm-game-card tm-game-card--bass" type="button" onClick="{{ go.bass }}">
+        <span class="tm-game-card-art" aria-hidden="true"><svg viewBox="0 0 200 140" aria-hidden="true"><path d="M14 30 H192 M14 52 H192 M14 74 H192 M14 96 H192" stroke="#e0845e" stroke-opacity="0.22" stroke-width="2" fill="none" stroke-linecap="round"/><rect x="22" y="44" width="48" height="16" rx="4" fill="#e0845e" fill-opacity="0.3" stroke="#e0845e" stroke-opacity="0.35" stroke-width="2"/><rect x="76" y="66" width="30" height="16" rx="4" fill="#e0845e" fill-opacity="0.3" stroke="#e0845e" stroke-opacity="0.35" stroke-width="2"/><rect x="112" y="88" width="40" height="16" rx="4" fill="#b9542c" fill-opacity="0.45" stroke="#b9542c" stroke-opacity="0.5" stroke-width="2"/><rect x="158" y="22" width="30" height="16" rx="4" fill="none" stroke="#b9542c" stroke-opacity="0.5" stroke-width="2" stroke-dasharray="4 4"/><text x="166" y="35" font-family="IBM Plex Mono, monospace" font-size="13" fill="#b9542c" fill-opacity=".6">?</text><path d="M22 122 q8 -12 16 0 t16 0 t16 0 t16 0" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span>
+
         <span style="display:flex; justify-content:space-between; width:100%; font-family:'IBM Plex Mono',monospace; font-size:12px; color:#b9542c"><span>≈ 2 мин</span></span>
         <span style="font-size:clamp(24px,2.6vw,30px); font-weight:800; letter-spacing:-0.02em; line-height:1">СОБЕРИ БАС</span>
         <span style="font-size:15px; line-height:1.5; color:#4a4339">Решай, когда звучит бас: вместе с бочкой, между ударами или в синкопу.</span>
         <span style="margin-top:auto; font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:#8a8172">бас · ритм</span>
       </button>
-    <button class="tm-card" type="button" onClick="{{ go.fake }}" style="text-align:left; position:relative; overflow:hidden; isolation:isolate; display:flex; flex-direction:column; background:#fffdfa; border:1px solid #ead9c6; border-radius:8px; color:#1e1b16; cursor:pointer" style-hover="background:#fde6d8; border-color:#1e1b16">
-        <svg viewBox="0 0 200 140" aria-hidden="true" style="position:absolute; right:-10px; bottom:-16px; width:42%; max-width:180px; height:auto; z-index:-1; pointer-events:none; opacity:.75"><path d="M10 40 H195" stroke="#e0845e" stroke-opacity="0.22" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 52 H195" stroke="#e0845e" stroke-opacity="0.22" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 64 H195" stroke="#e0845e" stroke-opacity="0.22" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 76 H195" stroke="#e0845e" stroke-opacity="0.22" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 88 H195" stroke="#e0845e" stroke-opacity="0.22" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="40" cy="82" rx="7" ry="5" transform="rotate(-20 40 82)" fill="#e0845e" fill-opacity="0.32" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M46 80 V48" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="72" cy="70" rx="7" ry="5" transform="rotate(-20 72 70)" fill="#e0845e" fill-opacity="0.32" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M78 68 V36" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="104" cy="64" rx="7" ry="5" transform="rotate(-20 104 64)" fill="#e0845e" fill-opacity="0.32" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M110 62 V30" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="170" cy="52" rx="7" ry="5" transform="rotate(-20 170 52)" fill="#e0845e" fill-opacity="0.32" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M176 50 V18" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><g><ellipse cx="138" cy="76" rx="7" ry="5" transform="rotate(-20 138 76)" fill="#b9542c" fill-opacity="0.55" stroke="#b9542c" stroke-opacity="0.55" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M144 74 V42" stroke="#b9542c" stroke-opacity="0.55" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M124 52 L154 92 M154 52 L124 92" stroke="#b9542c" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/></g></svg>
+    <button class="tm-card tm-game-card tm-game-card--fake" type="button" onClick="{{ go.fake }}">
+        <span class="tm-game-card-art" aria-hidden="true"><svg viewBox="0 0 200 140" aria-hidden="true"><path d="M10 40 H195" stroke="#e0845e" stroke-opacity="0.22" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 52 H195" stroke="#e0845e" stroke-opacity="0.22" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 64 H195" stroke="#e0845e" stroke-opacity="0.22" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 76 H195" stroke="#e0845e" stroke-opacity="0.22" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 88 H195" stroke="#e0845e" stroke-opacity="0.22" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="40" cy="82" rx="7" ry="5" transform="rotate(-20 40 82)" fill="#e0845e" fill-opacity="0.32" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M46 80 V48" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="72" cy="70" rx="7" ry="5" transform="rotate(-20 72 70)" fill="#e0845e" fill-opacity="0.32" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M78 68 V36" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="104" cy="64" rx="7" ry="5" transform="rotate(-20 104 64)" fill="#e0845e" fill-opacity="0.32" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M110 62 V30" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="170" cy="52" rx="7" ry="5" transform="rotate(-20 170 52)" fill="#e0845e" fill-opacity="0.32" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M176 50 V18" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><g><ellipse cx="138" cy="76" rx="7" ry="5" transform="rotate(-20 138 76)" fill="#b9542c" fill-opacity="0.55" stroke="#b9542c" stroke-opacity="0.55" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M144 74 V42" stroke="#b9542c" stroke-opacity="0.55" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M124 52 L154 92 M154 52 L124 92" stroke="#b9542c" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/></g></svg></span>
+
         <span style="display:flex; justify-content:space-between; width:100%; font-family:'IBM Plex Mono',monospace; font-size:12px; color:#b9542c"><span>≈ 60 сек</span></span>
         <span style="font-size:clamp(24px,2.6vw,30px); font-weight:800; letter-spacing:-0.02em; line-height:1">ЛИШНЯЯ НОТА</span>
         <span style="font-size:15px; line-height:1.5; color:#4a4339">Сравни варианты с образцом и найди лишний звук.</span>
         <span style="margin-top:auto; font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:#8a8172">гаммы · аккорды</span>
       </button>
-    <button class="tm-card" type="button" onClick="{{ go.kill }}" style="text-align:left; position:relative; overflow:hidden; isolation:isolate; display:flex; flex-direction:column; background:#1e1b16; border:1px solid #1e1b16; border-radius:8px; color:#fcf7f1; cursor:pointer" style-hover="background:#2f2a23">
-        <svg viewBox="0 0 200 140" aria-hidden="true" style="position:absolute; right:-10px; bottom:-16px; width:42%; max-width:180px; height:auto; z-index:-1; pointer-events:none; opacity:.75"><ellipse cx="112" cy="92" rx="7" ry="5" transform="rotate(-20 112 92)" fill="#f4a582" fill-opacity="0.35" stroke="#f4a582" stroke-opacity="0.35" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M118 90 V58" stroke="#f4a582" stroke-opacity="0.35" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="118" cy="80" r="34" stroke="#f4a582" stroke-opacity="0.4" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="118" cy="80" r="18" stroke="#f4a582" stroke-opacity="0.28" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M118 34 V58 M118 102 V126 M72 80 H96 M140 80 H164" stroke="#f4a582" stroke-opacity="0.45" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="44" cy="60" rx="7" ry="5" transform="rotate(-20 44 60)" fill="none" fill-opacity="0.18" stroke="#f4a582" stroke-opacity="0.18" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 58 V26" stroke="#f4a582" stroke-opacity="0.18" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="176" cy="50" rx="7" ry="5" transform="rotate(-20 176 50)" fill="none" fill-opacity="0.18" stroke="#f4a582" stroke-opacity="0.18" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M182 48 V16" stroke="#f4a582" stroke-opacity="0.18" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <button class="tm-card tm-game-card tm-game-card--kill" type="button" onClick="{{ go.kill }}">
+        <span class="tm-game-card-art" aria-hidden="true"><svg viewBox="0 0 200 140" aria-hidden="true"><ellipse cx="112" cy="92" rx="7" ry="5" transform="rotate(-20 112 92)" fill="#f4a582" fill-opacity="0.35" stroke="#f4a582" stroke-opacity="0.35" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M118 90 V58" stroke="#f4a582" stroke-opacity="0.35" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="118" cy="80" r="34" stroke="#f4a582" stroke-opacity="0.4" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="118" cy="80" r="18" stroke="#f4a582" stroke-opacity="0.28" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M118 34 V58 M118 102 V126 M72 80 H96 M140 80 H164" stroke="#f4a582" stroke-opacity="0.45" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="44" cy="60" rx="7" ry="5" transform="rotate(-20 44 60)" fill="none" fill-opacity="0.18" stroke="#f4a582" stroke-opacity="0.18" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 58 V26" stroke="#f4a582" stroke-opacity="0.18" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="176" cy="50" rx="7" ry="5" transform="rotate(-20 176 50)" fill="none" fill-opacity="0.18" stroke="#f4a582" stroke-opacity="0.18" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M182 48 V16" stroke="#f4a582" stroke-opacity="0.18" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+
         <span style="display:flex; justify-content:space-between; width:100%; font-family:'IBM Plex Mono',monospace; font-size:12px; color:#f4a582"><span>60 сек</span></span>
         <span style="font-size:clamp(24px,2.6vw,30px); font-weight:800; letter-spacing:-0.02em; line-height:1">НОТНЫЙ ТИР</span>
         <span style="font-size:15px; line-height:1.5; color:#d8cdbd">Скоростная версия «Лишней ноты». Чем быстрее ответ, тем больше очков.</span>
         <span style="margin-top:auto; font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:#a99d8b">гармония · реакция</span>
       </button>
   </div>
-  <div class="tm-daily"><button class="tm-card" type="button" onClick="{{ go.daily }}" style="text-align:left; position:relative; overflow:hidden; isolation:isolate; display:flex; flex-direction:column; background:#f4a582; border:1px solid #f4a582; border-radius:8px; color:#1e1b16; cursor:pointer" style-hover="border-color:#1e1b16">
-        <svg viewBox="0 0 200 140" aria-hidden="true" style="position:absolute; right:-10px; bottom:-16px; width:42%; max-width:180px; height:auto; z-index:-1; pointer-events:none; opacity:.75"><rect x="70" y="30" width="110" height="98" rx="8" stroke="#1e1b16" stroke-opacity="0.22" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M70 54 H180 M94 22 V38 M156 22 V38" stroke="#1e1b16" stroke-opacity="0.22" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="88" cy="70" r="3" fill="#1e1b16" fill-opacity=".18"/><circle cx="113" cy="70" r="3" fill="#1e1b16" fill-opacity=".18"/><circle cx="138" cy="70" r="3" fill="#1e1b16" fill-opacity=".18"/><circle cx="163" cy="70" r="3" fill="#1e1b16" fill-opacity=".18"/><circle cx="88" cy="90" r="3" fill="#1e1b16" fill-opacity=".18"/><circle cx="113" cy="90" r="3" fill="#1e1b16" fill-opacity=".18"/><circle cx="138" cy="90" r="3" fill="#1e1b16" fill-opacity=".18"/><circle cx="163" cy="90" r="3" fill="#1e1b16" fill-opacity=".18"/><circle cx="88" cy="110" r="3" fill="#1e1b16" fill-opacity=".18"/><circle cx="113" cy="110" r="3" fill="#1e1b16" fill-opacity=".18"/><circle cx="138" cy="110" r="3" fill="#1e1b16" fill-opacity=".18"/><circle cx="163" cy="110" r="3" fill="#1e1b16" fill-opacity=".18"/><path d="M163 100 l4 9 l10 1 l-7 7 l2 10 l-9 -5 l-9 5 l2 -10 l-7 -7 l10 -1 z" fill="#1e1b16" fill-opacity=".14" stroke="#1e1b16" stroke-opacity="0.3" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <div class="tm-daily"><button class="tm-card tm-game-card tm-game-card--daily" type="button" onClick="{{ go.daily }}">
+        <span class="tm-game-card-art" aria-hidden="true"><svg viewBox="0 0 200 140" aria-hidden="true"><rect x="70" y="30" width="110" height="98" rx="8" stroke="#1e1b16" stroke-opacity="0.22" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M70 54 H180 M94 22 V38 M156 22 V38" stroke="#1e1b16" stroke-opacity="0.22" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="88" cy="70" r="3" fill="#1e1b16" fill-opacity=".18"/><circle cx="113" cy="70" r="3" fill="#1e1b16" fill-opacity=".18"/><circle cx="138" cy="70" r="3" fill="#1e1b16" fill-opacity=".18"/><circle cx="163" cy="70" r="3" fill="#1e1b16" fill-opacity=".18"/><circle cx="88" cy="90" r="3" fill="#1e1b16" fill-opacity=".18"/><circle cx="113" cy="90" r="3" fill="#1e1b16" fill-opacity=".18"/><circle cx="138" cy="90" r="3" fill="#1e1b16" fill-opacity=".18"/><circle cx="163" cy="90" r="3" fill="#1e1b16" fill-opacity=".18"/><circle cx="88" cy="110" r="3" fill="#1e1b16" fill-opacity=".18"/><circle cx="113" cy="110" r="3" fill="#1e1b16" fill-opacity=".18"/><circle cx="138" cy="110" r="3" fill="#1e1b16" fill-opacity=".18"/><circle cx="163" cy="110" r="3" fill="#1e1b16" fill-opacity=".18"/><path d="M163 100 l4 9 l10 1 l-7 7 l2 10 l-9 -5 l-9 5 l2 -10 l-7 -7 l10 -1 z" fill="#1e1b16" fill-opacity=".14" stroke="#1e1b16" stroke-opacity="0.3" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+
         <span style="display:flex; justify-content:space-between; width:100%; font-family:'IBM Plex Mono',monospace; font-size:12px; color:#1e1b16"><span>{{ todayLabel }}</span></span>
         <span style="font-size:clamp(24px,2.6vw,30px); font-weight:800; letter-spacing:-0.02em; line-height:1">ЗАДАНИЕ ДНЯ</span>
         <span style="font-size:15px; line-height:1.5; color:#1e1b16">Один набор на всех на сегодня: 10 нот, 3 ритма, 3 гармонии. ТОП-3 дня.</span>
@@ -332,32 +340,14 @@
                   </div>
                   <span style="font-family:'IBM Plex Mono',monospace; font-size:20px; color:#f4a582">{{ rhTime }}</span>
                 </div>
-                <div style="height:8px; background:#3a342b; border-radius:4px; overflow:hidden"><div style="{{ rhTimerStyle }}"></div></div>
+                <sc-if value="{{ rhTime }}"><div style="height:8px; background:#3a342b; border-radius:4px; overflow:hidden"><div style="{{ rhTimerStyle }}"></div></div></sc-if>
                 {{ rhRack }}
                 <sc-if value="{{ rhFixNote }}" hint-placeholder-val="{{ false }}"><div style="font-family:'IBM Plex Mono',monospace; font-size:13px; color:#a99d8b">{{ rhFixNote }}</div></sc-if>
-                <details style="border:1px solid #3a342b; border-radius:6px; padding:12px 16px; color:#d8cdbd">
-                  <summary style="cursor:pointer; font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:#f4a582">Памятка · сильные и слабые доли</summary>
-                  <div style="display:flex; flex-direction:column; gap:12px; margin-top:12px; font-size:15px; line-height:1.5">
-                    <p style="margin:0; text-wrap:pretty">Сетка — один такт из четырёх четвертей. Каждая четверть делится на четыре части. Подпись клетки «четверть.часть»: 2.3 — третья часть второй четверти.</p>
-                    <p style="margin:0; text-wrap:pretty">Внутри каждой четверти доли устроены одинаково, в любом размере такта:</p>
-                    <div style="display:grid; grid-template-columns:auto minmax(0,1fr); gap:6px 16px; align-items:baseline">
-                      <span style="font-family:'IBM Plex Mono',monospace; font-weight:700; color:#fcf7f1; white-space:nowrap">x.1</span><span><strong style="color:#fcf7f1">Сильная доля.</strong> Начало четверти, счёт «раз», «два», «три», «четыре».</span>
-                      <span style="font-family:'IBM Plex Mono',monospace; color:#8a7f70; white-space:nowrap">x.2</span><span><strong style="color:#fcf7f1">Слабая доля.</strong></span>
-                      <span style="font-family:'IBM Plex Mono',monospace; color:#f4a582; white-space:nowrap">x.3</span><span><strong style="color:#fcf7f1">Полусильная доля.</strong> Середина четверти, счёт «и».</span>
-                      <span style="font-family:'IBM Plex Mono',monospace; color:#8a7f70; white-space:nowrap">x.4</span><span><strong style="color:#fcf7f1">Слабая доля.</strong></span>
-                    </div>
-                    <p style="margin:0; text-wrap:pretty">Например, в первой четверти: 1.1 — сильная, 1.2 — слабая, 1.3 — полусильная, 1.4 — слабая. Дальше то же самое для 2.x, 3.x и 4.x. Счёт вслух: «раз-и, два-и, три-и, четыре-и».</p>
-                  </div>
-                </details>
+
                 <sc-if value="{{ rhCanAct }}" hint-placeholder-val="{{ false }}">
                   <div style="display:flex; gap:10px; flex-wrap:wrap">
                     <button type="button" onClick="{{ rhCheck }}" style="padding:13px 28px; background:#f4a582; color:#1e1b16; border:none; border-radius:100px; font-size:16px; font-weight:600; cursor:pointer" style-hover="background:#fcf7f1">Готово</button>
                     <button type="button" onClick="{{ rhReplay }}" style="{{ rhReplayStyle }}">{{ rhReplayLabel }}</button>
-                    <div style="display:flex; align-items:center; gap:2px; padding:3px; border:1px solid #4a4238; border-radius:100px">
-                      <button type="button" onClick="{{ bpmDown }}" disabled="{{ bpmLocked }}" style="width:38px; height:38px; border:none; border-radius:100px; background:transparent; color:#fcf7f1; font-size:18px; cursor:pointer" style-hover="background:#3a342b">−</button>
-                      <span style="min-width:84px; text-align:center; font-family:'IBM Plex Mono',monospace; font-size:14px; color:#fcf7f1">{{ bpm }} BPM</span>
-                      <button type="button" onClick="{{ bpmUp }}" disabled="{{ bpmLocked }}" style="width:38px; height:38px; border:none; border-radius:100px; background:transparent; color:#fcf7f1; font-size:18px; cursor:pointer" style-hover="background:#3a342b">+</button>
-                    </div>
                   </div>
                 </sc-if>
               </div>
@@ -409,12 +399,12 @@
 
             {{ extraPlay }}
         <sc-if value="{{ showAB }}" hint-placeholder-val="{{ false }}">
-              <div style="display:flex; flex-direction:column; gap:22px">
-                <h3 style="margin:0; font-size:clamp(26px,3.6vw,42px); line-height:1.1; font-weight:800; letter-spacing:-0.02em; text-wrap:balance">{{ abQ }}</h3>
-                <div style="display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(8px,1.6vw,16px)">
+              <div class="tm-ab-desk">
+                <h3 class="tm-ab-question">{{ abQ }}</h3>
+                <div class="tm-ab-decks">
                   <sc-for list="{{ abTiles }}" as="t" hint-placeholder-count="2">
-                    <div style="{{ t.style }}">
-                      <div style="font-size:clamp(56px,8vw,96px); font-weight:800; line-height:0.9; letter-spacing:-0.04em">{{ t.letter }}</div>
+                    <div class="tm-ab-deck" style="{{ t.style }}">
+                      <div class="tm-ab-display"><strong>{{ t.letter }}</strong><svg viewBox="0 0 124 34" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M3 17v0m8-4v8m8-13v18m8-21v24m8-15v6m8-10v14m8-18v22m8-25v28m8-19v10m8-13v16m8-20v24m8-16v8m8-10v12m8-9v6m8-3v0"/></svg></div>
                       <button class="tm-audio-button" type="button" onClick="{{ t.play }}" aria-label="{{ t.listenName }}" style="{{ t.playStyle }}">{{ t.playLabel }}</button>
                       <button class="tm-answer" type="button" onClick="{{ t.choose }}" style="{{ t.chooseStyle }}">{{ t.chooseLabel }}</button>
                     </div>
@@ -535,15 +525,8 @@
         <sc-if value="{{ isBass }}" hint-placeholder-val="{{ false }}">
           <div class="tm-difficulty-options tm-difficulty-bass">
             <sc-for list="{{ bassLevels }}" as="l" hint-placeholder-count="5">
-              <button type="button" onClick="{{ l.pick }}" aria-pressed="{{ l.on }}" disabled="{{ l.lock }}"><span>{{ l.n }}</span><strong>{{ l.title }}</strong><small>{{ l.mark }}</small></button>
+              <button type="button" onClick="{{ l.pick }}" aria-pressed="{{ l.on }}" disabled="{{ l.lock }}"><span class="tm-difficulty-index">{{ l.n }}</span><strong>{{ l.title }}</strong><small>{{ l.mark }}</small></button>
             </sc-for>
-          </div>
-        </sc-if>
-        <sc-if value="{{ isRhythmGame }}" hint-placeholder-val="{{ false }}">
-          <div class="tm-difficulty-tempo">
-            <button type="button" onClick="{{ bpmDown }}" disabled="{{ bpmLocked }}" aria-label="Снизить темп">−</button>
-            <span>{{ bpm }} BPM</span>
-            <button type="button" onClick="{{ bpmUp }}" disabled="{{ bpmLocked }}" aria-label="Повысить темп">+</button>
           </div>
         </sc-if>
         <details class="tm-difficulty-rules">
@@ -590,7 +573,7 @@
   </div>
 
   <div class="tm-shell-body" style="{{ shBodyStyle }}">
-    <div style="{{ shMainStyle }}">
+    <div class="tm-shell-main" style="{{ shMainStyle }}">
       <sc-if value="{{ isPlay }}" hint-placeholder-val="{{ false }}">
         <sc-if value="{{ showBoss }}" hint-placeholder-val="{{ false }}">
           <div style="display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 10px; flex:none"><span style="padding:3px 10px; background:#f4a582; color:#1e1b16; border-radius:100px; font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:0.12em">БОСС · +2000</span><span style="font-size:16px; font-weight:600; line-height:1.35">{{ bossLine }}</span></div>
@@ -628,11 +611,11 @@
         </sc-if>
         {{ extraPlay }}
         <sc-if value="{{ showAB }}" hint-placeholder-val="{{ false }}">
-          <div style="font-size:18px; font-weight:800; line-height:1.2; flex:none">{{ abQ }}</div>
-          <div style="display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; flex:none; min-height:0">
+          <h3 class="tm-ab-question">{{ abQ }}</h3>
+          <div class="tm-ab-decks">
             <sc-for list="{{ abTiles }}" as="t" hint-placeholder-count="2">
-              <div style="{{ t.shStyle }}">
-                <div style="font-size:30px; font-weight:800; line-height:1">{{ t.letter }}</div>
+              <div class="tm-ab-deck" style="{{ t.shStyle }}">
+                <div class="tm-ab-display"><strong>{{ t.letter }}</strong><svg viewBox="0 0 124 34" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M3 17v0m8-4v8m8-13v18m8-21v24m8-15v6m8-10v14m8-18v22m8-25v28m8-19v10m8-13v16m8-20v24m8-16v8m8-10v12m8-9v6m8-3v0"/></svg></div>
                 <button class="tm-audio-button" type="button" onClick="{{ t.play }}" aria-label="{{ t.listenName }}" style="{{ t.playStyle }}">{{ t.playLabel }}</button>
                 <button class="tm-answer" type="button" onClick="{{ t.choose }}" style="{{ t.chooseStyle }}">{{ t.chooseLabel }}</button>
               </div>
@@ -703,9 +686,9 @@
     <div class="tm-shell-rail" style="{{ shRailStyle }}">
       <sc-if value="{{ isPlay }}" hint-placeholder-val="{{ false }}">
         <sc-if value="{{ shDrums }}" hint-placeholder-val="{{ false }}">
-          <div style="display:flex; align-items:baseline; justify-content:space-between; gap:6px; flex:none"><span style="font-size:18px; font-weight:800; line-height:1.1; min-width:0">{{ rhStatus }}</span><span style="font-family:'IBM Plex Mono',monospace; font-size:15px; color:#f4a582; font-variant-numeric:tabular-nums">{{ rhTime }}</span></div>
-          <div style="height:6px; background:#3a342b; border-radius:3px; overflow:hidden; flex:none"><div style="{{ rhTimerStyle }}"></div></div>
-          <div style="flex:1 1 auto; min-height:0; overflow:hidden; font-family:'IBM Plex Mono',monospace; font-size:11px; line-height:1.45; color:#a99d8b">{{ rhMobNote }}</div>
+          <div class="tm-rhythm-rail-status" style="display:flex; align-items:baseline; justify-content:space-between; gap:6px; flex:none"><span style="font-size:18px; font-weight:800; line-height:1.1; min-width:0">{{ rhStatus }}</span><span style="font-family:'IBM Plex Mono',monospace; font-size:15px; color:#f4a582; font-variant-numeric:tabular-nums">{{ rhTime }}</span></div>
+          <sc-if value="{{ rhTime }}"><div class="tm-rhythm-rail-timer" style="height:6px; background:#3a342b; border-radius:3px; overflow:hidden; flex:none"><div style="{{ rhTimerStyle }}"></div></div></sc-if>
+          <div class="tm-rhythm-rail-note" style="flex:1 1 auto; min-height:0; overflow:hidden; font-family:'IBM Plex Mono',monospace; font-size:11px; line-height:1.45; color:#a99d8b">{{ rhMobNote }}</div>
           <button type="button" onClick="{{ rhReplay }}" disabled="{{ rhNoAct }}" style="{{ shReplayStyle }}">{{ shReplayLabel }}</button>
           <button type="button" onClick="{{ rhCheck }}" disabled="{{ rhNoAct }}" style="{{ shDoneStyle }}">Готово</button>
         </sc-if>
@@ -778,9 +761,9 @@ class Component extends DCLogic {
   };
 
   META = {
-    eq: { title: 'УГАДАЙ ЧАСТОТУ', meta: '10 заданий · без таймера', rules: ['Послушай неизвестный тон и сравни его высоту с опорным тоном 440 Гц.', 'Выбери один из вариантов или укажи частоту на шкале. После трёх верных ответов подряд станет сложнее, после ошибки — проще.'] },
+    eq: { title: 'УГАДАЙ ЧАСТОТУ', meta: '8 заданий · без таймера', rules: ['Послушай неизвестный тон и сравни его высоту с опорным тоном 440 Гц.', 'Выбери один из вариантов или укажи частоту на шкале. После трёх верных ответов подряд станет сложнее, после ошибки — проще.'] },
     fake: { title: 'ЛИШНЯЯ НОТА', meta: '12 заданий · без таймера', rules: ['Слушай образец и варианты. Выбери звук, которого не было в образце.', 'Первые восемь заданий — с одним опорным звуком. Потом появятся два звука и трезвучие.'] },
-    rhythm: { title: 'РИТМ-БОМБА', meta: '6 раундов · ≈ 2–3 мин', rules: ['Сначала отсчёт, потом ритм. Он прозвучит дважды.', 'Сетка — один такт: четыре четверти по четыре шага. Счёт «1 e & a, 2 e & a…»: цифра — сильная доля, «&» — полусильная, «e» и «a» — слабые.', 'На компьютере шаги подписаны «четверть.часть»: 2.3 — третий шаг второй четверти. Подробнее — в памятке под сеткой.', 'После ритма есть 12 секунд, чтобы отметить удары. Пока ритм играет повторно, таймер стоит. Темп выбирай перед стартом.', 'Четвёртый рисунок — ритм-босс.'] },
+    rhythm: { title: 'РИТМ-БОМБА', meta: '5 ритмов · таймер только на «Гении»', rules: ['Сначала отсчёт, потом рисунок. Он прозвучит дважды. Каждый рисунок можно прослушать ещё раз.', 'Сетка — один такт 4/4: четыре доли, каждая делится на четыре шага. Отметь клетки, в которых слышишь удар.', 'На «Новичке» и «Мидле» времени сколько угодно. На «Гении» таймер ставится на паузу при повторном прослушивании. Пятый рисунок на «Гении» — босс.'] },
     kill: { title: 'НОТНЫЙ ТИР', meta: '60 сек на раунд', rules: ['Наборы нот идут один за другим без пауз.', 'Бей ноту, которая не подходит к аккорду или гамме.', 'Быстрый ответ — больше очков. Ошибка: −100, сброс серии и вторая попытка.', 'Каждое десятое задание открывает босса, таймер ждёт.'] },
     chord: { title: 'АККОРДОВЫЙ ЗАБЕГ', meta: '60 сек на раунд', rules: ['«Собери Dm» — отметь нужные звуки на клавиатуре.', 'Иногда наоборот: по нотам назови аккорд.', 'На раунд даётся 60 секунд. На ошибку есть одно исправление, потом звучат твой аккорд и правильный.', 'Сложность растёт каждые три задания. Каждое десятое задание открывает босса.'] },
     ab: { title: 'ПОСЛУШАЙ A ИЛИ B', meta: '6 вопросов · ≈ 90 сек', rules: ['Два коротких фрагмента, А и Б. Слушай сколько угодно.', 'Выбери тот, что подходит под условие.', 'После ответа — короткое объяснение.', 'Нужны наушники или нормальные колонки.'] },
@@ -853,12 +836,12 @@ class Component extends DCLogic {
       else picker?.removeAttribute('aria-describedby');
     }
     // Во время игры на телефоне страница под игровым экраном не прокручивается
-    const lock = this.state.pickOpen || (!!this.state.mob && !!this.state.shell);
+    const lock = this.state.pickOpen || !!this.state.shell;
     if (lock === !!this._locked) return;
     this._locked = lock;
     const de = document.documentElement, bd = document.body;
     de.style.overflow = lock ? 'hidden' : ''; bd.style.overflow = lock ? 'hidden' : ''; bd.style.overscrollBehavior = lock ? 'none' : '';
-    if (!lock && this.state.phase === 'over') requestAnimationFrame(() => { const el = document.getElementById('tm-main'); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 70 }); });
+    if (!lock && this.state.phase === 'over' && !this.state.shell) requestAnimationFrame(() => { const el = document.getElementById('tm-main'); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 70 }); });
   }
   componentWillUnmount() { window.removeEventListener('online', this._onOnline); window.removeEventListener('resize', this._onVp); window.removeEventListener('orientationchange', this._onVp); if (this._locked) { document.documentElement.style.overflow = ''; document.body.style.overflow = ''; document.body.style.overscrollBehavior = ''; } document.removeEventListener('visibilitychange', this._onVis); window.removeEventListener('pagehide', this._onVis); this.hardStop(); if (window.__tmGame === this) window.__tmGame = null; }
   hardStop(keepPhase) {
@@ -1066,10 +1049,7 @@ class Component extends DCLogic {
     if (TM_ARCADE.needsRotation(s) || (s.game === 'bass' ? !s.bassSelected : !s.difficulty)) return;
     this.ac();
     document.getElementById('tm-difficulty')?.close();
-    this.setState({pickOpen:false,shell:s.mob,rulesOpen:false,chordMode:'challenge'}, () => {
-      this.start();
-      if (!this.state.mob) requestAnimationFrame(() => this.scrollArcade());
-    });
+    this.setState({pickOpen:false,shell:true,rulesOpen:false,chordMode:'challenge'}, this.start);
   };
   openRules = () => this.setState({ rulesOpen: true });
   closeRules = () => { try { localStorage.setItem('tm_rules_' + this.state.game, '1'); } catch (e) {} this.setState({ rulesOpen: false }); };
@@ -1090,7 +1070,7 @@ class Component extends DCLogic {
     const shared = this._shared, drill = this._drill;
     const day = shared?.day || this.dateKey();
     const seed = g === 'daily' ? TM.hash('tm-daily-' + day) >>> 0 : shared?.seed ?? crypto.getRandomValues(new Uint32Array(1))[0];
-    const bpm = g === 'daily' ? 100 : this.state.bpm || 100;
+    const bpm = g === 'daily' ? 100 : g === 'rhythm' ? TM_ARCADE.RHYTHM_BPM[this.state.difficulty] || TM_ARCADE.RHYTHM_BPM.mid : this.state.bpm || 100;
     const mode = this.state.chordMode;
     this._round = {v:g === 'bass' ? 1 : 2,game:g,seed,mode,bpm,level:this.state.bassLevel || 0,difficulty:this.state.difficulty || 'mid',day};
     const adaptiveEq = g === 'eq' && !shared && !drill;
@@ -1362,12 +1342,16 @@ class Component extends DCLogic {
     }
     ui(() => { this.patchRh({ pos: -1 }); this._replaying = false; if (done) done(); }, t0 + off + reps * 16 * step);
   }
+  rhHasTimer() {
+    const s = this.state;
+    return s.chordMode === 'challenge' && (s.game === 'daily' || (s.game === 'rhythm' && s.difficulty === 'hard'));
+  }
   rhInput(keepMood) {
     this.patchRh({ sub: 'input' });
     if (!keepMood) this.say('idle', ['Твой ход. Отметь удары.']);
     this._t0 = performance.now();
     clearInterval(this._ri);
-    if (this.state.chordMode === 'practice') return;
+    if (!this.rhHasTimer()) return;
     this._ri = setInterval(() => {
       const rh = this.state.rh;
       if (!rh || rh.sub !== 'input') return clearInterval(this._ri);
@@ -1430,9 +1414,9 @@ class Component extends DCLogic {
     const next = () => {
       if (daily) return this.advance();
       const round = this.state.round + 1;
-      if (round >= 6) return this.finish();
+      if (round >= TM_ARCADE.RHYTHM_ROUNDS) return this.finish();
       if (this._drill) return this.finish();
-      this.setState({ round }, () => this.rhRound(round === 3));
+      this.setState({ round }, () => this.rhRound(round === TM_ARCADE.RHYTHM_ROUNDS - 1 && s.difficulty === 'hard'));
     };
     if (!rh.fix) return this.later(next, 2100);
     const mine = rh.input.slice(), target = rh.target.slice();
@@ -1688,11 +1672,12 @@ class Component extends DCLogic {
   buildAB() {
     const all = this.abTypes();
     const indices = this.state.difficulty==='easy' ? [0,1,4] : this.state.difficulty==='hard' ? [2,3,5] : null;
-    const variants = indices ? [...indices,...indices].map(i=>all[i]) : all;
-    const list = TM.shuffle(this.r, variants).map((fn) => {
-      const q = fn(Math.floor(this.r() * 8) - 3);
+    const order = indices ? [...indices,...indices] : all.map((_,i)=>i);
+    const theory = ['consonance','bass','cadences','syncopation','major-minor','tonality'];
+    const list = TM.shuffle(this.r, order).map((idx) => {
+      const q = all[idx](Math.floor(this.r() * 8) - 3);
       const yesA = this.r() < 0.5, c = yesA ? 'A' : 'B';
-      return { q: q.q, A: yesA ? q.yes : q.no, B: yesA ? q.no : q.yes, correct: c, explain: q.explain(yesA ? 'А' : 'Б') };
+      return { q: q.q, theory: theory[idx], A: yesA ? q.yes : q.no, B: yesA ? q.no : q.yes, correct: c, explain: q.explain(yesA ? 'А' : 'Б') };
     });
     return { list, i: 0 };
   }
@@ -1740,7 +1725,7 @@ class Component extends DCLogic {
     this.stopAll();
     const s = this.state, g = s.game;
     const best = { ...s.best };
-    const ranked = s.chordMode === 'challenge' && !this._drill && (g !== 'eq' || !s.eqAdaptive) && (g === 'bass' || s.difficulty === 'mid') && (g !== 'daily' || this._round.day === this.dateKey());
+    const ranked = s.chordMode === 'challenge' && !this._drill && g !== 'eq' && (g === 'bass' || s.difficulty === 'mid') && (g !== 'daily' || this._round.day === this.dateKey());
     const isBest = ranked && s.score > 0 && s.score > (best[g] || 0);
     if (isBest) { best[g] = s.score; localStorage.setItem('tm_best_' + g, String(s.score)); }
     const extra = {};
@@ -1778,7 +1763,7 @@ class Component extends DCLogic {
     const showBuild = play && !s.boss && g === 'chord' && !!task && task.type === 'build';
     const showAB = play && g === 'ab' && !!s.ab;
     // mp — старая встроенная мобильная раскладка больше не используется: на телефоне игры живут в оболочке (sh)
-    const mob = !!s.mob, land = !!s.land, mp = false, sh = mob && !!s.shell;
+    const mob = !!s.mob, land = !mob || !!s.land, mp = false, sh = !!s.shell;
     const showBass = play && g === 'bass' && !!s.bass && !!this._lv;
     const bossActive = !!s.boss || (isRh && s.rh.boss);
 
@@ -1816,7 +1801,7 @@ class Component extends DCLogic {
     if (this.timed()) { progLabel = 'ВРЕМЯ'; progValue = s.time.toFixed(1); progPct = (s.time / 60) * 100; }
     else if (g === 'chord' || g === 'kill') { progLabel = 'ТРЕНИРОВКА'; progValue = Math.min(12,s.total+1) + '/12'; progPct = 100; }
     else if (g === 'fake') { progValue = Math.min(s.total + 1, 12) + '/12'; progPct = (s.total / 12) * 100; }
-    else if (g === 'rhythm') { progLabel = 'РАУНД'; progValue = s.round + 1 + '/6'; progPct = (s.round / 6) * 100; }
+    else if (g === 'rhythm') { progLabel = 'РАУНД'; progValue = (s.round + 1) + '/' + TM_ARCADE.RHYTHM_ROUNDS; progPct = (s.round / TM_ARCADE.RHYTHM_ROUNDS) * 100; }
     else if (g === 'ab' && s.ab) { progLabel = 'ВОПРОС'; progValue = s.ab.i + 1 + '/' + s.ab.list.length; progPct = (s.ab.i / 6) * 100; }
     else if (g === 'bass' && showBass) { const n = this._lv.rounds.length; progLabel = 'РАУНД'; progValue = s.bass.ri + 1 + '/' + n; progPct = ((s.bass.ri + (s.bass.first ? 1 : 0)) / n) * 100; }
     else if (g === 'daily' && s.dq) { progValue = s.di + 1 + '/' + s.dq.length; progPct = (s.di / s.dq.length) * 100; }
@@ -1890,7 +1875,7 @@ class Component extends DCLogic {
       rackNode('div', 'tm-rseq__top',
         rackNode('span', 'tm-rseq__brand', 'DRUM RACK'),
         rackNode('span', 'tm-rseq__mode', rackTransport),
-        rackNode('span', 'tm-rseq__info', (s.bpm || 100) + ' BPM · 4/4 · 1/16')),
+        rackNode('span', 'tm-rseq__info', '4/4 · 1/16')),
       rackNode('div', 'tm-rseq__lane', rackNode('span', 'tm-rseq__voice', '01'), rackNode('span','tm-rseq__source',rackEn ? 'PERCUSSION' : 'ПЕРКУССИЯ'),rackNode('span','tm-rseq__bar',rackEn ? '1 BAR / 16 STEPS' : '1 ТАКТ / 16 ШАГОВ')),
       h('div', {className:'tm-rseq__quarters', role:'group', 'aria-label':rackEn ? 'Four beats' : 'Четыре четверти'},
         Array.from({length:4}, (_, beat) => h('div',{className:'tm-rseq__beat' + (rh.count === beat+1 ? ' is-count' : ''),key:beat},
@@ -1972,7 +1957,7 @@ class Component extends DCLogic {
     }) : [];
     const SHORT = {
       fake: 'Слушай образец и найди лишний звук. 12 заданий.',
-      rhythm: 'Услышь ритм и отметь удары на сетке. 6 раундов.',
+      rhythm: 'Услышь ритм и отметь удары на сетке. 5 рисунков.',
       kill: 'Скоростная «Лишняя нота»: 60 секунд, чем быстрее ответ, тем больше очков.',
       chord: 'Собирай аккорды на клавиатуре и узнавай их по нотам.',
       ab: 'Послушай два фрагмента и выбери тот, что подходит под условие.',
@@ -1980,7 +1965,7 @@ class Component extends DCLogic {
       daily: 'Один набор на всех: ноты, ритмы и гармония. ТОП-3 дня.',
     };
     let canFull = false;
-    try { canFull = sh && !document.fullscreenElement && !!document.documentElement.requestFullscreen; } catch (e) {}
+    try { canFull = sh && mob && !document.fullscreenElement && !!document.documentElement.requestFullscreen; } catch (e) {}
 
     // daily board
     const isDailyOver = s.phase === 'over' && !!this._lb;
@@ -2048,7 +2033,7 @@ class Component extends DCLogic {
       showRank: s.tab === 'rank', showList: s.tab !== 'rank', rankCards,
       // страница: на телефоне арена внутри страницы скрыта — игра открывается в оболочке
       stageCls: 'tm-desktop-stage',
-      stageStyle: mob || s.phase === 'intro' ? { display: 'none' } : { position: 'relative', display: 'flex', flexWrap: 'wrap', gap: 'clamp(16px,2.4vw,28px)', padding: 'clamp(14px,2.4vw,28px) clamp(14px,2.4vw,28px) 44px', background: '#26221c', border: '1px solid #3a342b', borderRadius: 8 },
+      stageStyle: sh || s.phase === 'intro' ? { display: 'none' } : { position: 'relative', display: 'flex', flexWrap: 'wrap', gap: 'clamp(16px,2.4vw,28px)', padding: 'clamp(14px,2.4vw,28px) clamp(14px,2.4vw,28px) 44px', background: '#26221c', border: '1px solid #3a342b', borderRadius: 8 },
       sideStyle: { flex: '1 1 230px', maxWidth: '100%', display: 'flex', flexWrap: 'wrap', gap: 14, alignContent: 'flex-start' },
       catStyle: { flex: '1 1 150px', maxWidth: 230, aspectRatio: '444/750', background: '#fcf7f1', borderRadius: 6, overflow: 'hidden' },
       hudStyle: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 },
@@ -2060,7 +2045,7 @@ class Component extends DCLogic {
       pianoStyle: { position: 'relative', width: '100%', maxWidth: 760, height: 'clamp(140px,22vw,200px)', userSelect: 'none' },
       mobOpen: false, openShell: this.openShell,
       // мобильная landscape-оболочка (общая для всех игр)
-      shellClass: 'tm-shell' + (radioStage ? ' tm-shell-radio' : '') + (land ? '' : ' tm-shell-portrait') + (isRh && land ? ' tm-shell-rhythm' : showBass && land ? ' tm-shell-bass' : ''),
+      shellClass: 'tm-shell' + (play ? ' tm-shell-playing' : '') + (g === 'ab' ? ' tm-shell-ab' : '') + (!mob ? ' tm-shell-desktop' : '') + (radioStage ? ' tm-shell-radio' : '') + (land ? '' : ' tm-shell-portrait') + (isRh && land ? ' tm-shell-rhythm' : showBass && land ? ' tm-shell-bass' : ''),
       shellOn: sh && (!needsRotation || !play), portraitResult:sh && needsRotation && !play,
       resultsRotate:TM_ARCADE.t('Для следующего раунда поверни телефон горизонтально.','Turn your phone sideways for the next round.'), rulesOpen: sh && land && !!s.rulesOpen, canFull,
       closeShell: this.closeShell, openRules: this.openRules, closeRules: this.closeRules, goFull: this.goFull,
@@ -2123,11 +2108,11 @@ class Component extends DCLogic {
       showBuild, buildHint, showPiano, whiteKeys, blackKeys,
       showBuildActions: showBuild && (practice || s.buildRetry) && !fb,
       checkBuild: () => this.checkBuild(), clearBuild: () => this.setState({ sel: [] }),
-      showRhythm: isRh && !sh, rhBoss: isRh && rh.boss, rhStatus, rhTime: isRh && s.chordMode !== 'practice' && rh.sub === 'input' ? rh.t.toFixed(1) + ' с' : '',
+      showRhythm: isRh && !sh, rhBoss: isRh && rh.boss, rhStatus, rhTime: isRh && this.rhHasTimer() && rh.sub === 'input' ? rh.t.toFixed(1) + ' с' : '',
       rhTimerStyle: { height: '100%', width: rhPct + '%', background: rhPct < 30 && rh && rh.sub === 'input' ? '#e8806a' : '#f4a582', borderRadius: 4, transition: 'width .1s linear' },
       rhFixNote: isRh && rh.fix && rh.sub === 'input' ? 'Пунктир — сюда нужен удар, красным — лишний удар. За исправление половина очков.' : '',
       rhRack, rhCanAct: isRh && rh.sub === 'input', rhCheck: this.rhCheck, rhReplay: this.rhReplay,
-      rhReplayLabel: mp ? (s.replaying ? '♪ Играет…' : '↻ Послушать') : s.replaying ? '♪ Играет… таймер на паузе' : 'Послушать ещё раз',
+      rhReplayLabel: mp ? (s.replaying ? '♪ Играет…' : '↻ Послушать') : s.replaying ? (this.rhHasTimer() ? '♪ Играет… таймер на паузе' : '♪ Играет…') : 'Послушать ещё раз',
       rhReplayStyle: { padding: '13px 24px', background: s.replaying ? '#fcf7f1' : 'transparent', color: s.replaying ? '#1e1b16' : '#fcf7f1', border: '1px solid ' + (s.replaying ? '#fcf7f1' : '#4a4238'), borderRadius: 100, fontSize: 16, cursor: s.replaying ? 'default' : 'pointer' },
       bpmLocked:g==='daily'||(play && !practice), bpm: s.bpm || 100, bpmUp: () => this.setBpm(5), bpmDown: () => this.setBpm(-5), isRhythmGame: g === 'rhythm',
       showAB, abQ: showAB ? s.ab.list[s.ab.i].q : '', abTiles, showAbNext: showAB && !!s.abPicked, abNext: this.abNext,
