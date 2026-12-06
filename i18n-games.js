@@ -228,3 +228,9 @@ Object.assign(window.TM_DICT ||= {}, {
   'Сетка — один такт 4/4: четыре доли, каждая делится на четыре шага. Отметь клетки, в которых слышишь удар.':'The grid is a bar of 4/4: four beats, each split into four steps. Mark the steps where you hear a hit.',
   'На «Новичке» и «Мидле» времени сколько угодно. На «Гении» таймер ставится на паузу при повторном прослушивании. Пятый рисунок на «Гении» — босс.':'Beginner and Intermediate are untimed. On Expert, replay pauses the timer, and pattern five is the boss.'
 });
+
+Object.assign(window.TM_DICT ||= {}, {
+  'Выбор засчитывается только после нажатия «Далее».':'Your choice is submitted when you press Next.',
+  'В каждом раунде восемь заданий. Образцы постепенно усложняются.':'There are eight questions in this round. The examples get gradually harder.',
+  'Слушай образец и найди лишний звук. 8 заданий.':'Listen to the example and find the odd sound. 8 questions.'
+});

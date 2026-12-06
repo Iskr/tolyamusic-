@@ -190,8 +190,8 @@
       }
       if (opts.length < 4) continue;
       return {
-        type: 'pick', kind: 'Аккорд', label: notes.map(name).join(' – '), question: 'Какой это аккорд?', wide: true,
-        options: shuffle(r, opts).map((o) => ({ name: chordSym(o.root, o.q), pcs: chordNotes(o.root, o.q).map(pc), correct: setEq(pcSet(chordNotes(o.root, o.q)), target) })),
+        type: 'pick', kind: 'Аккорд', quality:q, label: notes.map(name).join(' – '), question: 'Какой это аккорд?', wide: true,
+        options: shuffle(r, opts).map((o) => ({ name: chordSym(o.root, o.q), quality:o.q, pcs: chordNotes(o.root, o.q).map(pc), correct: setEq(pcSet(chordNotes(o.root, o.q)), target) })),
         play: notes.map(pc),
         explain: chordSym(root, q) + ' — ' + CHORDS[q].ru + ': ' + CHORDS[q].ivs.map((iv) => IV[iv][1]).join('–') + ' полутонов',
         level,
@@ -212,7 +212,7 @@
       const sym = chordSym(root, q);
       if (sym === prevSym) continue;
       return {
-        type: 'build', kind: 'Аккорд', label: sym, sub: CHORDS[q].ru, question: 'Собери ' + sym,
+        type: 'build', kind: 'Аккорд', quality:q, label: sym, sub: CHORDS[q].ru, question: 'Собери ' + sym,
         target: [...pcSet(notes)], notes: notes.map(name),
         explain: sym + ' = ' + notes.map(name).join(' – ') + ' · формула ' + CHORDS[q].ivs.map((iv) => IV[iv][1]).join('–'),
         level,
