@@ -323,15 +323,42 @@ window.TM_ARCADE = (() => {
       summary:attempts.length ? ['С первой попытки: '+good+' / '+attempts.length,'First try: '+good+' / '+attempts.length] : null};
   }
   function line(pair) { return Array.isArray(pair) ? t(...pair) : pair; }
-  function patchPanel(g,feedback,details) {
+  // Next steps are a new exercise, not a prescription to study material already handled well.
+  const cleanNext = {
+    ab: ['chord','Аккордовый забег','Chord Rush','Ты различил все пары с первой попытки. Теперь собери созвучие сам: найди на клавиатуре ноты нужного аккорда.','You picked the right clip in every pair on the first try. Now build the sound yourself by finding the chord tones on the keyboard.'],
+    eq: ['fake','Лишняя нота','Odd Note','Все частоты с первой попытки! Теперь послушай несколько музыкальных нот и найди ту, которой не было в образце.','Every frequency on the first try! Now listen to musical notes and find the one that wasn’t in the example.'],
+    fake: ['ab','Послушай A или B','Listen: A or B','Ни одна лишняя нота не спряталась. Теперь попробуй сравнить уже не отдельные ноты, а целые музыкальные фразы.','Not one odd note got past you. Now try comparing whole musical clips, not just individual pitches.'],
+    rhythm: ['bass','Собери бас','Build the Bass','Все рисунки совпали с первой попытки! Теперь придумай свой ритм для баса и послушай, как он ложится на бочку.','Every pattern matched on the first try! Now make up a bass rhythm and hear how it fits the kick.'],
+    bass: ['rhythm','Ритм-бомба','Rhythm Bomb','Оба басовых рисунка получили высшую оценку с первой проверки. Теперь развернём задачу: поймай чужой ритм на слух и повтори его на сетке.','Both bass patterns earned the top verdict on their first check. Now flip the task: hear a rhythm and reproduce it on the grid.'],
+    chord: ['kill','Нотный тир','Note Shoot','Ты справился без промахов. Теперь не собирай аккорд, а найди ноту, которая в него или в гамму не входит.','You got through without a miss. Now instead of building a chord, find the note that doesn’t belong in the chord or scale.'],
+    kill: ['chord','Аккордовый забег','Chord Rush','Ни одного промаха. Теперь задача наоборот: не исключай лишнюю ноту, а собери все нужные ноты аккорда.','Not a single miss. Now reverse the task: instead of ruling out the odd note, build a chord from all the notes it needs.'],
+    daily: ['ab','Послушай A или B','Listen: A or B','Все восемь заданий с первой попытки! Теперь сравни готовые музыкальные фразы: в них слух, гармония и ритм работают вместе.','All eight tasks on the first try! Now compare musical clips where your ear, harmony and rhythm skills work together.']
+  };
+  function nextAfterCleanRound(g,errors) {
+    const s=g.state;
+    const next=cleanNext[s.game];
+    if (!next || g._drill || errors.length || !s.total || s.right!==s.total) return null;
+    const counts={
+      ab:s.ab?.list?.length || 6, eq:s.eqCount, fake:ODD_ROUNDS, rhythm:RHYTHM_ROUNDS,
+      bass:g._lv?.rounds?.length, daily:window.TM_DAILY?.COUNT,
+      chord:s.chordMode==='practice'?12:undefined, kill:s.chordMode==='practice'?12:undefined
+    };
+    const timed=['kill','chord'].includes(s.game) && s.chordMode==='challenge';
+    if (timed ? (s.time!==0 || s.total<2) : s.total!==counts[s.game]) return null;
+    if ([...(g._moreAttempts?.values()||[]),...(g._chordAttempts?.values()||[])].some(a=>a.ok===false) ||
+      (g._rhythmAttempts||[]).some(a=>a && a.target.some((v,i)=>v!==a.input[i]))) return null;
+    return next;
+  }
+  function patchPanel(g,feedback,details,next) {
     const s=g.state, lang=t('ru','en');
     const chapter=feedback.chapter || 'notes';
     const url=theoryURL(chapter);
     const label=line(theoryLabels[chapter]||theoryLabels.notes);
     const play = ()=>g.selectGame(s.game);
+    const [nextGame,nextRU,nextEN,successRU,successEN] = next || [];
     const chat=resultLink('https://t.me/TolyaMusic808',t('Написать мне в Telegram','Message me on Telegram'),'chat');
     const points = Number.isFinite(s.score) ? s.score.toLocaleString(lang==='ru'?'ru-RU':'en-US') : null;
-    return h('section',{className:'tm-lesson tm-radio-result tm-unified-result','aria-label':t('Разбор от Патча','Review with Patch')},
+    return h('section',{className:'tm-lesson tm-radio-result tm-unified-result','data-clean-round':next ? 'true' : undefined,'aria-label':t('Разбор от Патча','Review with Patch')},
       h('div',{className:'tm-unified-result-top'},
         h('div',{className:'tm-unified-result-message'},
           h('div',{className:'tm-radio-result-head tm-unified-result-head'},
@@ -339,12 +366,17 @@ window.TM_ARCADE = (() => {
             h('div',null,
               h('div',{className:'tm-unified-result-kicker'},t('Патч · разбор раунда','Patch · round review')),
               h('p',{className:'tm-radio-result-count'},line(feedback.summary) || '',points!=null ? (feedback.summary ? ' · ' : '')+points+t(' очков',' points') : ''),
-              h('h2',{tabIndex:-1},line(feedback.praise)))),
-          feedback.observation && h('p',{className:'tm-unified-observation'},line(feedback.observation)),
-          h('p',{className:'tm-unified-recommendation'},line(feedback.recommendation),' ',
-            t('Загляни в раздел «','Try the section “'),h('a',{className:'tm-unified-theory',href:url.href},label),t('».','”.'))),
+              h('h2',{tabIndex:-1},next ? t('Отличный раунд!','Great round!') : line(feedback.praise)))),
+          !next && feedback.observation && h('p',{className:'tm-unified-observation'},line(feedback.observation)),
+          next ? h(React.Fragment,null,
+            h('p',{className:'tm-unified-recommendation'},t(successRU,successEN)),
+            h('p',{className:'tm-unified-refresher'},t('Если захочешь освежить теорию: ','Optional refresher: '),
+              h('a',{className:'tm-unified-theory',href:url.href},label),'.')) :
+            h('p',{className:'tm-unified-recommendation'},line(feedback.recommendation),' ',
+              t('Загляни в раздел «','Try the section “'),h('a',{className:'tm-unified-theory',href:url.href},label),t('».','”.'))),
         h('aside',{className:'tm-radio-result-actions tm-unified-result-actions','aria-label':t('Что дальше','What next')},
-          btn(t('Сыграть ещё раз','Play again'),play,{className:'tm-unified-replay tm-result-primary'}),
+          next && btn(t('Играть: ','Play: ')+t(nextRU,nextEN),()=>g.selectGame(nextGame),{className:'tm-result-primary','data-next-game':nextGame}),
+          btn(t('Сыграть ещё раз','Play again'),play,{className:'tm-unified-replay'+(next?'':' tm-result-primary')}),
           chat,
           s.game==='bass' && s.bass?.sum && g._lv && g._lv.i+1 < (window.TM_BASS?.LEVELS.length||0) && !needsRotation(s) ?
             btn(t('Следующий уровень','Next level'),()=>g.setState({bassLevel:g._lv.i+1},g.start)) : null,
@@ -371,7 +403,7 @@ window.TM_ARCADE = (() => {
       praise:['Раунд закончен.','Round complete.'],
       observation:null, recommendation:['Можешь попробовать короткое упражнение перед следующим раундом.','Try a short exercise before your next round.'],
       chapter:theoryFor(unique[0],s.game)
-    },detailRows);
+    },detailRows,nextAfterCleanRound(g,unique));
   }
   const theoryLabels = {
     'eq-low':eqProfiles[0].label,'eq-mid':eqProfiles[1].label,'eq-high':eqProfiles[2].label,'eq-basics':['Частота и октавы','Frequency and octaves'],

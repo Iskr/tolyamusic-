@@ -14,14 +14,15 @@
 <script src="./note-shoot-flow.js?v=20261206.4"></script>
 <script src="./patch-stage.js?v=20261206.4"></script>
 <script src="./daily-flow.js?v=20261206.1"></script>
-<script src="./arcade.js?v=20261206.5"></script>
+<script src="./arcade.js?v=20261206.6"></script>
 <script src="./support.js"></script>
-<link rel="stylesheet" href="./site.css?v=nav1">
-<link rel="stylesheet" href="./game-flow.css?v=20261206.5">
+<link rel="stylesheet" href="./site.css?v=nav2">
+<link rel="stylesheet" href="./game-flow.css?v=20261206.6">
 <link rel="stylesheet" href="./odd-flow.css?v=20261206.4">
 <link rel="stylesheet" href="./note-shoot-flow.css?v=20261206.4">
 <link rel="stylesheet" href="./patch-stage.css?v=20261206.4">
 <link rel="stylesheet" href="./daily-flow.css?v=20261206.1">
+<link rel="stylesheet" href="./game-transition.css?v=20261206.1">
 <script defer src="./i18n-games.js?v=20261206.4"></script>
 <script defer src="./i18n.js?v=nav1"></script>
   <link rel="stylesheet" href="./rhythm-fuse.css?v=20261206.1">
@@ -429,7 +430,7 @@
                   <sc-for list="{{ abTiles }}" as="t" hint-placeholder-count="2">
                     <div class="tm-ab-deck" style="{{ t.style }}">
                       <div class="tm-ab-display"><strong>{{ t.letter }}</strong><svg viewBox="0 0 124 34" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M3 17v0m8-4v8m8-13v18m8-21v24m8-15v6m8-10v14m8-18v22m8-25v28m8-19v10m8-13v16m8-20v24m8-16v8m8-10v12m8-9v6m8-3v0"/></svg></div>
-                      <button class="tm-audio-button" type="button" onClick="{{ t.play }}" aria-label="{{ t.listenName }}" style="{{ t.playStyle }}">{{ t.playLabel }}</button>
+                      <button class="tm-audio-button" type="button" onClick="{{ t.play }}" disabled="{{ t.lock }}" aria-label="{{ t.listenName }}" style="{{ t.playStyle }}">{{ t.playLabel }}</button>
                       <button class="tm-answer" type="button" onClick="{{ t.choose }}" style="{{ t.chooseStyle }}">{{ t.chooseLabel }}</button>
                     </div>
                   </sc-for>
@@ -441,9 +442,6 @@
               <div style="padding:14px 18px; border:1px solid #4a4238; border-radius:6px; font-size:16px; line-height:1.5; color:#e8ddcc; max-width:680px">{{ explain }}</div>
             </sc-if>
 
-            <sc-if value="{{ showAbNext }}" hint-placeholder-val="{{ false }}">
-              <button type="button" onClick="{{ abNext }}" style="align-self:flex-start; padding:13px 30px; background:#f4a582; color:#1e1b16; border:none; border-radius:100px; font-size:16px; font-weight:600; cursor:pointer" style-hover="background:#fcf7f1">Дальше →</button>
-            </sc-if>
           </div>
         </sc-if>
 
@@ -530,21 +528,32 @@
   </div>
 </footer>
 
-<sc-if value="{{ pickOpen }}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{ showRotationIntro }}" hint-placeholder-val="{{ false }}">
+  <dialog id="tm-rotate-intro" class="tm-rotation tm-rotate-intro" aria-labelledby="tm-rotate-intro-title" aria-describedby="tm-rotate-intro-help">
+    <article class="tm-rotation-panel tm-rotate-intro-panel">
+      <button class="tm-rotate-intro-close" type="button" onClick="{{ closePicker }}" aria-label="{{ rotationExit }}">×</button>
+      <span class="tm-rotation-tag">{{ gameTitle }}</span>
+      {{ rotateDiagram }}
+      <h2 id="tm-rotate-intro-title">{{ rotateIntroTitle }}</h2>
+      <p id="tm-rotate-intro-help">{{ rotateIntroHelp }}</p>
+      <sc-if value="{{ rotateCanContinue }}">
+        <button type="button" class="tm-rotate-intro-skip" onClick="{{ keepPortrait }}">{{ rotateSkipLabel }}</button>
+      </sc-if>
+    </article>
+  </dialog>
+</sc-if>
+
+<sc-if value="{{ showDifficultyPicker }}" hint-placeholder-val="{{ false }}">
   <dialog id="tm-difficulty" class="tm-difficulty" aria-labelledby="tm-difficulty-title">
     <article class="{{ pickerLayoutClass }}">
       <header class="tm-difficulty-head">
         <div><div class="tm-difficulty-game">{{ gameTitle }}</div><h2 id="tm-difficulty-title">{{ pickerTitle }}</h2></div>
         <button type="button" class="tm-difficulty-close" onClick="{{ closePicker }}" aria-label="Закрыть выбор сложности">×</button>
       </header>
-      <sc-if value="{{ pickerRadioPortrait }}">
-        <p id="tm-picker-instructions" class="tm-difficulty-note tm-picker-instructions tm-picker-portrait-note"><strong>{{ pickerRotationTitle }}</strong> {{ pickerRotationDetail }}</p>
-      </sc-if>
       <aside class="tm-difficulty-cat" aria-hidden="true">
         <x-import component-from-global-scope="tolya-cat" from="./mascot.js?v=20261203.2" mood="idle" hint-size="100%,100%" style="display:block;width:100%;height:100%"></x-import>
       </aside>
       <div class="tm-difficulty-main">
-        <sc-if value="{{ pickerOnPhone }}"><p id="tm-picker-instructions" class="tm-difficulty-note tm-picker-instructions">{{ pickerInstruction }}</p></sc-if>
         {{ setupPanel }}
         <sc-if value="{{ isBass }}" hint-placeholder-val="{{ false }}">
           <div class="tm-difficulty-options tm-difficulty-bass">
@@ -634,13 +643,14 @@
         </sc-if>
         {{ extraPlay }}
         <sc-if value="{{ showAB }}" hint-placeholder-val="{{ false }}">
-          <h3 class="tm-ab-question">{{ abQ }}</h3>
+          <h3 class="tm-ab-question" tabindex="-1">{{ abQ }}</h3>
+          {{ abReaction }}
           <div class="tm-ab-decks tm-ab-with-patch" data-listening="{{ abListening }}">
             <sc-for list="{{ abTiles }}" as="t" hint-placeholder-count="2">
               <div class="tm-ab-deck" data-state="{{ t.state }}" data-playing="{{ t.playing }}" style="{{ t.shStyle }}">
                 <div class="tm-ab-display"><strong>{{ t.letter }}</strong><svg viewBox="0 0 124 34" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M3 17v0m8-4v8m8-13v18m8-21v24m8-15v6m8-10v14m8-18v22m8-25v28m8-19v10m8-13v16m8-20v24m8-16v8m8-10v12m8-9v6m8-3v0"/></svg></div>
-                <button class="tm-audio-button" type="button" onClick="{{ t.play }}" aria-label="{{ t.listenName }}" style="{{ t.playStyle }}">{{ t.playLabel }}</button>
-                <button class="tm-answer" type="button" onClick="{{ t.choose }}" style="{{ t.chooseStyle }}">{{ t.chooseLabel }}</button>
+                <button class="tm-audio-button" type="button" onClick="{{ t.play }}" disabled="{{ t.lock }}" aria-label="{{ t.listenName }}" style="{{ t.playStyle }}">{{ t.playLabel }}</button>
+                <button class="tm-answer" type="button" onClick="{{ t.choose }}" disabled="{{ t.lock }}" style="{{ t.chooseStyle }}">{{ t.chooseLabel }}</button>
               </div>
             </sc-for>
             <div class="tm-ab-patch" aria-hidden="true"><img src="./img/patch-stage-listen.webp" alt="" style="object-fit:contain"/></div>
@@ -721,9 +731,6 @@
         <sc-if value="{{ showBuildActions }}" hint-placeholder-val="{{ false }}">
           <button class="tm-light-primary" type="button" onClick="{{ checkBuild }}" style="flex:none; min-height:48px; border-radius:100px; background:#f4a582; color:#1e1b16; border:none; font-size:16px; font-weight:800; cursor:pointer">Проверить</button>
           <button type="button" onClick="{{ clearBuild }}" style="flex:none; min-height:44px; border-radius:100px; background:transparent; color:#fcf7f1; border:1px solid #4a4238; font-size:15px; cursor:pointer">Сбросить</button>
-        </sc-if>
-        <sc-if value="{{ showAbNext }}" hint-placeholder-val="{{ false }}">
-          <button class="tm-light-primary" type="button" onClick="{{ abNext }}" style="flex:none; min-height:48px; border-radius:100px; background:#f4a582; color:#1e1b16; border:none; font-size:16px; font-weight:800; cursor:pointer">Дальше →</button>
         </sc-if>
         <sc-if value="{{ showBass }}" hint-placeholder-val="{{ false }}">
           <div class="tm-bass-feedback" style="{{ bgFbStyle }}">
@@ -855,16 +862,12 @@ class Component extends DCLogic {
       main?.querySelector('.tm-unified-result h2')?.focus({preventScroll:true});
     });
     // The modal hides the live arena from focus without resetting its state.
-    const pauseDialog = document.getElementById('tm-pause');
+    const pauseDialog = this.gameDialog('tm-pause');
     if (pauseDialog && !pauseDialog.open) {
       pauseDialog.oncancel = e => e.preventDefault();
       pauseDialog.showModal();
     }
-    if (this.state.pickOpen) {
-      const picker = document.getElementById('tm-difficulty');
-      if (picker?.querySelector('#tm-picker-instructions')) picker.setAttribute('aria-describedby', 'tm-picker-instructions');
-      else picker?.removeAttribute('aria-describedby');
-    }
+    if (this.state.pickOpen) this.showPicker();
     // Во время игры на телефоне страница под игровым экраном не прокручивается
     const lock = this.state.pickOpen || !!this.state.shell;
     if (lock === !!this._locked) return;
@@ -1034,14 +1037,23 @@ class Component extends DCLogic {
   }
 
   // ---------- flow ----------
+  gameDialog(id) { return document.querySelector('dialog#'+id+':not(x-dc *)'); }
+  rotationIntro(s = this.state) { return s.pickOpen && s.mob && !s.land && !s.rotationIntroSeen; }
   showPicker = () => {
-    const dlg = document.getElementById('tm-difficulty');
+    const id = this.rotationIntro() ? 'tm-rotate-intro' : 'tm-difficulty';
+    const dlg = this.gameDialog(id);
     if (!dlg) return;
     dlg.oncancel = e => { e.preventDefault(); this.closePicker(); };
     if (!dlg.open) dlg.showModal();
   };
+  keepPortrait = () => {
+    if (this.state.game !== 'eq') return;
+    this.gameDialog('tm-rotate-intro')?.close();
+    this.setState({rotationIntroSeen:true},this.showPicker);
+  };
   closePicker = () => {
-    document.getElementById('tm-difficulty')?.close();
+    this.gameDialog('tm-difficulty')?.close();
+    this.gameDialog('tm-rotate-intro')?.close();
     this._shared = null;
     const url = new URL(location.href);
     ['game','v','seed','mode','difficulty','bpm','level','day'].forEach(k => url.searchParams.delete(k));
@@ -1053,7 +1065,7 @@ class Component extends DCLogic {
     this.stopAll();
     this._shared = null; this._drill = null;
     history.replaceState(null, '', TM_ARCADE.direct(id));
-    this.setState({game:id,phase:'intro',pickOpen:true,boss:null,task:null,rh:null,ab:null,fb:null,playing:null,
+    this.setState({game:id,phase:'intro',pickOpen:true,rotationIntroSeen:false,boss:null,task:null,rh:null,ab:null,fb:null,playing:null,
       bass:null,shell:false,rulesOpen:false,chordMode:'challenge',difficulty:null,bassSelected:false,oldEqLink:false,demoStage:null},this.showPicker);
   }
   openShell = () => this.selectGame(this.state.game);
@@ -1078,7 +1090,7 @@ class Component extends DCLogic {
     const s = this.state;
     if (TM_ARCADE.needsRotation(s) || (s.game === 'bass' ? !s.bassSelected : !s.difficulty)) return;
     this.ac();
-    document.getElementById('tm-difficulty')?.close();
+    this.gameDialog('tm-difficulty')?.close();
     this.setState({pickOpen:false,shell:true,rulesOpen:false,chordMode:'challenge'}, this.start);
   };
   openRules = () => this.setState({ rulesOpen: true });
@@ -1107,7 +1119,7 @@ class Component extends DCLogic {
     this._roundLink = drill || adaptiveEq ? null : TM_ARCADE.roundUrl(this._round);
     this.r = TM.rng(seed);
     this._misses = []; this._rhythmAttempts = []; this._chordAttempts = new Map(); this._moreAttempts = new Map(); this._taskIndex = 0; this._bossIndex = 0;
-    const base = { shareNote:'', bpm, abRetried:false, eqIndex:0, eqAnswer:null, eqChoice:null,  eqDry:false, eqPlaying:null, demoStage:null, demoPads:0, phase: 'play', score: 0, combo: 0, maxCombo: 0, level: 1, streak: 0, right: 0, total: 0, task: null, fb: null, sel: [], marks: null, round: 0, boss: null, bossFb: null, rh: null, ab: null, abPicked: null, playing: null, di: 0, isBest: false, bursts: [], time: 60 };
+    const base = { shareNote:'', bpm, eqIndex:0, eqAnswer:null, eqChoice:null,  eqDry:false, eqPlaying:null, demoStage:null, demoPads:0, phase: 'play', score: 0, combo: 0, maxCombo: 0, level: 1, streak: 0, right: 0, total: 0, task: null, fb: null, sel: [], marks: null, round: 0, boss: null, bossFb: null, rh: null, ab: null, abPicked: null, playing: null, di: 0, isBest: false, bursts: [], time: 60 };
     this._seen = new Set();
     if (g === 'eq') {
       base.eqAdaptive = adaptiveEq;
@@ -1798,7 +1810,7 @@ class Component extends DCLogic {
   }
   abPlay(w) {
     const s = this.state;
-    if (!s.ab || s.playing) return;
+    if (!s.ab || s.playing || s.abPicked || s.phase!=='play' || s.game!=='ab') return;
     let dur;
     this.reviewSound(() => {dur = s.ab.list[s.ab.i][w](this.now() + 0.05);});
     this.setState({ playing: w });
@@ -1806,20 +1818,31 @@ class Component extends DCLogic {
   }
   abChoose(w) {
     const s = this.state;
-    if (!s.ab || s.abPicked) return;
+    if (!s.ab || s.abPicked || s.phase!=='play' || s.game!=='ab') return;
     const it = s.ab.list[s.ab.i];
-    this.recordMore(it,'ab',w===it.correct);
-    if (w !== it.correct) this.miss({kind:'ab',task:it,q:it.q,mine:w,right:it.correct,why:it.explain});
-    if (!s.abRetried) this.award(w === it.correct, { base: 200, fixed: true });
-    this.setState({ abPicked: w });
+    if (this._abLockedQuestion===it) return;
+    this._abLockedQuestion=it;
+    const ok = w === it.correct;
+    this.stopReview();
+    this.recordMore(it,'ab',ok);
+    if (!ok) this.miss({kind:'ab',task:it,q:it.q,mine:w,right:it.correct,why:it.explain});
+    this.award(ok, {base:200,fixed:true});
+    this.setState({abPicked:w,playing:null},() => {
+      const wait=ok ? 1700 : Math.min(5600,Math.max(4000,1100+it.explain.length*26));
+      this.later(()=>this.abNext(it),wait);
+    });
   }
-  abNext = () => {
+  abNext(it) {
     const s = this.state;
-    if (s.ab.i + 1 >= s.ab.list.length) return this.finish();
+    if (s.phase!=='play'||s.game!=='ab'||s.ab?.list[s.ab.i]!==it||!s.abPicked) return;
+    if (s.rulesOpen) { this.later(()=>this.abNext(it),300); return; }
+    if (s.ab.i+1>=s.ab.list.length) return this.finish();
     this.stopAll();
-    this.setState({ abRetried:false, ab: { ...s.ab, i: s.ab.i + 1 }, abPicked: null, playing: null });
-    this.say('idle', ['Следующий. Слушай оба.']);
-  };
+    this.setState({ab:{...s.ab,i:s.ab.i+1},abPicked:null,playing:null},()=>{
+      document.querySelector('.tm-shell .tm-ab-question')?.focus({preventScroll:true});
+    });
+    this.say('idle',['Следующий. Слушай оба.']);
+  }
 
   recordMore(task,kind,ok) {
     if (this._moreAttempts && !this._moreAttempts.has(task)) this._moreAttempts.set(task,{task,kind,ok});
@@ -1900,7 +1923,7 @@ class Component extends DCLogic {
       (isRh && (s.rh.count > 0 || s.rh.pos >= 0))
     ) ? 'yes' : 'no';
     const radioPlay = play && g === 'eq';
-    const pickerRadioPortrait = g === 'eq' && mob && !land;
+    const pickerRotationSlide = this.rotationIntro(s);
     const needsRotation = TM_ARCADE.needsRotation(s);
     const radioResult = s.phase === 'over';
     const radioStage = radioPlay || radioResult || oddPlay || noteShoot;
@@ -2064,7 +2087,7 @@ class Component extends DCLogic {
       return {
         letter: w === 'A' ? 'А' : 'Б', play: () => this.abPlay(w), choose: () => this.abChoose(w),
         listenName: TM_ARCADE.t('Послушать пример ', 'Listen to example ') + (w === 'A' ? 'A' : 'B'),
-        state, playing:playingMe?'yes':'no', playLabel: playingMe ? '♪ Играет…' : '▶ Слушать', chooseLabel: picked ? (isC ? '✓ Верно' : picked === w ? '✕ Мимо' : '—') : 'Выбрать ' + (w === 'A' ? 'А' : 'Б'),
+        state, lock:!!picked, playing:playingMe?'yes':'no', playLabel: playingMe ? '♪ Играет…' : '▶ Слушать', chooseLabel: picked ? (isC ? '✓ Верно' : picked === w ? '✕ Мимо' : '—') : 'Выбрать ' + (w === 'A' ? 'А' : 'Б'),
         style: { display: 'flex', flexDirection: 'column', gap: 12, padding: 'clamp(16px,2vw,24px)', borderRadius: 8, background: state === 'good' ? '#f4a582' : '#2f2a23', color: state === 'good' ? '#1e1b16' : '#fcf7f1', border: state === 'bad' ? '2px solid #c84b31' : '1px solid #4a4238' },
         playStyle: { padding: '6px 12px', borderRadius: 100, border: 'none', cursor: 'pointer', fontSize: 16, fontWeight: 600, background: playingMe ? '#fcf7f1' : state === 'good' ? '#1e1b16' : '#fcf7f1', color: playingMe ? '#1e1b16' : state === 'good' ? '#fcf7f1' : '#1e1b16', opacity: s.playing && !playingMe ? 0.5 : 1 },
         chooseStyle: { padding: '6px 12px', borderRadius: 100, cursor: picked ? 'default' : 'pointer', fontSize: 16, fontWeight: 600, background: 'transparent', border: '1px solid ' + (state === 'good' ? '#1e1b16' : '#6a5f50'), color: 'inherit' },
@@ -2208,17 +2231,23 @@ class Component extends DCLogic {
       patchWelcomeInvite:trPatch('Давай сыграем?','Ready to play?'),
       oddControls: showPick && task.reference ? TM_ARCADE.oddControls(this,task) : null,
       go, setupPanel: s.pickOpen ? TM_ARCADE.settings(this) : null,
-      pickOpen:s.pickOpen, pickerOnPhone:mob && g!=='eq', pickerRadioPortrait,
-      pickerLayoutClass:'tm-difficulty-layout'+(mob&&!land?' tm-difficulty-portrait':'')+(pickerRadioPortrait?' tm-difficulty-radio-portrait':''),
-      pickerRotationTitle:TM_ARCADE.t('Рекомендуем повернуть телефон.','We recommend turning your phone sideways.'),
-      pickerRotationDetail:TM_ARCADE.t('В горизонтальном режиме больше места. Вертикально тоже можно играть.','Landscape gives you more room. You can also play in portrait.'),
+      pickOpen:s.pickOpen, showRotationIntro:pickerRotationSlide, showDifficultyPicker:s.pickOpen&&!pickerRotationSlide,
+      pickerLayoutClass:'tm-difficulty-layout'+(mob&&!land?' tm-difficulty-portrait tm-difficulty-radio-portrait':''),
       pickerTitle:TM_ARCADE.t('Какую сложность выбираешь?', 'Which difficulty?'),
-      pickerInstruction:TM_ARCADE.t('Поверни телефон горизонтально и выбери уровень сложности.', 'Turn your phone sideways and choose a difficulty.'),
+      rotateIntroTitle:trPatch('Поверни телефон влево','Turn your phone to the left'),
+      rotateIntroHelp:trPatch('Как только экран станет горизонтальным, откроется выбор сложности.','The difficulty screen will open when your phone is horizontal.'),
+      rotateCanContinue:g==='eq', rotateSkipLabel:trPatch('Играть вертикально','Play in portrait'), keepPortrait:this.keepPortrait,
+      rotateDiagram:h('svg',{className:'tm-rotate-intro-diagram',viewBox:'0 0 210 138','aria-hidden':true},
+        h('path',{d:'M150 51C150 26 132 14 106 14c-22 0-40 12-46 29m-5-12 4 16 15-5',fill:'none',stroke:'#a4563b',strokeWidth:6,strokeLinecap:'round',strokeLinejoin:'round'}),
+        h('g',{className:'tm-rotate-intro-device'},
+          h('rect',{x:86,y:38,width:38,height:72,rx:8,fill:'#ffefda',stroke:'#6e432f',strokeWidth:4}),
+          h('path',{d:'M91 92h28m-18-46h8',stroke:'#986b50',strokeWidth:2.5,strokeLinecap:'round'}),
+          h('path',{d:'M93 68h4l3-7 4 13 5-14 3 8h5',stroke:'#c56c45',strokeWidth:2.3,fill:'none',strokeLinecap:'round',strokeLinejoin:'round'}))),
       playRotate:sh&&needsRotation&&play, rotationTitle:TM_ARCADE.t('Игра на паузе','Game paused'),
       rotationHelp:TM_ARCADE.t('Поверни телефон горизонтально, чтобы продолжить с того же места.','Turn your phone sideways to pick up where you left off.'),
       rotationExit:TM_ARCADE.t('Все игры','All games'), closePicker:this.closePicker,
       reviewPanel: s.phase === 'over' ? TM_ARCADE.review(this) : null,
-      extraPlay: play && g==='ab' && practice && s.abPicked && s.abPicked!==s.ab.list[s.ab.i].correct ? h('button',{type:'button',onClick:()=>this.setState({abPicked:null,abRetried:true})},TM_ARCADE.t('Повторить вопрос','Retry question')) : play && g === 'eq' ? TM_ARCADE.frequencyGame(this) : oddPlay ? window.TM_ODD_FLOW?.view(this) : noteShoot ? window.TM_NOTE_SHOOT?.view(this) : play && s.demoStage ? TM_ARCADE.tutorial(this) : null,
+      extraPlay: play && g === 'eq' ? TM_ARCADE.frequencyGame(this) : oddPlay ? window.TM_ODD_FLOW?.view(this) : noteShoot ? window.TM_NOTE_SHOOT?.view(this) : play && s.demoStage ? TM_ARCADE.tutorial(this) : null,
       streakHud: !['bass','eq'].includes(g),
       rewardText: ['eq','bass'].includes(g) ? '' : th.map(n=>n+' → ×'+this.mult(n)).join('  ·  '),
       showRank: s.tab === 'rank', showList: s.tab !== 'rank', rankCards,
@@ -2308,7 +2337,11 @@ class Component extends DCLogic {
       rhReplayLabel: mp ? (s.replaying ? '♪ Играет…' : '↻ Послушать') : s.replaying ? (this.rhHasTimer() ? '♪ Играет… таймер на паузе' : '♪ Играет…') : 'Послушать ещё раз',
       rhReplayStyle: { padding: '13px 24px', background: s.replaying ? '#fcf7f1' : 'transparent', color: s.replaying ? '#1e1b16' : '#fcf7f1', border: '1px solid ' + (s.replaying ? '#fcf7f1' : '#4a4238'), borderRadius: 100, fontSize: 16, cursor: s.replaying ? 'default' : 'pointer' },
       bpmLocked:g==='daily'||(play && !practice), bpm: s.bpm || 100, bpmUp: () => this.setBpm(5), bpmDown: () => this.setBpm(-5), isRhythmGame: g === 'rhythm',
-      showAB, abListening:showAB ? s.playing || '' : '', abQ: showAB ? s.ab.list[s.ab.i].q : '', abTiles, showAbNext: showAB && !!s.abPicked, abNext: this.abNext,
+      showAB, abListening:showAB ? s.playing || '' : '', abQ: showAB ? s.ab.list[s.ab.i].q : '', abTiles,
+      abReaction:abVerdict ? h('div',{className:'tm-ab-reaction','data-verdict':abVerdict,role:'status'},
+        h('img',{src:'./img/patch-stage-listen.webp',alt:''}),
+        h('span',{className:'tm-ab-reaction-mark','aria-hidden':true},abVerdict==='correct'?'👍':'↺'),
+        h('strong',null,abVerdict==='correct'?trPatch('Верно!','Correct!'):trPatch('Не совпало','Not quite'))) : null,
       explain,
       overTag: this._drill ? TM_ARCADE.t('Тренировка','Practice')+' · '+this.META[g].title : s.isBest ? 'НОВЫЙ РЕКОРД · ' + this.META[g].title : 'ИТОГ · ' + this.META[g].title,
       overStats: g==='eq' ? [{k:TM_ARCADE.t('С ПЕРВОЙ ПОПЫТКИ','FIRST TRY'),v:s.right+' / '+s.total},{k:'ОЧКИ',v:s.score+' / '+((s.eqCount || TM_EQ.rounds)*TM_EQ.points)}] : isBassOver ? [{ k: 'ОТЛИЧНЫХ РИСУНКОВ', v: bs.sum.great + ' / ' + lv.rounds.length }, { k: 'ОЧКИ УРОВНЯ', v: bs.sum.total + ' / ' + bs.sum.max }, { k: 'РЕКОРД', v: best ? fmt(best) : '—' }] : [{ k: 'ПРАВИЛЬНО', v: s.right + ' / ' + s.total }, { k: 'МАКС. СЕРИЯ', v: String(s.maxCombo) }, { k: 'РЕКОРД', v: best ? fmt(best) : '—' }],
