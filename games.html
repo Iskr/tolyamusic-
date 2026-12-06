@@ -15,15 +15,15 @@
 <script src="./note-shoot-flow.js?v=20261206.4"></script>
 <script src="./patch-stage.js?v=20261206.4"></script>
 <script src="./daily-flow.js?v=20261206.2"></script>
-<script src="./arcade.js?v=20261206.9"></script>
+<script src="./arcade.js?v=20261206.10"></script>
 <script src="./support.js"></script>
 <link rel="stylesheet" href="./site.css?v=paper2">
-<link rel="stylesheet" href="./game-flow.css?v=20261206.6">
+<link rel="stylesheet" href="./game-flow.css?v=20261206.7">
 <link rel="stylesheet" href="./odd-flow.css?v=20261206.4">
 <link rel="stylesheet" href="./note-shoot-flow.css?v=20261206.4">
 <link rel="stylesheet" href="./patch-stage.css?v=20261206.4">
 <link rel="stylesheet" href="./daily-flow.css?v=20261206.1">
-<link rel="stylesheet" href="./game-transition.css?v=20261206.1">
+<link rel="stylesheet" href="./game-transition.css?v=20261206.2">
 <script defer src="./i18n-games.js?v=20261206.4"></script>
 <script defer src="./i18n.js?v=nav1"></script>
   <link rel="stylesheet" href="./rhythm-fuse.css?v=20261206.1">
@@ -546,9 +546,7 @@
       {{ rotateDiagram }}
       <h2 id="tm-rotate-intro-title">{{ rotateIntroTitle }}</h2>
       <p id="tm-rotate-intro-help">{{ rotateIntroHelp }}</p>
-      <sc-if value="{{ rotateCanContinue }}">
-        <button type="button" class="tm-rotate-intro-skip" onClick="{{ keepPortrait }}">{{ rotateSkipLabel }}</button>
-      </sc-if>
+      <button type="button" class="tm-rotate-intro-skip" onClick="{{ keepPortrait }}">{{ rotateSkipLabel }}</button>
     </article>
   </dialog>
 </sc-if>
@@ -577,20 +575,6 @@
           <ul><sc-for list="{{ rules }}" as="r" hint-placeholder-count="4"><li>{{ r.t }}</li></sc-for></ul>
         </details>
       </div>
-    </article>
-  </dialog>
-</sc-if>
-
-<sc-if value="{{ playRotate }}" hint-placeholder-val="{{ false }}">
-  <dialog id="tm-pause" class="tm-rotation" aria-labelledby="tm-rotation-title" aria-describedby="tm-rotation-help">
-    <article class="tm-rotation-panel">
-      <aside class="tm-rotation-cat" aria-hidden="true">
-        <x-import component-from-global-scope="tolya-cat" from="./mascot.js?v=20261203.2" mood="idle" hint-size="100%,100%" style="display:block;width:100%;height:100%"></x-import>
-      </aside>
-      <span class="tm-rotation-tag">{{ gameTitle }}</span>
-      <h2 id="tm-rotation-title">{{ rotationTitle }}</h2>
-      <p id="tm-rotation-help">{{ rotationHelp }}</p>
-      <button type="button" onClick="{{ closeShell }}">{{ rotationExit }}</button>
     </article>
   </dialog>
 </sc-if>
@@ -672,15 +656,19 @@
             <div class="tm-bass-task-copy"><small>{{ bgLevelLabel }}</small><strong>{{ bgTaskTitle }}</strong><p>{{ bgTask }}</p></div>
           </div>
           <div class="tm-bass-scroll"><div class="{{ bassGridClass }}" style="{{ bgGridStyle }}">
-            <span></span>
+            <span class="tm-bass-grid-label"></span>
             <sc-for list="{{ bgHead }}" as="h" hint-placeholder-count="8"><span class="tm-bass-count" data-current="{{ h.current }}" style="{{ h.style }}">{{ h.t }}</span></sc-for>
-            <span style="{{ bgLblStyle }}">Бочка</span>
+            <span class="tm-bass-grid-label" style="{{ bgLblStyle }}">Бочка</span>
             <sc-for list="{{ bgKick }}" as="c" hint-placeholder-count="8"><span class="tm-bass-lane-cell" data-hit="{{ c.on }}" data-current="{{ c.current }}" style="{{ c.style }}"></span></sc-for>
-            <span style="{{ bgLblStyle }}">Малый</span>
+            <span class="tm-bass-grid-label" style="{{ bgLblStyle }}">Малый</span>
             <sc-for list="{{ bgSnare }}" as="c" hint-placeholder-count="8"><span class="tm-bass-lane-cell tm-bass-snare" data-hit="{{ c.on }}" data-current="{{ c.current }}" style="{{ c.style }}"></span></sc-for>
             <sc-if value="{{ bgIsPads }}" hint-placeholder-val="{{ true }}">
-              <span style="{{ bgLblStyle }}"><span>Бас</span><span style="font-size:10px; letter-spacing:0; text-transform:none; color:#f4a582">{{ bgNotes }}</span></span>
+              <span class="tm-bass-grid-label" style="{{ bgLblStyle }}"><span>Бас</span><span style="font-size:10px; letter-spacing:0; text-transform:none; color:#f4a582">{{ bgNotes }}</span></span>
               <sc-for list="{{ bgPads }}" as="c" hint-placeholder-count="8"><button type="button" class="tm-pad" aria-pressed="{{ c.on }}" data-current="{{ c.current }}" aria-label="{{ c.aria }}" onPointerDown="{{ c.down }}" onClick="{{ c.click }}" style="{{ c.style }}"><span style="{{ c.vis }}">{{ c.t }}</span></button></sc-for>
+              <span class="tm-bass-portrait-label" aria-hidden="true"></span>
+              <span class="tm-bass-portrait-label" style="{{ bgLblStyle }}" aria-hidden="true">Бочка</span>
+              <span class="tm-bass-portrait-label" style="{{ bgLblStyle }}" aria-hidden="true">Малый</span>
+              <span class="tm-bass-portrait-label" style="{{ bgLblStyle }}" aria-hidden="true">Бас</span>
             </sc-if>
             <sc-if value="{{ bgIsChoose }}" hint-placeholder-val="{{ false }}">
               <sc-for list="{{ bgOpts }}" as="o" hint-placeholder-count="3">
@@ -760,10 +748,9 @@
         </sc-if>
       </sc-if>
       <sc-if value="{{ isOver }}" hint-placeholder-val="{{ false }}">
-        <sc-if value="{{ portraitResult }}"><p class="tm-results-rotate">{{ resultsRotate }}</p></sc-if>
         <button type="button" onClick="{{ rechoose }}" style="flex:none; min-height:52px; border-radius:100px; background:#f4a582; color:#1e1b16; border:none; font-size:17px; font-weight:800; cursor:pointer">Ещё раз</button>
         <sc-if value="{{ bassHasNext }}" hint-placeholder-val="{{ false }}">
-          <button type="button" onClick="{{ bassNextLevel }}" disabled="{{ portraitResult }}" style="flex:none; min-height:52px; border-radius:100px; background:#fcf7f1; color:#1e1b16; border:none; font-size:15px; font-weight:800; cursor:pointer">Следующий уровень →</button>
+          <button type="button" onClick="{{ bassNextLevel }}" style="flex:none; min-height:52px; border-radius:100px; background:#fcf7f1; color:#1e1b16; border:none; font-size:15px; font-weight:800; cursor:pointer">Следующий уровень →</button>
         </sc-if>
         <button type="button" onClick="{{ closeShell }}" style="flex:none; min-height:46px; border-radius:100px; background:transparent; color:#fcf7f1; border:1px solid #4a4238; font-size:15px; cursor:pointer">Все игры</button>
       </sc-if>
@@ -845,8 +832,10 @@ class Component extends DCLogic {
       const mob = touch && Math.min(w, h) <= 820;
       const land = mob && w > h;
       const st = this.state;
-      this.setRotationPause(st.phase === 'play' && st.shell && TM_ARCADE.needsRotation({game:st.game,mob,land}));
-      if (st.mob !== mob || st.land !== land || st.vw !== w || st.vh !== h) this.setState({ mob, land, vw: w, vh: h });
+      if (st.mob !== mob || st.land !== land || st.vw !== w || st.vh !== h) {
+        const acceptedRotationHint = this.rotationIntro(st) && land;
+        this.setState({ mob, land, vw: w, vh: h, ...(acceptedRotationHint ? {rotationIntroSeen:true} : {}) });
+      }
     };
     this._onVp();
     this._tgUi = window.TM_TELEGRAM_GAMES?.mount(this);
@@ -879,12 +868,6 @@ class Component extends DCLogic {
       if (main) main.scrollTop = 0;
       main?.querySelector('.tm-unified-result h2')?.focus({preventScroll:true});
     });
-    // The modal hides the live arena from focus without resetting its state.
-    const pauseDialog = this.gameDialog('tm-pause');
-    if (pauseDialog && !pauseDialog.open) {
-      pauseDialog.oncancel = e => e.preventDefault();
-      pauseDialog.showModal();
-    }
     if (this.state.pickOpen) this.showPicker();
     // Во время игры на телефоне страница под игровым экраном не прокручивается
     const lock = this.state.pickOpen || !!this.state.shell;
@@ -906,58 +889,25 @@ class Component extends DCLogic {
 
   dateKey() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   stopAll() {
-    // Cancel callbacks before lifting a rotation pause (exit, restart or visibility loss).
+    // Cancel pending callbacks on exit, restart or visibility loss.
     this.clearGameTimers(this._to);
     this.stopPattern();
     TM_EQ.stop(this); this.stopReview(); this.bassStop();
     clearInterval(this._ti); clearInterval(this._ri);
-    if (this._rotationAt != null && this._ac) {
-      this._ac.close().catch(() => {});
-      this._ac = this._out = this._nb = null;
-      if (this._el) { this._el.pause(); this._el.srcObject = null; this._el = null; }
-    }
-    this.setRotationPause(false);
   }
   clearGameTimers(timers) {
     timers?.forEach(timer => clearTimeout(timer.id));
     timers?.clear();
   }
-  armGameTimer(timers, timer) {
-    timer.due = performance.now() + timer.left;
-    timer.id = setTimeout(() => {
-      timer.id = null;
-      if (this._rotationAt != null) return;
-      timers.delete(timer);
-      timer.fn();
-    }, timer.left);
-  }
   gameTimer(timers, fn, ms) {
-    const timer = { fn, left: ms, id: null };
+    const timer = { id: null };
     timers.add(timer);
-    if (this._rotationAt == null) this.armGameTimer(timers, timer);
+    timer.id = setTimeout(() => {
+      timers.delete(timer);
+      fn();
+    }, ms);
   }
   later(fn, ms) { this.gameTimer(this._to, fn, ms); }
-  setRotationPause(pause) {
-    if (pause === (this._rotationAt != null)) return;
-    const now = performance.now();
-    const timers = [this._to, this._pt];
-    if (pause) {
-      this._rotationAt = now;
-      timers.forEach(group => group?.forEach(timer => {
-        if (timer.id == null) return;
-        clearTimeout(timer.id);
-        timer.id = null;
-        timer.left = Math.max(0, timer.due - now);
-      }));
-      this._ac?.suspend().catch(() => {});
-    } else {
-      if (Number.isFinite(this._t0)) this._t0 += now - this._rotationAt;
-      this._rotationAt = null;
-      // Do not play any scheduled audio here during an exit.
-      if (this.state.phase === 'play' && this.state.shell) this._ac?.resume().catch(() => {});
-      timers.forEach(group => group?.forEach(timer => this.armGameTimer(group, timer)));
-    }
-  }
   mult(c) { return c >= 15 ? 3 : c >= 10 ? 2 : c >= 5 ? 1.5 : c >= 3 ? 1.2 : 1; }
   timed() { const s = this.state; return s.chordMode === 'challenge' && (s.game === 'kill' || s.game === 'chord'); }
   say(mood, custom) { const l = custom || this.LINES[mood] || this.LINES.idle; this.setState((s) => ({ mood, line: l[Math.floor(Math.random() * l.length)], mk: s.mk + 1 })); }
@@ -984,7 +934,7 @@ class Component extends DCLogic {
       }
       this._out = this._ac.createGain(); this._out.gain.value = 0.7; this._out.connect(out);
     }
-    if (this._rotationAt == null && this._ac.state === 'suspended') this._ac.resume().catch(() => {});
+    if (this._ac.state === 'suspended') this._ac.resume().catch(() => {});
     return this._ac;
   }
   now() { return this.ac().currentTime + 0.02; }
@@ -1065,7 +1015,6 @@ class Component extends DCLogic {
     if (!dlg.open) dlg.showModal();
   };
   keepPortrait = () => {
-    if (this.state.game !== 'eq') return;
     this.gameDialog('tm-rotate-intro')?.close();
     this.setState({rotationIntroSeen:true},this.showPicker);
   };
@@ -1083,7 +1032,7 @@ class Component extends DCLogic {
     this.stopAll();
     this._shared = null; this._drill = null;
     history.replaceState(null, '', TM_ARCADE.direct(id));
-    this.setState({game:id,phase:'intro',pickOpen:true,rotationIntroSeen:false,boss:null,task:null,rh:null,ab:null,fb:null,playing:null,
+    this.setState({game:id,phase:'intro',pickOpen:true,boss:null,task:null,rh:null,ab:null,fb:null,playing:null,
       bass:null,shell:false,rulesOpen:false,chordMode:'challenge',difficulty:null,bassSelected:false,oldEqLink:false,demoStage:null},this.showPicker);
   }
   openShell = () => this.selectGame(this.state.game);
@@ -1095,18 +1044,18 @@ class Component extends DCLogic {
     try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen(); } catch (e) {}
   };
   chooseDifficulty = difficulty => {
-    if (TM_ARCADE.needsRotation(this.state) || (this._shared && this._shared.difficulty !== difficulty)) return;
+    if (this._shared && this._shared.difficulty !== difficulty) return;
     this.ac(); // The level click is the trusted gesture that unlocks Web Audio on iOS.
     this.setState({difficulty,chordMode:'challenge'},this.launchSelection);
   };
   chooseBassLevel = bassLevel => {
-    if ((this.state.mob && !this.state.land) || (this._shared && this._shared.bassLevel !== bassLevel)) return;
+    if (this._shared && this._shared.bassLevel !== bassLevel) return;
     this.ac();
     this.setState({bassLevel,bassSelected:true,chordMode:'challenge'},this.launchSelection);
   };
   launchSelection = () => {
     const s = this.state;
-    if (TM_ARCADE.needsRotation(s) || (s.game === 'bass' ? !s.bassSelected : !s.difficulty)) return;
+    if (s.game === 'bass' ? !s.bassSelected : !s.difficulty) return;
     this.ac();
     this.gameDialog('tm-difficulty')?.close();
     this.setState({pickOpen:false,shell:true,rulesOpen:false,chordMode:'challenge'}, this.start);
@@ -1121,9 +1070,9 @@ class Component extends DCLogic {
       if (pr && pr.then) pr.then(() => this._onVp()).catch(() => {});
     } catch (e) {}
   };
-  paused() { const s = this.state; return this._rotationAt != null || !!(s.shell && s.rulesOpen); }
+  paused() { const s = this.state; return !!(s.shell && s.rulesOpen); }
   start = () => {
-    if (!window.TM || TM_ARCADE.needsRotation(this.state)) return;
+    if (!window.TM) return;
     const g = this.state.game;
     if ((g === 'bass' ? !this.state.bassSelected : !this.state.difficulty) && !this._drill) return;
     this.stopAll(); this.ac();
@@ -1693,11 +1642,11 @@ class Component extends DCLogic {
     let idx = 0, t = a.currentTime + 0.05;
     this._bt = [];
     const sched = () => {
-      if (this._bbus !== bus || this._rotationAt != null) return;
+      if (this._bbus !== bus) return;
       while (t < a.currentTime + 0.12) {
         const sIdx = idx % total, tt = t;
         this.bassStep(sIdx, t, st);
-        this._bt.push(setTimeout(() => { if (this._bbus === bus && this._rotationAt == null) this.setState({ bassPos: sIdx }); }, Math.max(0, (tt - a.currentTime) * 1000)));
+        this._bt.push(setTimeout(() => { if (this._bbus === bus) this.setState({ bassPos: sIdx }); }, Math.max(0, (tt - a.currentTime) * 1000)));
         idx++; t += st;
       }
       if (this._bt.length > 64) this._bt = this._bt.slice(-32);
@@ -1942,7 +1891,6 @@ class Component extends DCLogic {
     ) ? 'yes' : 'no';
     const radioPlay = play && g === 'eq';
     const pickerRotationSlide = this.rotationIntro(s);
-    const needsRotation = TM_ARCADE.needsRotation(s);
     const radioResult = s.phase === 'over';
     const radioStage = radioPlay || radioResult || oddPlay || noteShoot;
     const lightGame = play && (['ab','rhythm','chord','daily'].includes(g) || (g==='kill' && !!s.boss));
@@ -2013,7 +1961,7 @@ class Component extends DCLogic {
     }));
     const blackKeys = octs.flatMap((o) => B.map(([pc, a, b, w]) => {
       const k = o * 12 + pc, wi = o * 7 + w, st = keyState(k);
-      const width = mob ? 'max(44px, calc(' + KW + ' * 0.64))' : 'calc(' + KW + ' * 0.64)';
+      const width = mob ? (land ? 'max(44px, calc(' + KW + ' * 0.64))' : 'calc(' + KW + ' * 0.72)') : 'calc(' + KW + ' * 0.64)';
       return { a, b, state:st, press: press(k), style: { position: 'absolute', top: 0, height: '60%', width, left: 'calc(' + (wi + 1) + ' * ' + KW + ' + ' + (wi * 4 + 2) + 'px - ' + width + ' / 2)', zIndex: 2,
         display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-end', gap: 1, paddingBottom: 6, padding: '0 0 6px', borderRadius: '0 0 4px 4px', cursor: 'pointer', fontFamily: '"IBM Plex Mono", monospace', fontSize: mob ? 11 : 'clamp(7px,1vw,9px)', lineHeight: 1.1, overflow: 'hidden', outline: 'none', touchAction: 'manipulation',
         border: '1px solid #4a4238', background: st === 'sel' || st === 'good' ? '#f4a582' : st === 'bad' ? '#c84b31' : '#141210', color: st === 'sel' || st === 'good' ? '#1e1b16' : '#d8cdbd',
@@ -2179,7 +2127,7 @@ class Component extends DCLogic {
     const bgBtn = (primary, on) => ({ minHeight: sh ? 46 : 52, minWidth: 0, padding: tight ? '0 3px' : '0 8px', borderRadius: 100, fontSize: tight ? 13 : sh ? 14 : 16, letterSpacing: tight ? '-0.01em' : 0, overflow: 'hidden', fontWeight: 700, cursor: 'pointer', whiteSpace: 'normal', lineHeight: 1.15, border: primary ? 'none' : '1px solid ' + (on ? '#fcf7f1' : '#4a4238'), background: primary ? '#f4a582' : on ? '#fcf7f1' : 'transparent', color: primary || on ? '#1e1b16' : '#fcf7f1' });
     const bassLevels = BB ? BB.LEVELS.map((L, i) => {
       const on = (s.bassLevel || 0) === i, done = (s.bassDone || {})[L.id];
-      return { n: String(i + 1).padStart(2, '0'), on: on && !!s.bassSelected, title: EN ? L.title.en : L.title.ru, mark: done ? '✓ ' + done : '', pick: () => this.chooseBassLevel(i), lock:(s.mob && !s.land) || (!!this._shared && this._shared.bassLevel !== i),
+      return { n: String(i + 1).padStart(2, '0'), on: on && !!s.bassSelected, title: EN ? L.title.en : L.title.ru, mark: done ? '✓ ' + done : '', pick: () => this.chooseBassLevel(i), lock:!!this._shared && this._shared.bassLevel !== i,
         style: { display: 'flex', alignItems: 'center', gap: 10, minHeight: 48, padding: '8px 14px', borderRadius: 10, cursor: 'pointer', textAlign: 'left', fontSize: 16, border: '1px solid ' + (on ? '#f4a582' : '#4a4238'), background: on ? '#f4a582' : 'transparent', color: on ? '#1e1b16' : '#fcf7f1' } };
     }) : [];
     const SHORT = {
@@ -2253,17 +2201,15 @@ class Component extends DCLogic {
       pickOpen:s.pickOpen, showRotationIntro:pickerRotationSlide, showDifficultyPicker:s.pickOpen&&!pickerRotationSlide,
       pickerLayoutClass:'tm-difficulty-layout'+(mob&&!land?' tm-difficulty-portrait tm-difficulty-radio-portrait':''),
       pickerTitle:TM_ARCADE.t('Какую сложность выбираешь?', 'Which difficulty?'),
-      rotateIntroTitle:trPatch('Поверни телефон влево','Turn your phone to the left'),
-      rotateIntroHelp:trPatch('Как только экран станет горизонтальным, откроется выбор сложности.','The difficulty screen will open when your phone is horizontal.'),
-      rotateCanContinue:g==='eq', rotateSkipLabel:trPatch('Играть вертикально','Play in portrait'), keepPortrait:this.keepPortrait,
+      rotateIntroTitle:trPatch('Поверните экран','Turn your phone sideways'),
+      rotateIntroHelp:trPatch('Горизонтально видно больше. Но можно играть и вертикально.','Landscape gives you more room, but portrait works too.'),
+      rotateSkipLabel:trPatch('Продолжить вертикально','Continue in portrait'), keepPortrait:this.keepPortrait,
       rotateDiagram:h('svg',{className:'tm-rotate-intro-diagram',viewBox:'0 0 210 138','aria-hidden':true},
         h('path',{d:'M150 51C150 26 132 14 106 14c-22 0-40 12-46 29m-5-12 4 16 15-5',fill:'none',stroke:'#a4563b',strokeWidth:6,strokeLinecap:'round',strokeLinejoin:'round'}),
         h('g',{className:'tm-rotate-intro-device'},
           h('rect',{x:86,y:38,width:38,height:72,rx:8,fill:'#ffefda',stroke:'#6e432f',strokeWidth:4}),
           h('path',{d:'M91 92h28m-18-46h8',stroke:'#986b50',strokeWidth:2.5,strokeLinecap:'round'}),
           h('path',{d:'M93 68h4l3-7 4 13 5-14 3 8h5',stroke:'#c56c45',strokeWidth:2.3,fill:'none',strokeLinecap:'round',strokeLinejoin:'round'}))),
-      playRotate:sh&&needsRotation&&play, rotationTitle:TM_ARCADE.t('Игра на паузе','Game paused'),
-      rotationHelp:TM_ARCADE.t('Поверни телефон горизонтально, чтобы продолжить с того же места.','Turn your phone sideways to pick up where you left off.'),
       rotationExit:TM_ARCADE.t('Все игры','All games'), closePicker:this.closePicker,
       reviewPanel: s.phase === 'over' ? TM_ARCADE.review(this) : null,
       extraPlay: play && g === 'eq' ? TM_ARCADE.frequencyGame(this) : oddPlay ? window.TM_ODD_FLOW?.view(this) : noteShoot ? window.TM_NOTE_SHOOT?.view(this) : play && s.demoStage ? TM_ARCADE.tutorial(this) : null,
@@ -2286,8 +2232,7 @@ class Component extends DCLogic {
       // мобильная landscape-оболочка (общая для всех игр)
       patchFooter, dailyStage:play&&curDaily ? TM_DAILY.prompt(this,curDaily) : null,
       shellClass: 'tm-shell' + (patchFooter ? ' tm-shell-patch-stage' : '') + (radioResult ? ' tm-shell-unified-result' : '') + (oddPlay ? ' tm-shell-odd-flow tm-shell-odd' : '') + (showBass ? ' tm-bass-play' : '') + (noteShoot ? ' tm-shell-note-shoot' : '') + (lightGame ? ' tm-shell-light-game' : '') + (play ? ' tm-shell-playing' : '') + (g === 'ab' ? ' tm-shell-ab' : '') + (!mob ? ' tm-shell-desktop' : '') + (radioStage ? ' tm-shell-radio' : '') + (land ? '' : ' tm-shell-portrait') + (isRh && land ? ' tm-shell-rhythm' : showBass && land ? ' tm-shell-bass' : ''),
-      shellOn: sh && (!needsRotation || !play), portraitResult:sh && needsRotation && !play,
-      resultsRotate:TM_ARCADE.t('Для следующего раунда поверни телефон горизонтально.','Turn your phone sideways for the next round.'), rulesOpen: sh && land && !!s.rulesOpen, canFull,
+      shellOn: sh, rulesOpen: sh && !!s.rulesOpen, canFull,
       closeShell: this.closeShell, openRules: this.openRules, closeRules: this.closeRules, goFull: this.goFull,
       shClose: play ? this.exit : this.closeShell, shCloseLabel: play ? 'Выйти из раунда' : 'Закрыть игру',
       shellStyle: { position: 'fixed', top: 0, right: 0, bottom: 0, left: 0, zIndex: 1000, display: 'grid', gridTemplateRows: radioStage ? '40px minmax(0,1fr)' : '44px minmax(0,1fr)', gap: radioStage ? 4 : 8, padding: 'max(6px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left))', background: radioStage ? '#fffaf4' : '#1e1b16', color: radioStage ? '#33292e' : '#fcf7f1', overflow: 'hidden', overscrollBehavior: 'none', touchAction: 'manipulation' },
