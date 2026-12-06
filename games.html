@@ -13,10 +13,10 @@
 <script src="./odd-flow.js?v=20261206.4"></script>
 <script src="./note-shoot-flow.js?v=20261206.4"></script>
 <script src="./patch-stage.js?v=20261206.4"></script>
-<script src="./daily-flow.js?v=20261206.1"></script>
-<script src="./arcade.js?v=20261206.6"></script>
+<script src="./daily-flow.js?v=20261206.2"></script>
+<script src="./arcade.js?v=20261206.7"></script>
 <script src="./support.js"></script>
-<link rel="stylesheet" href="./site.css?v=nav2">
+<link rel="stylesheet" href="./site.css?v=paper1">
 <link rel="stylesheet" href="./game-flow.css?v=20261206.6">
 <link rel="stylesheet" href="./odd-flow.css?v=20261206.4">
 <link rel="stylesheet" href="./note-shoot-flow.css?v=20261206.4">
@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="./daily-flow.css?v=20261206.1">
 <link rel="stylesheet" href="./game-transition.css?v=20261206.1">
 <script defer src="./i18n-games.js?v=20261206.4"></script>
-<script defer src="./i18n.js?v=nav1"></script>
+<script defer src="./i18n.js?v=winter26"></script>
   <link rel="stylesheet" href="./rhythm-fuse.css?v=20261206.1">
 </head>
 <body>
@@ -839,6 +839,12 @@ class Component extends DCLogic {
       if (st.mob !== mob || st.land !== land || st.vw !== w || st.vh !== h) this.setState({ mob, land, vw: w, vh: h });
     };
     this._onVp();
+    this._tgApp = TM_ARCADE.telegramApp();
+    if (this._tgApp) {
+      // The native mini-app should reveal the catalogue only after React has mounted.
+      try { this._tgApp.ready?.(); this._tgApp.expand?.(); } catch {}
+      try { this._tgApp.onEvent?.('viewportChanged',this._onVp); } catch {}
+    }
     this._onOnline = () => {
       if (this.state.tab === 'rank') this.loadRanking(this.state.rankGame || 'daily');
       else if (this.state.phase === 'over' && this._lb) this.syncBoard();
@@ -876,7 +882,7 @@ class Component extends DCLogic {
     de.style.overflow = lock ? 'hidden' : ''; bd.style.overflow = lock ? 'hidden' : ''; bd.style.overscrollBehavior = lock ? 'none' : '';
     if (!lock && this.state.phase === 'over' && !this.state.shell) requestAnimationFrame(() => { const el = document.getElementById('tm-main'); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 70 }); });
   }
-  componentWillUnmount() { window.removeEventListener('online', this._onOnline); window.removeEventListener('resize', this._onVp); window.removeEventListener('orientationchange', this._onVp); if (this._locked) { document.documentElement.style.overflow = ''; document.body.style.overflow = ''; document.body.style.overscrollBehavior = ''; } document.removeEventListener('visibilitychange', this._onVis); window.removeEventListener('pagehide', this._onVis); this.hardStop(); if (window.__tmGame === this) window.__tmGame = null; }
+  componentWillUnmount() { this._tgApp?.offEvent?.('viewportChanged',this._onVp); window.removeEventListener('online', this._onOnline); window.removeEventListener('resize', this._onVp); window.removeEventListener('orientationchange', this._onVp); if (this._locked) { document.documentElement.style.overflow = ''; document.body.style.overflow = ''; document.body.style.overscrollBehavior = ''; } document.removeEventListener('visibilitychange', this._onVis); window.removeEventListener('pagehide', this._onVis); this.hardStop(); if (window.__tmGame === this) window.__tmGame = null; }
   hardStop(keepPhase) {
     this.stopAll();
     clearInterval(this._ri);
