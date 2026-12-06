@@ -580,6 +580,7 @@
   <div class="tm-shell-body" style="{{ shBodyStyle }}">
     <div class="tm-shell-main" style="{{ shMainStyle }}">
       <sc-if value="{{ isPlay }}" hint-placeholder-val="{{ false }}">
+        <sc-if value="{{ showChordTrack }}"><div class="tm-chord-track" data-verdict="{{ chordTrackVerdict }}" style="{{ chordTrackStyle }}" aria-hidden="true"><img class="tm-chord-runner" src="./img/cat-f1.png" alt=""/></div></sc-if>
         <sc-if value="{{ showBoss }}" hint-placeholder-val="{{ false }}">
           <div style="display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 10px; flex:none"><span style="padding:3px 10px; background:#f4a582; color:#1e1b16; border-radius:100px; font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:0.12em">БОСС · +2000</span><span style="font-size:16px; font-weight:600; line-height:1.35">{{ bossLine }}</span></div>
         </sc-if>
@@ -617,7 +618,7 @@
         {{ extraPlay }}
         <sc-if value="{{ showAB }}" hint-placeholder-val="{{ false }}">
           <h3 class="tm-ab-question">{{ abQ }}</h3>
-          <div class="tm-ab-decks">
+          <div class="tm-ab-decks tm-ab-with-patch" data-listening="{{ abListening }}">
             <sc-for list="{{ abTiles }}" as="t" hint-placeholder-count="2">
               <div class="tm-ab-deck" data-state="{{ t.state }}" data-playing="{{ t.playing }}" style="{{ t.shStyle }}">
                 <div class="tm-ab-display"><strong>{{ t.letter }}</strong><svg viewBox="0 0 124 34" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M3 17v0m8-4v8m8-13v18m8-21v24m8-15v6m8-10v14m8-18v22m8-25v28m8-19v10m8-13v16m8-20v24m8-16v8m8-10v12m8-9v6m8-3v0"/></svg></div>
@@ -625,11 +626,12 @@
                 <button class="tm-answer" type="button" onClick="{{ t.choose }}" style="{{ t.chooseStyle }}">{{ t.chooseLabel }}</button>
               </div>
             </sc-for>
+            <div class="tm-ab-patch" aria-hidden="true"><x-import component-from-global-scope="tolya-cat" from="./mascot.js?v=20261203.2" mood="idle" listenplay="{{ catListening }}" hint-size="100%,100%" style="display:block;width:100%;height:100%"></x-import></div>
           </div>
         </sc-if>
         <sc-if value="{{ showBass }}" hint-placeholder-val="{{ false }}">
           <div class="tm-bass-task">
-            <img class="tm-bass-task-art" src="./img/cat-f1.png" alt=""/>
+            <span class="tm-bass-task-art" aria-hidden="true"><img class="tm-bass-patch-base" src="./img/cat-f1.png" alt=""/><img class="tm-bass-patch-guitar" src="./img/patch-bass-guitar.svg" alt=""/></span>
             <div class="tm-bass-task-copy"><small>{{ bgLevelLabel }}</small><strong>{{ bgTaskTitle }}</strong><p>{{ bgTask }}</p></div>
           </div>
           <div class="tm-bass-scroll"><div class="{{ bassGridClass }}" style="{{ bgGridStyle }}">
@@ -1369,7 +1371,7 @@ class Component extends DCLogic {
   }
 
   // RHYTHM
-  freshRh(target, boss) { return { target, input: Array(16).fill(false), sub: 'listen', pos: -1, count: 0, t: boss ? 14 : 12, max: boss ? 14 : 12, boss, res: null, ok: false, fix: false, hint: null }; }
+  freshRh(target, boss) { return { target, input: Array(16).fill(false), sub: 'listen', pos: -1, count: 0, fuse: 0, t: boss ? 14 : 12, max: boss ? 14 : 12, boss, res: null, ok: false, fix: false, hint: null }; }
   patchRh(o) { this.setState((s) => (s.rh ? { rh: { ...s.rh, ...o } } : null)); }
   rhRound(boss) {
     const s = this.state;
@@ -1387,7 +1389,7 @@ class Component extends DCLogic {
     this.clearGameTimers(this._pt);
     this._replaying = false;
     if (this.state.replaying) this.setState({ replaying: false });
-    this.patchRh({ pos: -1, count: 0 });
+    this.patchRh({ pos: -1, count: 0, fuse: 0 });
   }
   playPattern(p, countIn, done, reps) {
     reps = reps || 2;
@@ -1405,7 +1407,7 @@ class Component extends DCLogic {
       const t = t0 + off + (rep * 16 + s) * step;
       if (s % 4 === 0) this.tick(t, s === 0, 0.05, bus);
       if (p[s]) this.perc(t, bus);
-      ui(() => this.patchRh({ pos: s, count: 0 }), t);
+      ui(() => this.patchRh({ pos: s, count: 0, fuse:(rep*16+s+1)/(reps*16) }), t);
     }
     ui(() => { this.patchRh({ pos: -1 }); this._replaying = false; if (done) done(); }, t0 + off + reps * 16 * step);
   }
@@ -1951,12 +1953,33 @@ class Component extends DCLogic {
     const rackEditable = isRh && rh.sub === 'input';
     const rackTransport = !isRh ? '' : rh.count > 0 ? (rackEn ? 'COUNT-IN' : 'ОТСЧЁТ') : rh.sub === 'listen' || s.replaying ? (rackEn ? 'PLAYBACK' : 'ПРОСЛУШИВАНИЕ') : rackEditable ? (rackEn ? 'EDIT' : 'ВВОД') : (rackEn ? 'RESULT' : 'РЕЗУЛЬТАТ');
     const rackNode = (tag, cls, ...children) => h(tag, {className: cls}, ...children);
+    const themedRhythm = isRh && g==='rhythm';
+    const fuseState = !themedRhythm ? '' : rh.sub==='result' ? (rh.ok?'safe':'burst') :
+      (rh.sub==='listen'||s.replaying) ? 'listen' : rh.fix ? 'warning' : 'ready';
+    const fuseProgress = fuseState==='listen' ? rh.fuse || 0 :
+      fuseState==='warning' && this.rhHasTimer() ? 1-(rh.t/rh.max) : fuseState==='warning' ? .8 : 0;
+    const fuseLabel = {
+      listen:[rackEn?'Fuse lit':'Фитиль горит',rackEn?'Listen to the rhythm':'Слушай рисунок'],
+      ready:[rackEn?'Your turn':'Твой ход',rackEn?'Repeat the rhythm':'Повтори рисунок'],
+      warning:[rackEn?'One more try':'Ещё попытка',rackEn?'Correct the marked hits for half the points':'Исправь удары за половину очков'],
+      burst:[rackEn?'Pop!':'Бум!',rackEn?'Listen to the correct rhythm':'Послушай правильный рисунок'],
+      safe:[rackEn?'Safe!':'Обезвредил!',rh?.fix ? (rackEn?'Half points for the correction':'Половина очков за исправление') : (rackEn?'Right on the first try':'С первой попытки')]
+    }[fuseState];
+    const fuseUI = themedRhythm ? h('div',{className:'tm-rhythm-fuse','data-state':fuseState,
+      style:{'--tm-fuse-progress':Math.max(0,Math.min(1,fuseProgress))*100+'%'}},
+      h('span',{className:'tm-rhythm-fuse-line','aria-hidden':true},h('i')),
+      h('svg',{viewBox:'0 0 44 44',className:'tm-rhythm-fuse-token','aria-hidden':true},
+        h('path',{d:'M23 12c-.1-5 1-7 6-8l3-1',fill:'none',stroke:'#8b492c',strokeWidth:3,strokeLinecap:'round'}),
+        h('circle',{cx:20,cy:25,r:13,fill:'#84432e',stroke:'#693623',strokeWidth:2}),
+        h('path',{d:'M13 24a7 7 0 0 1 7-7',fill:'none',stroke:'#f6bf9c',strokeWidth:2,strokeLinecap:'round'})),
+      h('span',{className:'tm-rhythm-fuse-caption',role:'status'},
+        h('strong',null,fuseLabel[0]),h('small',null,fuseLabel[1]))) : null;
     // The transport follows the existing audio clock; it must not reveal the hidden hits.
     const rhRack = isRh ? h('section', {className: 'tm-rseq' + (sh ? ' tm-rseq--shell' : ''), 'aria-label': rackEn ? 'Rhythm sequencer' : 'Ритм-секвенсор'},
       rackNode('div', 'tm-rseq__top',
         rackNode('span', 'tm-rseq__brand', 'DRUM RACK'),
         rackNode('span', 'tm-rseq__mode', rackTransport),
-        rackNode('span', 'tm-rseq__info', '4/4 · 1/16')),
+        rackNode('span', 'tm-rseq__info', '4/4 · 1/16'),fuseUI),
       rackNode('div', 'tm-rseq__lane', rackNode('span', 'tm-rseq__voice', '01'), rackNode('span','tm-rseq__source',rackEn ? 'PERCUSSION' : 'ПЕРКУССИЯ'),rackNode('span','tm-rseq__bar',rackEn ? '1 BAR / 16 STEPS' : '1 ТАКТ / 16 ШАГОВ')),
       h('div', {className:'tm-rseq__quarters', role:'group', 'aria-label':rackEn ? 'Four beats' : 'Четыре четверти'},
         Array.from({length:4}, (_, beat) => h('div',{className:'tm-rseq__beat' + (rh.count === beat+1 ? ' is-count' : ''),key:beat},
@@ -2193,6 +2216,9 @@ class Component extends DCLogic {
       levelLabel: g === 'daily' || g === 'ab' || g === 'bass' || g === 'eq' ? '' : 'УР. ' + s.level,
       showBoss: play && !!s.boss, bossSteps: s.boss ? s.boss.steps.map((t) => ({ t })) : [],
       showPick, task: task || {}, opts,
+      showChordTrack:play && g==='chord' && !s.boss,
+      chordTrackVerdict:fb?.ok ? 'correct' : fb || wpk.length || s.buildRetry ? 'wrong' : 'run',
+      chordTrackStyle:{'--chord-track-progress':Math.min(91,14+s.right*7)+'%'},
       showBuild, chordPrompt:showBuild ? TM_ARCADE.chordPrompt(task) : '', buildHint, showPiano, whiteKeys, blackKeys,
       showBuildActions: showBuild && (practice || s.buildRetry) && !fb,
       checkBuild: () => this.checkBuild(), clearBuild: () => this.setState({ sel: [] }),
@@ -2203,7 +2229,7 @@ class Component extends DCLogic {
       rhReplayLabel: mp ? (s.replaying ? '♪ Играет…' : '↻ Послушать') : s.replaying ? (this.rhHasTimer() ? '♪ Играет… таймер на паузе' : '♪ Играет…') : 'Послушать ещё раз',
       rhReplayStyle: { padding: '13px 24px', background: s.replaying ? '#fcf7f1' : 'transparent', color: s.replaying ? '#1e1b16' : '#fcf7f1', border: '1px solid ' + (s.replaying ? '#fcf7f1' : '#4a4238'), borderRadius: 100, fontSize: 16, cursor: s.replaying ? 'default' : 'pointer' },
       bpmLocked:g==='daily'||(play && !practice), bpm: s.bpm || 100, bpmUp: () => this.setBpm(5), bpmDown: () => this.setBpm(-5), isRhythmGame: g === 'rhythm',
-      showAB, abQ: showAB ? s.ab.list[s.ab.i].q : '', abTiles, showAbNext: showAB && !!s.abPicked, abNext: this.abNext,
+      showAB, abListening:showAB ? s.playing || '' : '', abQ: showAB ? s.ab.list[s.ab.i].q : '', abTiles, showAbNext: showAB && !!s.abPicked, abNext: this.abNext,
       explain,
       overTag: this._drill ? TM_ARCADE.t('Тренировка','Practice')+' · '+this.META[g].title : s.isBest ? 'НОВЫЙ РЕКОРД · ' + this.META[g].title : 'ИТОГ · ' + this.META[g].title,
       overStats: g==='eq' ? [{k:TM_ARCADE.t('С ПЕРВОЙ ПОПЫТКИ','FIRST TRY'),v:s.right+' / '+s.total},{k:'ОЧКИ',v:s.score+' / '+((s.eqCount || TM_EQ.rounds)*TM_EQ.points)}] : isBassOver ? [{ k: 'ОТЛИЧНЫХ РИСУНКОВ', v: bs.sum.great + ' / ' + lv.rounds.length }, { k: 'ОЧКИ УРОВНЯ', v: bs.sum.total + ' / ' + bs.sum.max }, { k: 'РЕКОРД', v: best ? fmt(best) : '—' }] : [{ k: 'ПРАВИЛЬНО', v: s.right + ' / ' + s.total }, { k: 'МАКС. СЕРИЯ', v: String(s.maxCombo) }, { k: 'РЕКОРД', v: best ? fmt(best) : '—' }],
