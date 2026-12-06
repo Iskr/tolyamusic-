@@ -24,7 +24,7 @@ window.TM_ARCADE = (() => {
     const keys = ['v','seed','mode'];
     if (config.game==='rhythm') keys.push('bpm');
     if (config.game==='bass') keys.push('level');
-    if (config.v === 2) keys.push('difficulty');
+    if (config.v >= 2) keys.push('difficulty');
     if (config.game==='daily') keys.push('day');
     for (const key of keys) url.searchParams.set(key, config[key]);
     return url.href;
@@ -34,14 +34,16 @@ window.TM_ARCADE = (() => {
     if (!Object.hasOwn(game.META, id)) return null;
     const isEq = id === 'eq';
     const difficulty = TM_EQ.levels.includes(p.get('difficulty')) ? p.get('difficulty') : null;
+    const dailyV3=id==='daily' && p.get('v')===String(TM_DAILY.VERSION) && TM_DAILY.validDay(p.get('day'));
     const validSeed = /^\d{1,10}$/.test(p.get('seed')) && Number(p.get('seed')) <= 0xffffffff &&
-      ((p.get('v') === '2' && difficulty !== null && id !== 'bass') || (p.get('v') === '1' && !isEq));
+      (id==='daily' ? dailyV3 && difficulty!==null && Number(p.get('seed'))===TM_DAILY.seedFor(TM,p.get('day')) :
+        (p.get('v')==='2' && difficulty!==null && id!=='bass') || (p.get('v')==='1' && !isEq));
     const number = (key,min,max,fallback) => {const n = Number(p.get(key)); return p.has(key) && Number.isInteger(n) && n >= min && n <= max ? n : fallback;};
     const level = validSeed ? (p.get('v') === '1' ? 'mid' : difficulty) : null;
     const mode = id === 'daily' && level && level !== 'mid' ? 'practice' :
       modes.includes(p.get('mode')) ? p.get('mode') : (isEq ? 'practice' : 'challenge');
     return { game:id, difficulty:level, oldEqLink:isEq && p.get('v') === '1' && p.has('seed'), seed:validSeed ? Number(p.get('seed')) : null, mode,
-      bpm:number('bpm',60,140,100), bassLevel:number('level',0,4,0), day:/^\d{4}-\d{2}-\d{2}$/.test(p.get('day')) ? p.get('day') : game.dateKey() };
+      bpm:number('bpm',60,140,100), bassLevel:number('level',0,4,0), day:id==='daily' ? (validSeed ? p.get('day') : TM_DAILY.dayKey()) : game.dateKey() };
   }
   function scoreRule(id) {
     const thresholds = id === 'ab' || id === 'rhythm' ? '3 → ×1.2, 5 → ×1.5' : id === 'fake' ? '3 → ×1.2, 5 → ×1.5, 10 → ×2' : '3 → ×1.2, 5 → ×1.5, 10 → ×2, 15 → ×3';
@@ -53,7 +55,7 @@ window.TM_ARCADE = (() => {
       case 'ab': return t('6 вопросов. Верный ответ даёт 200 очков × множитель серии. Серия начинается заново в каждом раунде.', 'Six questions. A correct answer earns 200 points × streak multiplier. Each round starts a new streak.')+' '+standard;
       case 'bass': return t('Два рисунка за уровень. Первая проверка даёт до 100 очков за рисунок. Дальше можно менять бас и слушать.', 'Two patterns per level. The first check earns up to 100 points per pattern. Keep editing and listening afterwards.');
       case 'rhythm': return t('Пять рисунков. Таймер только на «Гении», на пятом рисунке — босс. Точный первый ответ на босса даёт 2000 очков. Исправление даёт половину базовых очков.', 'Five patterns. Expert is timed and has a boss on pattern five. A first-try boss answer earns 2000 points. Corrections earn half base points.')+' '+standard;
-      case 'daily': return t('10 нот, 3 ритма, 3 аккорда. Ноты и аккорды дают 100 очков, ритмы 150. Исправление даёт половину базы. У всех темп 100 BPM.', '10 note, 3 rhythm and 3 chord tasks. Notes and chords earn 100 base points, rhythms 150. Corrections earn half base points. Tempo is 100 BPM for everyone.')+speed+' '+standard;
+      case 'daily': return t('Восемь заданий: 3 на слух, 3 на гармонию и 2 на ритм. Таймера и бонуса за скорость нет. За слух и гармонию — 100 очков, за ритм — 150. Исправление даёт половину базы.', 'Eight tasks: 3 pitch, 3 harmony, 2 rhythm. No timer or speed bonus. Pitch and harmony earn 100 base points; rhythm earns 150. Corrections earn half base points.')+' '+standard;
       case 'fake': return note+' '+standard;
       default: return note+speed+(id==='kill'?t(' Промах с первой попытки снимает 100 очков.', ' A first miss costs 100 points.'):'')+' '+standard+' '+t('У «Мидл» и «Гений» босс даёт 2000 очков с первой попытки или 1000 со второй.', 'On Intermediate and Expert, the boss earns 2000 points on the first attempt or 1000 on the second.');
     }
@@ -347,13 +349,15 @@ window.TM_ARCADE = (() => {
           s.game==='bass' && s.bass?.sum && g._lv && g._lv.i+1 < (window.TM_BASS?.LEVELS.length||0) && !needsRotation(s) ?
             btn(t('Следующий уровень','Next level'),()=>g.setState({bassLevel:g._lv.i+1},g.start)) : null,
           g._roundLink && h('a',{className:'tm-unified-challenge',href:g._roundLink},t('Вызов другу','Challenge a friend')))),
+      s.game==='daily'&&feedback.skills ? TM_DAILY.report(feedback,theoryURL) : null,
       details.length ? h('details',{className:'tm-radio-misses tm-unified-misses'},
         h('summary',null,t('Патч: какие вопросы были сложными','Patch: which questions were tricky?')),wrap(...details)) : null);
   }
   function review(g){
     const s=g.state, errors=g._misses||[], seen = new Set();
     const unique = errors.filter(e=>{const key=e.task||e;if(seen.has(key)) return false;seen.add(key);return true;});
-    const feedback = s.game==='eq' ? frequencyFeedback(s,unique) :
+    const feedback = s.game==='daily' ? TM_DAILY.analyze(s,[...(g._moreAttempts?.values()||[])],g._rhythmAttempts) :
+      s.game==='eq' ? frequencyFeedback(s,unique) :
       s.game==='rhythm' ? window.TM_PATCH_RHYTHM?.analyze((g._rhythmAttempts||[]).filter(Boolean)) :
       s.game==='chord' ? chordFeedback([...(g._chordAttempts?.values()||[])]) :
       window.TM_PATCH_MORE?.analyze(s.game,{...s,patchAttempts:[...(g._moreAttempts?.values()||[])],bassLevelSpec:g._lv},unique);

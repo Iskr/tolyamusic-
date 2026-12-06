@@ -6,9 +6,9 @@
 <script src="./support.js"></script>
   <title>Толя Музыка — уроки создания музыки в Ableton Live</title>
   <meta name="description" content="Индивидуальные онлайн-занятия по созданию музыки и работе в Ableton Live. Курсы для новичков, продолжающих и опытных музыкантов." />
-<link rel="stylesheet" href="./site.css">
+<link rel="stylesheet" href="./site.css?v=nav1">
 <script defer src="./i18n-main.js"></script>
-<script defer src="./i18n.js"></script>
+<script defer src="./i18n.js?v=nav1"></script>
 </head>
 <body>
 <x-dc>
@@ -37,19 +37,21 @@
 
 <div style="max-width:100%; overflow-x:clip">
 
-<header class="tm-header">
-  <a href="#top" style="font-family:'IBM Plex Mono',monospace; font-size:13px; letter-spacing:0.14em; text-transform:uppercase">Толя<span style="color:#b9542c">•</span>Music</a>
-  <nav class="tm-nav" aria-label="{{ navigationLabel }}">
-    <a href="#about" style="color:#6b6255">О себе</a>
-    <a href="#courses" style="color:#6b6255">Курсы</a>
-    <a href="#programs" style="color:#6b6255">Программы</a>
-    <a href="#pricing" style="color:#6b6255">Стоимость</a>
-    <a href="#contact" style="color:#6b6255">Контакты</a>
-    <a href="./games.html" style="color:#b9542c">Игры</a>
+<header class="tm-header" data-site-header="true">
+  <a class="tm-main-wordmark" href="#top">Tolya<span>•</span>Music</a>
+  <nav class="tm-nav" aria-label="Основная навигация">
+    <a href="#about" data-site-en="About">О себе</a>
+    <a href="#courses" data-site-en="Courses">Курсы</a>
+    <a href="#programs" data-site-en="Curriculum">Программы</a>
+    <a href="#pricing" data-site-en="Pricing">Стоимость</a>
+    <a href="./theory.html" data-site-en="Theory">Теория</a>
+    <a href="./games.html" data-site-en="Games">Игры</a>
+    <a href="#reviews" data-site-en="Reviews">Отзывы</a>
+    <a href="#contact" data-site-en="Contact">Контакты</a>
   </nav>
   <div class="tm-header-actions">
-    <button type="button" class="tm-lang" onClick="{{ switchLanguage }}" aria-label="{{ languageLabel }}" title="{{ languageLabel }}">{{ otherLanguage }}</button>
-    <a href="#contact" style="padding:9px 20px; background:#1e1b16; color:#fcf7f1; border-radius:100px; font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:0.07em; text-transform:uppercase" style-hover="background:#f4a582; color:#1e1b16">Записаться</a>
+    <button type="button" class="tm-lang" hidden>EN</button>
+    <a href="#contact" class="tm-header-cta" data-site-en="Sign up">Записаться</a>
   </div>
 </header>
 

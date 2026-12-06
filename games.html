@@ -6,22 +6,24 @@
 <meta name="description" content="Восемь музыкальных игр для тренировки слуха, ритма и гармонии. Играй, сравнивай результаты и делись играми с друзьями.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script defer src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="./scores.js"></script>
+<script src="./scores.js?v=20261206.1"></script>
 <script src="./eq.js?v=20261206.1"></script>
 <script src="./patch-rhythm.js?v=20261206.2"></script>
 <script src="./patch-more.js?v=20261206.3"></script>
 <script src="./odd-flow.js?v=20261206.4"></script>
 <script src="./note-shoot-flow.js?v=20261206.4"></script>
 <script src="./patch-stage.js?v=20261206.4"></script>
-<script src="./arcade.js?v=20261206.4"></script>
+<script src="./daily-flow.js?v=20261206.1"></script>
+<script src="./arcade.js?v=20261206.5"></script>
 <script src="./support.js"></script>
-<link rel="stylesheet" href="./site.css">
-<link rel="stylesheet" href="./game-flow.css?v=20261206.4">
+<link rel="stylesheet" href="./site.css?v=nav1">
+<link rel="stylesheet" href="./game-flow.css?v=20261206.5">
 <link rel="stylesheet" href="./odd-flow.css?v=20261206.4">
 <link rel="stylesheet" href="./note-shoot-flow.css?v=20261206.4">
 <link rel="stylesheet" href="./patch-stage.css?v=20261206.4">
-<script defer src="./i18n-games.js?v=20261206.3"></script>
-<script defer src="./i18n.js"></script>
+<link rel="stylesheet" href="./daily-flow.css?v=20261206.1">
+<script defer src="./i18n-games.js?v=20261206.4"></script>
+<script defer src="./i18n.js?v=nav1"></script>
   <link rel="stylesheet" href="./rhythm-fuse.css?v=20261206.1">
 </head>
 <body>
@@ -102,34 +104,40 @@
 
 <div class="tm-root tm-games-root">
 
-<header class="tm-header">
-  <a class="tm-main-wordmark" href="./index.html">Tolya<span>•</span>Music</a>
-  <nav class="tm-nav" aria-label="{{ navigationLabel }}">
-    <a href="./index.html#about" style="color:#6b6255">О себе</a>
-    <a href="./index.html#courses" style="color:#6b6255">Курсы</a>
-    <a href="./index.html#programs" style="color:#6b6255">Программы</a>
-    <a href="./index.html#pricing" style="color:#6b6255">Стоимость</a>
-    <a href="./index.html#contact" style="color:#6b6255">Контакты</a>
-    <a href="#games" style="color:#b9542c">Игры</a>
-    <a href="./theory.html">Теория</a>
+<header class="tm-header" data-site-header="true">
+  <a class="tm-main-wordmark" href="./index.html#top">Tolya<span>•</span>Music</a>
+  <nav class="tm-nav" aria-label="Основная навигация">
+    <a href="./index.html#about" data-site-en="About">О себе</a>
+    <a href="./index.html#courses" data-site-en="Courses">Курсы</a>
+    <a href="./index.html#programs" data-site-en="Curriculum">Программы</a>
+    <a href="./index.html#pricing" data-site-en="Pricing">Стоимость</a>
+    <a href="./theory.html" data-site-en="Theory">Теория</a>
+    <a href="#games" data-site-en="Games" aria-current="page">Игры</a>
+    <a href="./index.html#reviews" data-site-en="Reviews">Отзывы</a>
+    <a href="./index.html#contact" data-site-en="Contact">Контакты</a>
   </nav>
   <div class="tm-header-actions">
-    <button type="button" class="tm-lang" onClick="{{ switchLanguage }}" aria-label="{{ languageLabel }}" title="{{ languageLabel }}">{{ otherLanguage }}</button>
-    <a href="./index.html#contact" style="padding:9px 20px; background:#1e1b16; color:#fcf7f1; border-radius:100px; font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:0.07em; text-transform:uppercase" style-hover="background:#e0794f; color:#1e1b16">Записаться</a>
+    <button type="button" class="tm-lang" hidden>EN</button>
+    <a href="./index.html#contact" class="tm-header-cta" data-site-en="Sign up">Записаться</a>
   </div>
 </header>
 
 <section id="games" class="tm-catalog">
-  <div class="tm-catalog-welcome">
-    <h1>Музыкальные игры</h1>
-    <aside class="tm-catalog-patch" aria-label="{{ patchWelcomeLabel }}">
-      <img src="./img/cat-f1.png" alt="" fetchpriority="high">
-      <div class="tm-catalog-patch-bubble">
-        <p class="tm-catalog-patch-hi">{{ patchWelcomeHi }}</p>
-        <p class="tm-catalog-patch-copy">{{ patchWelcomeCopy }} <strong class="tm-catalog-patch-invite">{{ patchWelcomeInvite }}</strong></p>
-      </div>
-    </aside>
+  <div class="tm-catalog-welcome" aria-label="{{ patchWelcomeLabel }}">
+    <div class="tm-catalog-patch-art" aria-hidden="true">
+      <svg viewBox="0 0 420 170" preserveAspectRatio="xMidYMid meet" fill="none" focusable="false">
+        <path d="M5 84h19m14 0 10-17 13 47 14-71 14 81 15-104 14 120 16-88 12 47 14-15h27m59 0h18l15-21 12 49 14-67 14 87 14-107 16 113 13-74 12 42 14-23h25" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <img src="./img/patch-welcome.webp" alt="" fetchpriority="high" decoding="async">
+    </div>
+    <div class="tm-catalog-patch-bubble">
+      <p class="tm-catalog-patch-kicker">{{ patchWelcomeKicker }}</p>
+      <p class="tm-catalog-patch-hi">{{ patchWelcomeHi }}</p>
+      <p class="tm-catalog-patch-copy">{{ patchWelcomeCopy }}</p>
+      <a class="tm-catalog-patch-invite" href="#game-catalog">{{ patchWelcomeInvite }} <span aria-hidden="true">↓</span></a>
+    </div>
   </div>
+  <h1 id="game-catalog">Музыкальные игры</h1>
   <div class="tm-cards">
     <button class="tm-card tm-game-card tm-game-card--ab" type="button" onClick="{{ go.ab }}">
         <span class="tm-game-card-art" aria-hidden="true"><svg viewBox="0 0 200 140" aria-hidden="true"><path d="M10 52 L16 58 L26 39 L36 59 L46 38 L56 60 L66 37 L76 61 L86 36 L96 62 L106 35 L116 63 L126 34 L136 64 L146 46 L156 65 L166 45 L176 66 L186 44" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 104 Q15 118 20 104 Q25 90 30 104 Q35 118 40 104 Q45 90 50 104 Q55 118 60 104 Q65 90 70 104 Q75 118 80 104 Q85 90 90 104 Q95 118 100 104 Q105 90 110 104 Q115 118 120 104 Q125 90 130 104 Q135 118 140 104 Q145 90 150 104 Q155 118 160 104 Q165 90 170 104 Q175 118 180 104 Q185 90 190 104" stroke="#e0845e" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text x="182" y="40" font-family="IBM Plex Mono, monospace" font-size="18" fill="#b9542c" fill-opacity=".5">А</text><text x="182" y="94" font-family="IBM Plex Mono, monospace" font-size="18" fill="#b9542c" fill-opacity=".5">Б</text></svg></span>
@@ -191,7 +199,7 @@
 
         <span style="display:flex; justify-content:space-between; width:100%; font-family:'IBM Plex Mono',monospace; font-size:12px; color:#1e1b16"><span>{{ todayLabel }}</span></span>
         <span class="tm-game-card-title">ЗАДАНИЕ ДНЯ</span>
-        <span class="tm-game-card-copy">Один набор на всех на сегодня: 10 нот, 3 ритма, 3 гармонии. ТОП-3 дня.</span>
+        <span class="tm-game-card-copy">Восемь заданий на слух, гармонию и ритм. В конце Патч подскажет, что повторить.</span>
         <span style="margin-top:auto; font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:#1e1b16">всё сразу</span>
       </button>
   </div>
@@ -592,6 +600,7 @@
         <sc-if value="{{ showBoss }}" hint-placeholder-val="{{ false }}">
           <div style="display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 10px; flex:none"><span style="padding:3px 10px; background:#f4a582; color:#1e1b16; border-radius:100px; font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:0.12em">БОСС · +2000</span><span style="font-size:16px; font-weight:600; line-height:1.35">{{ bossLine }}</span></div>
         </sc-if>
+        {{ dailyStage }}
         <sc-if value="{{ showPick }}" hint-placeholder-val="{{ false }}">
           <div style="display:flex; flex-direction:column; gap:4px; flex:none">
             <span style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:0.12em; text-transform:uppercase; color:#f4a582">{{ task.kind }}</span>
@@ -784,7 +793,7 @@ class Component extends DCLogic {
     chord: { title: 'АККОРДОВЫЙ ЗАБЕГ', meta: '60 сек на раунд', rules: ['«Собери Dm» — отметь нужные звуки на клавиатуре.', 'Иногда наоборот: по нотам назови аккорд.', 'На раунд даётся 60 секунд. На ошибку есть одно исправление, потом звучат твой аккорд и правильный.', 'Сложность растёт каждые три задания. Каждое десятое задание открывает босса.'] },
     ab: { title: 'ПОСЛУШАЙ A ИЛИ B', meta: '6 вопросов · ≈ 90 сек', rules: ['Два коротких фрагмента, А и Б. Слушай сколько угодно.', 'Выбери тот, что подходит под условие.', 'После ответа — короткое объяснение.', 'Нужны наушники или нормальные колонки.'] },
     bass: { title: 'СОБЕРИ БАС', meta: '5 уровней · по 2 рисунка · ≈ 2 мин', rules: ['Звучат барабаны и аккорды. Высота баса уже задана — ты решаешь только, КОГДА он играет.', 'Нажимай шаги в строке баса. Луп не останавливается: изменения слышны со следующего шага.', '«Проверить» разбирает рисунок: связь с бочкой, плотность, паузы, синкопы. Ошибок нет — есть эффект решения.', 'В зачёт идёт первая проверка раунда. Потом можно экспериментировать сколько угодно.'] },
-    daily: { title: 'ЗАДАНИЕ ДНЯ', meta: '16 заданий · одинаковые для всех сегодня', rules: ['10 заданий на ноты, 3 ритма, 3 гармонии.', 'Скорость ответа и серия увеличивают очки.', 'В зачёт идёт лучший результат за день.', 'Попал в ТОП-3 — оставь никнейм.'] },
+    daily: { title: 'ЗАДАНИЕ ДНЯ', meta: '8 заданий · три навыка', rules: ['3 задания на слух, 3 на гармонию, 2 на ритм.', 'Играй в своём темпе. За серию верных ответов больше очков.', 'У всех на «Мидл» один набор. В зачёт идёт лучший результат за день.', 'Патч считает первые ответы, а не исправления.'] },
   };
   LINES = {
     idle: ['Готов? Жми старт.', 'Наушники надел? Поехали.'],
@@ -804,9 +813,9 @@ class Component extends DCLogic {
     window.addEventListener('pagehide', this._onVis);
     this._to = new Set();
     const best = {};
-    ['ab', 'eq', 'fake', 'rhythm', 'kill', 'chord', 'bass', 'daily'].forEach((g) => { const v = +localStorage.getItem('tm_best_' + g); if (v) best[g] = v; });
+    ['ab', 'eq', 'fake', 'rhythm', 'kill', 'chord', 'bass', 'daily'].forEach((g) => { const v = +localStorage.getItem(g==='daily' ? TM_DAILY.localBestKey : 'tm_best_' + g); if (v) best[g] = v; });
     let dailyRec = null;
-    try { dailyRec = JSON.parse(localStorage.getItem('tm_daily_' + this.dateKey()) || 'null'); } catch (e) {}
+    try { dailyRec = JSON.parse(localStorage.getItem(TM_DAILY.dayRecordKey(TM_DAILY.dayKey())) || 'null'); } catch (e) {}
     let bassDone = {};
     try { bassDone = JSON.parse(localStorage.getItem('tm_bass_done') || '{}') || {}; } catch (e) {}
     const bassLevel = window.TM_BASS ? Math.max(0, TM_BASS.LEVELS.findIndex((L) => !bassDone[L.id])) : 0;
@@ -1089,11 +1098,11 @@ class Component extends DCLogic {
     if ((g === 'bass' ? !this.state.bassSelected : !this.state.difficulty) && !this._drill) return;
     this.stopAll(); this.ac();
     const shared = this._shared, drill = this._drill;
-    const day = shared?.day || this.dateKey();
-    const seed = g === 'daily' ? TM.hash('tm-daily-' + day) >>> 0 : shared?.seed ?? crypto.getRandomValues(new Uint32Array(1))[0];
+    const day = g === 'daily' ? (TM_DAILY.validDay(shared?.day) ? shared.day : TM_DAILY.dayKey()) : shared?.day || this.dateKey();
+    const seed = g === 'daily' ? TM_DAILY.seedFor(TM,day) : shared?.seed ?? crypto.getRandomValues(new Uint32Array(1))[0];
     const bpm = g === 'daily' ? 100 : g === 'rhythm' ? TM_ARCADE.RHYTHM_BPM[this.state.difficulty] || TM_ARCADE.RHYTHM_BPM.mid : this.state.bpm || 100;
     const mode = this.state.chordMode;
-    this._round = {v:g === 'bass' ? 1 : 2,game:g,seed,mode,bpm,level:this.state.bassLevel || 0,difficulty:this.state.difficulty || 'mid',day};
+    this._round = {v:g === 'daily' ? TM_DAILY.VERSION : g === 'bass' ? 1 : 2,game:g,seed,mode,bpm,level:this.state.bassLevel || 0,difficulty:this.state.difficulty || 'mid',day};
     const adaptiveEq = g === 'eq' && !shared && !drill;
     this._roundLink = drill || adaptiveEq ? null : TM_ARCADE.roundUrl(this._round);
     this.r = TM.rng(seed);
@@ -1109,7 +1118,7 @@ class Component extends DCLogic {
         ? [TM_EQ.adaptiveTask(this.r,this.state.difficulty,base.eqStep)]
         : TM_EQ.deck(this.r,this.state.difficulty);
     }
-    if (g === 'daily') base.dq = this.buildDaily(this.state.difficulty);
+    if (g === 'daily') { base.dq = TM_DAILY.build(TM,day,this.state.difficulty); this._dailyAudioToken=null; }
     if (g === 'ab') base.ab = drill ? {list:[drill.task],i:0} : this.buildAB();
     if (g === 'bass') { if (!window.TM_BASS) return; base.bass = this.bassSetup(); if (drill) base.bass = this.bassRound(this._lv, drill.ri, []); }
     this.setState(base, () => {
@@ -1227,7 +1236,7 @@ class Component extends DCLogic {
         this.blip(false);
         return;
       }
-      this.award(true, { speed: fast || daily || this.timed(), fixed: daily || s.game === 'fake' });
+      this.award(true, { speed: !daily && (fast || this.timed()), fixed: daily || s.game === 'fake' });
       this.setState({ fb: { i, ok: true } });
       return this.later(() => this.advance(), fast ? 200 : 480);
     }
@@ -1428,7 +1437,7 @@ class Component extends DCLogic {
   }
   rhHasTimer() {
     const s = this.state;
-    return s.chordMode === 'challenge' && (s.game === 'daily' || (s.game === 'rhythm' && s.difficulty === 'hard'));
+    return s.chordMode === 'challenge' && s.game === 'rhythm' && s.difficulty === 'hard';
   }
   rhInput(keepMood) {
     this.patchRh({ sub: 'input' });
@@ -1479,8 +1488,9 @@ class Component extends DCLogic {
     const s = this.state, rh = s.rh;
     if (!rh || rh.sub !== 'input') return;
     const ok = rh.target.every((v, i) => v === rh.input[i]);
-    if (s.game==='rhythm' && !this._rhythmAttempts[s.round]) {
-      this._rhythmAttempts[s.round] = {target:rh.target.slice(), input:rh.input.slice()};
+    const rhythmIndex=s.game==='daily'?s.di:s.round;
+    if ((s.game==='rhythm'||s.game==='daily') && !this._rhythmAttempts[rhythmIndex]) {
+      this._rhythmAttempts[rhythmIndex] = {target:rh.target.slice(), input:rh.input.slice()};
     }
     const res = rh.target.map((v, i) => (v && rh.input[i] ? 'hit' : v ? 'miss' : rh.input[i] ? 'extra' : ''));
     const daily = s.game === 'daily';
@@ -1497,7 +1507,7 @@ class Component extends DCLogic {
       combo = s.combo + 1;
       this.setState({ score: s.score + 2000, combo, maxCombo: Math.max(s.maxCombo, combo), right: s.right + 1, total: s.total + 1 });
       this.burst('+2000'); this.say('bosswin'); this.blip(true);
-    } else combo = this.award(ok, { base: Math.round((150 + 60 * (s.level - 1)) * (rh.fix ? 0.5 : 1)), fixed: daily || rh.fix, max: 5, step: 1, speed: daily && !rh.fix });
+    } else combo = this.award(ok, { base: Math.round((150 + 60 * (s.level - 1)) * (rh.fix ? 0.5 : 1)), fixed: daily || rh.fix, max: 5, step: 1 });
     this.patchRh({ sub: 'result', res, ok, pos: -1, playLbl: '' });
     const next = () => {
       if (daily) return this.advance();
@@ -1521,23 +1531,35 @@ class Component extends DCLogic {
   };
 
   // DAILY
-  buildDaily(difficulty = 'mid') {
-    const r = this.r;
-    const level = l => difficulty==='easy' ? Math.min(2,l) : difficulty==='hard' ? Math.min(4,l+1) : l;
-    const uniq = (fn) => { let t; for (let i = 0; i < 25; i++) { t = fn(); if (!this.seenTask(t)) break; } this.markTask(t); return t; };
-    const N = (l) => ({ kind: 'pick', task: uniq(() => TM.wrongNoteTask(level(l), r)) });
-    const H = (l) => ({ kind: 'pick', task: uniq(() => TM.chordNameTask(level(l), r)) });
-    const R = (l) => ({ kind: 'rhythm', target: uniq(() => TM.rhythmTask(level(l), r)) });
-    return [N(1), N(1), N(1), N(2), R(2), N(2), H(2), N(2), N(3), R(3), N(3), H(3), N(3), N(4), R(4), H(4)];
-  }
+  dailyListen = (choice) => {
+    const s=this.state, task=s.task;
+    if (s.game!=='daily'||s.phase!=='play'||!task||s.dailyPlaying!=null||s.fb) return;
+    if (choice!=='reference' && !task.reference) return;
+    const token=this._dailyAudioToken={};
+    const reference=choice==='reference';
+    const previous=s.dailyHeard||[];
+    this.setState({dailyPlaying:choice});
+    this.reviewSound(()=>{
+      let duration=.65;
+      if (reference&&task.reference) { this.playOdd(task.reference); duration=.42*task.reference.length+.2; }
+      else if (reference) { duration=this.playSet(task.play,this.now()+.05,false,false); }
+      else this.keys(task.options[choice].midi,this.now()+.03,.48,.12);
+      this.later(()=>{
+        if (this._dailyAudioToken!==token||this.state.task!==task||this.state.phase!=='play') return;
+        const heard=[...previous,choice];
+        this.setState({dailyPlaying:null,dailyHeard:heard});
+      },duration*1000);
+    });
+  };
   runDaily() {
+    this._dailyAudioToken=null; this.stopReview();
     const s = this.state, it = s.dq[s.di];
     if (it.kind === 'rhythm') {
-      this.setState({ task: null, fb: null, rh: this.freshRh(it.target, false) });
+      this.setState({ task: null, fb: null, dailyPlaying:null, dailyHeard:[], rh: this.freshRh(it.target, false) });
       this.say('listen');
       this.later(() => this.playPattern(it.target, true, () => this.rhInput()), 350);
     } else {
-      this.setState({ rh: null, task: it.task, fb: null, wrongPicks: [], listenLbl: '' });
+      this.setState({ rh: null, task: it.task, fb: null, wrongPicks: [], listenLbl: '',dailyPlaying:null,dailyHeard:[] });
       this._t0 = performance.now();
     }
   }
@@ -1571,11 +1593,16 @@ class Component extends DCLogic {
     this.setState({ tab: 'rank', rankGame: game, rank: { status: 'loading' } });
     const d = new Date();
     const month = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-01';
+    const dailyFrom = game==='daily' ? TM_DAILY.RANK_FROM : null;
+    if (dailyFrom && TM_DAILY.dayKey()<dailyFrom) {
+      this.setState({ rank: { status:'ok', month:[], all:[] } });
+      return;
+    }
     try {
       await TM_SCORES.flush(this);
       const [m, a] = await Promise.all([
-        this.rpc('get_ranking', { p_game: game, p_from: month, p_client: this.cid() }),
-        this.rpc('get_ranking', { p_game: game, p_from: null, p_client: this.cid() }),
+        this.rpc('get_ranking', { p_game: game, p_from: dailyFrom && dailyFrom>month ? dailyFrom : month, p_client: this.cid() }),
+        this.rpc('get_ranking', { p_game: game, p_from: dailyFrom, p_client: this.cid() }),
       ]);
       if (req === this._rq) this.setState({ rank: { status: 'ok', month: m || [], all: a || [] } });
     } catch (e) {
@@ -1820,19 +1847,20 @@ class Component extends DCLogic {
     this.stopAll();
     const s = this.state, g = s.game;
     const best = { ...s.best };
-    const ranked = s.chordMode === 'challenge' && !this._drill && g !== 'eq' && (g === 'bass' || s.difficulty === 'mid') && (g !== 'daily' || this._round.day === this.dateKey());
+    const dailyToday=g==='daily'&&s.difficulty==='mid'&&s.total===TM_DAILY.COUNT&&this._round.day===TM_DAILY.dayKey();
+    const ranked = s.chordMode === 'challenge' && !this._drill && g !== 'eq' && (g === 'bass' || s.difficulty === 'mid') && (g !== 'daily' || (dailyToday && TM_DAILY.ranked(this._round.day)));
     const isBest = ranked && s.score > 0 && s.score > (best[g] || 0);
-    if (isBest) { best[g] = s.score; localStorage.setItem('tm_best_' + g, String(s.score)); }
+    if (isBest) { best[g] = s.score; localStorage.setItem(g==='daily' ? TM_DAILY.localBestKey : 'tm_best_'+g, String(s.score)); }
     const extra = {};
-    if (ranked && g === 'daily') {
-      const k = 'tm_daily_' + this.dateKey();
-      const prev = s.dailyRec;
+    if (dailyToday) {
+      const k=TM_DAILY.dayRecordKey(this._round.day);
+      let prev; try {prev=JSON.parse(localStorage.getItem(k)||'null');} catch {}
       const rec = { score: Math.max(s.score, prev ? prev.score : 0), nick: prev ? prev.nick : '' };
       localStorage.setItem(k, JSON.stringify(rec));
       extra.dailyRec = rec;
     }
     const scored = ranked && s.score > 0;
-    this._lb = ranked && g === 'daily' ? { game: 'daily', day: this.dateKey() } : scored ? { game: g, day: this.dateKey() } : null;
+    this._lb = ranked && g === 'daily' ? { game: 'daily', day: this._round.day, format:TM_DAILY.VERSION } : scored ? { game: g, day: this.dateKey() } : null;
     this.setState({ phase: 'over', best, isBest, boss: null, playing: null, lb: null, ...extra });
     if (this._lb) this.syncBoard(s.score);
     const acc = s.total ? s.right / s.total : 0;
@@ -1856,7 +1884,7 @@ class Component extends DCLogic {
     const task = s.task;
     const oddPlay = play && g==='fake' && !!task?.reference;
     const noteShoot = play && g==='kill' && !s.boss && task?.type==='pick';
-    const showPick = play && !oddPlay && !noteShoot && !s.boss && !isRh && !!task && task.type === 'pick';
+    const showPick = play && g!=='daily' && !oddPlay && !noteShoot && !s.boss && !isRh && !!task && task.type === 'pick';
     const showBuild = play && !s.boss && g === 'chord' && !!task && task.type === 'build';
     const showAB = play && g === 'ab' && !!s.ab;
     // mp — старая встроенная мобильная раскладка больше не используется: на телефоне игры живут в оболочке (sh)
@@ -2103,7 +2131,7 @@ class Component extends DCLogic {
       : showBass ? (bgHint || trPatch('Послушай, как выбранный бас ложится на бочку.','Listen to how your bass fits the kick.'))
       : explain || (showBuild ? buildHint : '') || (showAB ? trPatch('Прослушай A и B, затем выбери один вариант.','Listen to A and B, then choose one.') : '')
       || (s.boss ? trPatch('Какая нота получится?','Which note do you get?') : '')
-      || (g==='daily' ? trPatch('Решай по одному заданию. Набор сегодня у всех одинаковый.','One question at a time. Today everyone gets the same set.') : s.line);
+      || (g==='daily' ? trPatch('Слушай и отвечай в своём темпе. На уровне «Мидл» набор общий.','Listen and answer at your own pace. The Intermediate set is shared.') : s.line);
     const patchFooter = usePatchFooter ? window.TM_PATCH_STAGE.view({game:g,text:patchText,verdict:patchVerdict}) : null;
     const isBassOver = s.phase === 'over' && g === 'bass' && !!(bs && bs.sum) && !!lv;
     const railW = Math.min(205, Math.max(124, Math.floor((s.vw || 800) * .28))), tight = sh && railW < 200;
@@ -2120,7 +2148,7 @@ class Component extends DCLogic {
       chord: 'Собирай аккорды на клавиатуре и узнавай их по нотам.',
       ab: 'Послушай два фрагмента и выбери тот, что подходит под условие.',
       bass: 'Высота баса задана — решай, когда он играет: с бочкой, между ударами или в синкопу.',
-      daily: 'Один набор на всех: ноты, ритмы и гармония. ТОП-3 дня.',
+      daily: 'Восемь коротких задач: слух, гармония и ритм.',
     };
     let canFull = false;
     try { canFull = sh && mob && !document.fullscreenElement && !!document.documentElement.requestFullscreen; } catch (e) {}
@@ -2146,7 +2174,7 @@ class Component extends DCLogic {
     }
     const rankChips = ['daily', 'eq', 'fake', 'rhythm', 'kill', 'chord', 'ab', 'bass'].map((id) => ({ title: this.META[id].title, selected: (s.rankGame || 'daily') === id, press: () => this.loadRanking(id), style: { flex: 'none', whiteSpace: 'nowrap', padding: '8px 14px', borderRadius: 100, cursor: 'pointer', fontFamily: '"IBM Plex Mono", monospace', fontSize: 11, letterSpacing: '0.08em', border: '1px solid ' + ((s.rankGame || 'daily') === id ? '#1e1b16' : '#ead9c6'), background: (s.rankGame || 'daily') === id ? '#1e1b16' : 'transparent', color: (s.rankGame || 'daily') === id ? '#fcf7f1' : '#4a4339' } }));
     const rg = s.rankGame || 'daily';
-    const rankRule = rg === 'daily' ? 'Складываются лучшие результаты за каждый день. Чем чаще играешь, тем выше поднимаешься.' : rg === 'bass' ? 'В зачёт идёт лучший результат за одну игру.' : TM_ARCADE.t('В зачёт идёт лучший результат на уровне «Мидл».', 'Your best Intermediate score counts.');
+    const rankRule = rg === 'daily' ? TM_ARCADE.t('В новом рейтинге с 7 декабря складываются лучшие результаты дня за восемь заданий.','The new leaderboard sums daily bests from the eight-question round, from December 7 onwards.') : rg === 'bass' ? 'В зачёт идёт лучший результат за одну игру.' : TM_ARCADE.t('В зачёт идёт лучший результат на уровне «Мидл».', 'Your best Intermediate score counts.');
     const tabStyle = (on) => ({ padding: '10px 20px', borderRadius: 100, border: 'none', cursor: 'pointer', fontSize: 15, fontWeight: 600, background: on ? '#1e1b16' : 'transparent', color: on ? '#fcf7f1' : '#4a4339' });
     const rk = s.rank || {};
     const MONTHS = ['ЯНВАРЬ', 'ФЕВРАЛЬ', 'МАРТ', 'АПРЕЛЬ', 'МАЙ', 'ИЮНЬ', 'ИЮЛЬ', 'АВГУСТ', 'СЕНТЯБРЬ', 'ОКТЯБРЬ', 'НОЯБРЬ', 'ДЕКАБРЬ'];
@@ -2174,6 +2202,7 @@ class Component extends DCLogic {
     return {
       ...window.TM_LANGUAGE_CONTROL,
       patchWelcomeLabel:trPatch('Знакомство с Патчем','Meet Patch'),
+      patchWelcomeKicker:trPatch('Твой проводник по играм','Your guide to the games'),
       patchWelcomeHi:trPatch('Привет, я Патч!','Hi, I’m Patch!'),
       patchWelcomeCopy:trPatch('Я проведу тебя по музыкальным играм. Потренируем слух и чувство ритма, научимся различать ноты и аккорды. После игры подскажу, что ещё прокачать.','I’ll guide you through the music games. We’ll train your ear, feel the beat, and tell notes and chords apart. After each game, I’ll suggest what to practice next.'),
       patchWelcomeInvite:trPatch('Давай сыграем?','Ready to play?'),
@@ -2207,7 +2236,7 @@ class Component extends DCLogic {
       pianoStyle: { position: 'relative', width: '100%', maxWidth: 760, height: 'clamp(140px,22vw,200px)', userSelect: 'none' },
       mobOpen: false, openShell: this.openShell,
       // мобильная landscape-оболочка (общая для всех игр)
-      patchFooter,
+      patchFooter, dailyStage:play&&curDaily ? TM_DAILY.prompt(this,curDaily) : null,
       shellClass: 'tm-shell' + (patchFooter ? ' tm-shell-patch-stage' : '') + (radioResult ? ' tm-shell-unified-result' : '') + (oddPlay ? ' tm-shell-odd-flow tm-shell-odd' : '') + (showBass ? ' tm-bass-play' : '') + (noteShoot ? ' tm-shell-note-shoot' : '') + (lightGame ? ' tm-shell-light-game' : '') + (play ? ' tm-shell-playing' : '') + (g === 'ab' ? ' tm-shell-ab' : '') + (!mob ? ' tm-shell-desktop' : '') + (radioStage ? ' tm-shell-radio' : '') + (land ? '' : ' tm-shell-portrait') + (isRh && land ? ' tm-shell-rhythm' : showBass && land ? ' tm-shell-bass' : ''),
       shellOn: sh && (!needsRotation || !play), portraitResult:sh && needsRotation && !play,
       resultsRotate:TM_ARCADE.t('Для следующего раунда поверни телефон горизонтально.','Turn your phone sideways for the next round.'), rulesOpen: sh && land && !!s.rulesOpen, canFull,

@@ -4,7 +4,7 @@ window.TM_SCORES = (() => {
   const week = 7 * 86400000;
   function enqueue(board, score, client) {
     const key = prefix + crypto.randomUUID();
-    localStorage.setItem(key, JSON.stringify({day:board.day, game:board.game, score, client}));
+    localStorage.setItem(key, JSON.stringify({day:board.day, game:board.game, score, client, format:board.format}));
     return key;
   }
   function pending(today, client) {
@@ -16,6 +16,9 @@ window.TM_SCORES = (() => {
       try { result = JSON.parse(localStorage.getItem(key)); } catch {}
       if (!result || !Number.isInteger(result.score) || !Number.isFinite(Date.parse(result.day)) || Date.parse(result.day) < oldest) {
         localStorage.removeItem(key);
+      } else if (result.game==='daily' && window.TM_DAILY && result.day>=window.TM_DAILY.RANK_FROM && result.format!==window.TM_DAILY.VERSION) {
+        // Never submit a cached, old-format score to a new-format league day.
+        continue;
       } else if (result.client === client) entries.push({key, result});
     }
     return entries;
