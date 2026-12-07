@@ -1,0 +1,54 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Собери бас · TolyaMusic</title><script src="https://telegram.org/js/telegram-web-app.js" defer></script>
+<style>
+:root{font:16px/1.4 system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100svh;color:var(--ink)}
+main{width:min(100%,640px);margin:auto;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+p{margin:0}
+.station{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;padding:0 2px 6px;border-bottom:1px solid;color:var(--accent);font:800 .76rem ui-monospace,monospace;letter-spacing:.03em}
+.station-tag{border:1px solid var(--metal);border-radius:100px;padding:4px 8px;white-space:nowrap;margin-inline-start:auto}
+.station a{min-height:44px;display:inline-flex;align-items:center;color:var(--accent);text-underline-offset:3px}
+.intro{display:grid;align-items:end;isolation:isolate;overflow:hidden;margin:8px 0;border:1px solid var(--metal);border-radius:18px}
+.intro-copy{z-index:1;align-self:center;min-width:0;padding:clamp(10px,3vw,24px)}
+.intro h1{margin:.11em 0 .23em;font:800 clamp(1.7rem,6.6vw,4rem)/1 Georgia,serif;letter-spacing:-.04em}
+.intro-copy>p:last-child{max-width:37ch;font-size:clamp(.85rem,2.4vw,1.05rem)}
+.eyebrow{font:800 .7rem ui-monospace,monospace;text-transform:uppercase;letter-spacing:.065em}
+.art{position:relative;display:grid;place-items:end center;isolation:isolate}
+.art::before{content:"";position:absolute;inset:auto 0 0 50%;transform:translateX(-50%);height:93%;aspect-ratio:1;border:1px solid;border-radius:50%;z-index:-1}
+.art img{object-fit:contain;object-position:center bottom;width:100%;height:100%}
+button{color:inherit;font:750 .86rem system-ui;min-height:44px;background:#ffedcd;border:1px solid #917d56;border-radius:9px;padding:5px 10px;cursor:pointer}
+a:focus-visible,button:focus-visible{outline:2px solid #7d4a2d;outline-offset:3px}
+button:disabled{opacity:.62;cursor:default}
+.choices button{min-width:0}
+.deck>div{min-width:0}
+@media(min-width:470px) and (max-height:430px) and (orientation:landscape){
+ main{padding-block-end:12px}
+ .intro{margin:5px 0}
+ .intro .art{height:81px!important}
+ .intro-copy{padding-block:6px}
+ .intro h1{font-size:clamp(1.25rem,5vw,2rem)}
+}
+
+:root{color-scheme:light;--ink:#392716;--muted:#64472e;--accent:#674426;--metal:#ab8051}
+body{background:radial-gradient(ellipse at 86% 3%,#deb688,transparent 58%),linear-gradient(145deg,#fff1db,#e7cfb4)}
+main{max-width:640px}.station{border-color:var(--metal)}
+.intro{grid-template-columns:1fr minmax(100px,.42fr);background:repeating-linear-gradient(15deg,transparent 0 17px,#8c5a3313 18px 19px),linear-gradient(145deg,#fff0cf,#ddb084);box-shadow:inset 0 0 0 2px #ffedba55,0 6px 21px #56381918}
+.eyebrow,.intro-copy>p:last-child{color:#65422b}.intro .art{height:clamp(109px,30vw,166px)}.intro .art:before{border-color:#b68a50;background:repeating-radial-gradient(circle,#98613c30 0 1px,transparent 2px 11px)}.intro img{width:95%;filter:drop-shadow(0 3px 4px #62412875)}
+.table{border:1px solid var(--metal);border-radius:16px;background:#fff8e9;box-shadow:0 6px 14px #49351f1d;padding:clamp(10px,2.4vw,16px)}.table h2{margin:0 0 10px;font-size:clamp(1.09rem,4.2vw,1.53rem);line-height:1.13}
+.audio,.choices{display:grid;grid-template-columns:1fr 1fr;gap:7px}.deck{min-width:0;display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:5px;border:2px solid #aa764a;border-top-color:#edc586;border-radius:12px;padding:4px;background:radial-gradient(ellipse at 10% 3%,#68452c,#302017 80%);color:#ffdeb3}
+.deck[data-active=true]{border-color:#eece93}.deck span{display:block;font:800 clamp(.62rem,2.4vw,.77rem) ui-monospace,monospace;text-transform:uppercase;white-space:nowrap}
+.deck button{border:2px solid #ac7849;border-radius:50%;width:44px;height:44px;padding:0;background:radial-gradient(circle at 30% 18%,#ffe8b5,#c08348 70%);color:#382415;font-size:1.04rem}
+.wave{height:16px;position:relative;background:repeating-linear-gradient(90deg,transparent 0 8px,#ffe1b426 8px 9px);overflow:hidden}.wave svg{display:block;width:100%;height:100%}.wave i{position:absolute;height:100%;width:2px;left:var(--play,0%);top:0;background:#fff4ca;box-shadow:0 0 5px #ffe4a3;display:none}.deck[data-active=true] i{display:block}
+.choices{margin-top:7px}.choices button{color:#58361f;background:linear-gradient(145deg,#fff0d3,#ead2aa);border-color:#c19460}.choices [data-mark=right]{background:#e2edde;border-color:#78996d;color:#244929;opacity:1}.choices [data-mark=wrong]{background:#f9ded5;border-color:#b9806f;color:#742d27;opacity:1}.note{margin:8px 0 0;color:#624932;font-size:.86rem}
+.feedback{margin:8px 0 0;padding:8px;display:grid;grid-template-columns:36px 1fr;align-items:center;gap:8px;background:#e5efdb;color:#284d32;border:1px solid #aebd94;border-radius:10px}.feedback[data-kind=wrong]{background:#f7e6dd;color:#753e2c;border-color:#d6a58e}
+.reply-tag{font-size:1.45rem;font-weight:900;text-align:center;border-radius:50%;border:1px solid currentColor}.feedback p{font-size:.87rem}.next{background:#654229;color:#fff4da;border-color:#654229;margin-top:8px}.more{margin-top:8px;color:#614633}.more a{color:inherit;text-underline-offset:3px}
+#hero[data-reaction=right] img{animation:yay .34s ease-out}#hero[data-reaction=wrong] img{animation:oops .32s ease-out}
+#hero[data-reaction=right]{border-color:#72956d}#hero[data-reaction=wrong]{border-color:#bb816a}
+@keyframes yay{50%{transform:translateY(-7px) rotate(5deg)}}@keyframes oops{50%{transform:translateX(-4px) rotate(-5deg)}}@media(prefers-reduced-motion:reduce){.intro img{animation:none!important}}[hidden]{display:none!important}
+</style></head>
+<body><main><header class="station"><a id="back" href="../games.html#games">← Все игры</a><span>◈ &nbsp; TOLYAMUSIC</span><span class="station-tag" id="counter"></span></header>
+<section class="intro" id="hero"><div class="intro-copy"><p class="eyebrow" id="eyebrow">Патч · басовая партия</p><h1 id="game-title">Собери бас</h1><p id="caption">Барабаны одинаковые. Послушай, как меняется бас.</p></div><div class="art"><img src="../img/patch-stage-bass.webp" alt="Патч с бас-гитарой" width="160" height="160"></div></section>
+<section class="table" id="game"><h2 id="prompt"></h2><div class="audio" id="decks"></div><div class="choices" id="choices"></div>
+<p class="note" role="status" id="note">Сначала послушай оба варианта.</p><div class="feedback" id="feedback" role="status" hidden><span class="reply-tag" id="mark" aria-hidden="true"></span><div><strong id="verdict"></strong><p id="why"></p></div></div><button class="next" id="next" type="button" hidden>Дальше</button></section>
+<section class="table" id="end" hidden><h2 id="result" tabindex="-1"></h2><p id="summary"></p><p class="more"><span id="theory-intro">Хочешь разобрать это на слух? Загляни в раздел</span> <a id="theory" href="../rhythm-theory.html#bass-timing">«Как бас дружит с бочкой»</a>.</p><button class="next" id="again" type="button">Сыграть ещё раз</button></section>
+</main><script src="../music.js?v=20261206.2"></script><script src="../bass.js"></script><script src="./voices.js?v=1"></script><script src="./sample.js?v=1"></script></body></html>

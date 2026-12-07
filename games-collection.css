@@ -1,0 +1,212 @@
+/* TolyaMusic / collection finish. Visual tokens only: no game layout, timing,
+   event handling, SVG hit areas, verdict meaning or audio-flow overrides. */
+.tm-games-root {
+  --col-ink:#382a1e; --col-brass:#a67a4d; --col-edge:#806041;
+  --col-sheen:#fff4d8; --col-paper:#fffaf0; --col-wash:#f5e8d7;
+  --col-room:#e3c6a9; --col-label:#705033; --col-metal:#7b4928;
+  --col-motif:repeating-linear-gradient(90deg,transparent 0 15px,#57381812 16px 17px);
+  --col-face:'Bricolage Grotesque',system-ui,sans-serif;
+  --col-ring:inset 0 0 0 1px #fff3d280,0 6px 16px #56381919;
+}
+:is([data-collection-game=ab],.tm-game-card--ab) {
+  --col-wash:#eadac7;--col-room:#d8b48c;--col-label:#744319;--col-metal:#80512c;
+  --col-motif:repeating-radial-gradient(ellipse at 82% 25%,#60341516 0 1px,transparent 2px 12px);
+}
+:is([data-collection-game=rhythm],.tm-game-card--rhythm) {
+  --col-wash:#f9e1d4;--col-room:#e9a98c;--col-label:#7d392c;--col-metal:#863d2b;
+  --col-motif:repeating-linear-gradient(90deg,#9a482719 0 1px,transparent 2px 21px),repeating-linear-gradient(0deg,#9a482718 0 1px,transparent 2px 21px);
+}
+:is([data-collection-game=chord],.tm-game-card--chord) {
+  --col-wash:#e7eadd;--col-room:#c7cfa7;--col-label:#465430;--col-metal:#4d5b31;
+  --col-motif:repeating-linear-gradient(114deg,transparent 0 22px,#52643316 23px 26px,transparent 27px 48px);
+}
+:is([data-collection-game=eq],.tm-game-card--eq) {
+  --col-wash:#deeee8;--col-room:#b0d1c5;--col-label:#28584d;--col-metal:#2c6255;
+  --col-motif:repeating-linear-gradient(0deg,#235c4e16 0 1px,transparent 1px 18px),repeating-linear-gradient(90deg,#235c4e18 0 1px,transparent 1px 18px);
+}
+:is([data-collection-game=bass],.tm-game-card--bass) {
+  --col-wash:#f0e2d3;--col-room:#d2af8d;--col-label:#724727;--col-metal:#80502d;
+  --col-motif:repeating-linear-gradient(0deg,transparent 0 10px,#6b412414 11px 12px,transparent 13px 15px);
+}
+:is([data-collection-game=fake],.tm-game-card--fake) {
+  --col-wash:#eee4ed;--col-room:#d6bbd1;--col-label:#6f4162;--col-metal:#754269;
+  --col-motif:repeating-linear-gradient(0deg,transparent 0 8px,#69405015 9px 10px,transparent 11px 14px);
+}
+:is([data-collection-game=kill],.tm-game-card--kill) {
+  --col-wash:#e2ebe6;--col-room:#b6c8b7;--col-label:#3a5146;--col-metal:#3c5a4a;
+  --col-motif:repeating-radial-gradient(circle at 54% 37%,#30504418 0 1px,transparent 2px 14px);
+}
+:is([data-collection-game=daily],.tm-game-card--daily) {
+  --col-wash:#f5ead0;--col-room:#e0c493;--col-label:#694f23;--col-metal:#75551c;
+  --col-motif:radial-gradient(circle,#795a2d21 1px,transparent 2px) 0 0/14px 14px;
+}
+.tm-games-root #game-catalog,
+.tm-games-root .tm-catalog-patch-hi,
+.tm-games-root .tm-app-welcome h1,
+.tm-difficulty[data-collection-game] h2,
+.tm-shell[data-collection-game] :is(.tm-ab-question,.tm-chord-prompt,.tm-radio-head h2,.tm-odd-flow-title h2,.tm-daily-banner h3,.tm-unified-result h2) {
+  font-family:var(--col-face);font-optical-sizing:auto;letter-spacing:-.032em;
+}
+.tm-games-root .tm-catalog-welcome,html[data-tm-surface=telegram] .tm-games-root .tm-app-welcome {
+  background:radial-gradient(ellipse at 23% 38%,#ffe8c8 2%,transparent 62%),linear-gradient(147deg,#cfab86,#f4e3cd 70%,#eacfa9);
+  border-color:#a78359;box-shadow:inset 0 0 0 2px #fff1d367,0 6px 20px #5237161f;
+}
+.tm-games-root .tm-catalog-patch-bubble {
+  background:#fff8e9;border-color:#ac8b61;box-shadow:var(--col-ring);
+}
+.tm-games-root .tm-catalog-patch-bubble::before {border-color:#ac8b61;}
+.tm-games-root .tm-catalog button.tm-game-card {
+  background:linear-gradient(152deg,#fffbf0,var(--col-wash));
+  border-color:var(--col-brass);box-shadow:var(--col-ring);
+}
+.tm-games-root .tm-catalog button.tm-game-card:is(:hover,:focus-visible) {
+  background:linear-gradient(145deg,#fff9e6,var(--col-room));
+  border-color:var(--col-metal);box-shadow:inset 0 0 0 1px #ffefbf,0 5px 14px #4930192b;
+}
+.tm-games-root .tm-game-card .tm-game-card-art {
+  --art-ink:var(--col-label);--art-accent:var(--col-metal);
+  background:var(--col-motif),radial-gradient(ellipse at 42% 25%,var(--col-wash),var(--col-room));
+  border-color:#aa8250;box-shadow:inset 0 1px 0 #fff0c4,inset 0 -2px 0 #55381924;
+}
+.tm-games-root .tm-game-card .tm-game-card-title {font-family:var(--col-face);color:var(--col-ink)!important;text-shadow:0 1px #fff6dd;}
+.tm-games-root .tm-game-card .tm-game-card-copy {color:#624e3d;}
+.tm-games-root .tm-catalog :focus-visible {outline-color:var(--col-metal);}
+.tm-difficulty[data-collection-game] {
+  background:radial-gradient(ellipse at 22% 21%,var(--col-wash),transparent 65%),linear-gradient(162deg,var(--col-paper),var(--col-room));
+}
+.tm-difficulty[data-collection-game] .tm-difficulty-cat {
+  background:radial-gradient(ellipse,var(--col-wash) 5%,transparent 77%),var(--col-motif),var(--col-room);
+  border:1px solid var(--col-brass);box-shadow:var(--col-ring);
+}
+.tm-difficulty[data-collection-game] .tm-difficulty-game {color:var(--col-label);}
+.tm-difficulty[data-collection-game] .tm-difficulty-options button:not(:disabled) {
+  border-color:var(--col-brass);background:linear-gradient(158deg,#fffaf0,var(--col-wash));box-shadow:var(--col-ring);
+}
+.tm-difficulty[data-collection-game] .tm-difficulty-options button:not(:disabled):is(:hover,[aria-pressed=true]){
+  border-color:var(--col-metal);background:var(--col-room);
+}
+.tm-shell[data-collection-game][data-collection-game],
+.tm-desktop-stage[data-collection-game] {
+  background:radial-gradient(ellipse at 48% 27%,#fffaf0 0%,transparent 66%),linear-gradient(158deg,var(--col-wash),var(--col-room))!important;
+  color:var(--col-ink)!important;
+}
+.tm-shell.tm-shell-light-game[data-collection-game] {
+  --tm-play-ink:var(--col-ink);--tm-play-muted:#645343;--tm-play-accent:var(--col-label);
+  --tm-play-line:var(--col-brass);--tm-play-surface:var(--col-wash);--tm-play-paper:var(--col-paper);
+  --tm-play-control:var(--col-room);--tm-play-action:var(--col-metal);
+}
+.tm-shell[data-collection-game][data-collection-game] .tm-shell-toolbar {border-bottom:1px solid #97765582;}
+.tm-shell[data-collection-game][data-collection-game] .tm-shell-toolbar > span {color:var(--col-ink)!important;}
+.tm-shell[data-collection-game][data-collection-game] .tm-shell-toolbar .tm-shell-icon {
+  color:var(--col-label)!important;border-color:var(--col-brass)!important;
+  background:linear-gradient(150deg,#fff5de,var(--col-wash))!important;box-shadow:inset 0 0 0 1px #fff7daad;
+}
+.tm-shell[data-collection-game] .tm-shell-toolbar > div > div:first-child {color:#604d3b!important;}
+.tm-shell[data-collection-game] .tm-shell-toolbar > div > div:first-child > span:nth-child(2) {color:var(--col-label)!important;}
+.tm-shell[data-collection-game] :is(.tm-ab-deck,.tm-odd-flow,.tm-radio,.tm-rseq,.tm-daily-banner,.tm-bass-task,.tm-chord-track) {
+  border-color:var(--col-brass);
+  box-shadow:inset 0 0 0 1px #fff0cb65,0 5px 12px #45301b1b;
+}
+.tm-shell[data-collection-game=ab] .tm-ab-deck:not([data-state=good]):not([data-state=bad]){
+  background:linear-gradient(140deg,#fff9e9,var(--col-wash))!important;
+}
+.tm-shell[data-collection-game=eq] .tm-radio {
+  background:linear-gradient(152deg,#fffaf0,var(--col-wash))!important;
+}
+.tm-shell[data-collection-game=fake] .tm-odd-flow {
+  background:radial-gradient(ellipse at 25% 9%,#fff9ef,transparent 70%),var(--col-wash);
+  --odd-accent:var(--col-label);--odd-border:var(--col-brass);
+}
+.tm-shell[data-collection-game=chord] .tm-chord-track:not([data-verdict=correct]):not([data-verdict=wrong]):not([data-verdict=incorrect]) {
+  --tm-track-ink:#8f9267;--tm-track-base:#d6dabc;--tm-track-line:#9a9f6b;
+}
+.tm-shell[data-collection-game=kill] .tm-note-board {
+  filter:drop-shadow(0 6px 5px #354a3655);
+}
+.tm-shell[data-collection-game=bass] .tm-bass-task {
+  --tm-bass-strong:var(--col-metal);
+}
+.tm-shell[data-collection-game] .tm-patch-stage:not([data-verdict=correct]):not([data-verdict=wrong]):not([data-verdict=incorrect]):not([data-verdict=boss]) {
+  --ps-bg:linear-gradient(110deg,var(--col-wash),#fffaef);
+  --ps-ink:var(--col-ink);--ps-border:var(--col-brass);
+}
+.tm-shell[data-collection-game] :is(.tm-patch-stage,.tm-unified-result) {box-shadow:var(--col-ring);}
+.tm-shell[data-collection-game] :is(.tm-patch-stage-art,.tm-unified-result-head img) {
+  filter:drop-shadow(0 2px 2px #52351c29);
+}
+.tm-shell[data-collection-game][data-collection-game] .tm-unified-result {
+  background:radial-gradient(ellipse at 5% 0%,var(--col-wash),#fffaf0 68%)!important;
+  border-color:var(--col-brass)!important;
+}
+.tm-shell[data-collection-game] .tm-note-board-rim {stroke:#88613d;}
+.tm-shell[data-collection-game] .tm-listening-deck {
+  border-top-color:#f7d8a2;border-bottom-color:#825330;
+  box-shadow:inset 0 0 0 1px #0e0805,inset 0 2px 6px #130a06,0 4px 10px #7646253b;
+}
+@media (forced-colors:active) {
+  .tm-games-root .tm-catalog button.tm-game-card,.tm-shell[data-collection-game] .tm-patch-stage {border-color:CanvasText;}
+}
+
+/* Each listening surface evokes one music tool, but identical sound/answer
+   controls and neutral signal drawings remain intact. */
+.tm-shell[data-collection-game=ab] .tm-listening-wave{
+  background:repeating-radial-gradient(ellipse at 46% 52%,#f6ce8e1c 0 1px,transparent 1px 5px),#30231b;
+}
+.tm-shell[data-collection-game=eq] .tm-listening-deck{
+  background:radial-gradient(ellipse at 45% -40%,#4c6353,#182b28 65%);
+}
+.tm-shell[data-collection-game=eq] .tm-listening-wave{
+  color:#9ce7c4;border-color:#629a827c;background:
+  repeating-linear-gradient(90deg,transparent 0 10px,#80cab83a 10px 11px),
+  repeating-linear-gradient(0deg,#172e28 0 6px,#80cab82d 6px 7px);
+}
+.tm-shell[data-collection-game=rhythm] .tm-listening-wave{
+  background:repeating-linear-gradient(90deg,#fbd4962a 0 1px,transparent 1px 25%),
+  repeating-linear-gradient(90deg,#ddb78b17 0 1px,#3d261f 1px 6.25%);
+}
+.tm-shell[data-collection-game=rhythm] .tm-listening-envelope{stroke-width:2.4;stroke-linecap:square}
+.tm-shell[data-collection-game=bass] .tm-listening-wave{
+  color:#e4b46e;
+  background:repeating-linear-gradient(0deg,#dab17c27 0 1px,transparent 1px 5px),#38281b;
+}
+.tm-shell[data-collection-game=fake] .tm-listening-deck{
+  background:radial-gradient(ellipse at 51% -50%,#695066,#362630 60%,#29202a);
+}
+.tm-shell[data-collection-game=fake] .tm-listening-wave{
+  color:#e4a6d7;background:repeating-linear-gradient(90deg,transparent 0 11px,#f2b5e330 12px),#2e2634;
+}
+.tm-shell[data-collection-game=daily] .tm-listening-wave{
+  background:radial-gradient(circle,#fcd39a65 1px,transparent 2px) 0 0/9px 9px,#3a2920;
+}
+
+/* Accessible, game-specific Patch reactions. Portrait decoration is out of the
+   hit-test path and dimensions/positions of game controls remain unchanged. */
+.tm-patch-expressive .tm-patch-portrait{
+  position:relative; isolation:isolate; display:grid;place-items:center;
+  pointer-events:none;overflow:visible;
+}
+.tm-patch-expressive .tm-patch-portrait img {
+  display:block;width:100%;height:100%;min-height:0;object-fit:contain;object-position:center;
+  filter:drop-shadow(0 2px 3px #442a2145);
+}
+.tm-patch-expressive .tm-patch-emblem {
+  position:absolute;z-index:-1;inset:auto auto 0 0;width:89%;height:auto;
+  color:var(--col-metal,#8d5c3c);opacity:.35;border-radius:50%;
+  background:radial-gradient(circle,#fff6d0,#deb286 53%,transparent 73%);
+}
+.tm-patch-expressive .tm-patch-flag{
+  position:absolute;right:-2px;bottom:0;display:grid;place-items:center;
+  width:clamp(21px,3vw,31px);aspect-ratio:1;border:1px solid #fff3d4;border-radius:50%;
+  color:#fff9eb;background:var(--patch-verdict);font:800 clamp(16px,2.1vw,22px)/1 system-ui,sans-serif;
+  box-shadow:0 2px 4px #432b224d;
+}
+.tm-patch-expressive[data-verdict=correct]{--patch-verdict:#295b44;}
+.tm-patch-expressive[data-verdict=wrong]{--patch-verdict:#9a3e33;}
+.tm-patch-expressive[data-verdict=partial]{--patch-verdict:#755316;--ps-bg:#f8e9be;--ps-border:#ad8a4c;--ps-ink:#614517;}
+.tm-patch-expressive[data-verdict=partial] .tm-patch-verdict-text{color:#684b16;}
+.tm-patch-expressive[data-verdict=correct] .tm-patch-verdict-text{color:#284f36;}
+.tm-patch-expressive[data-verdict=wrong] .tm-patch-verdict-text{color:#7b382d;}
+.tm-patch-expressive .tm-patch-verdict-text{font-weight:850;}
+@media(max-height:430px) and (orientation:landscape) {
+  .tm-patch-expressive .tm-patch-flag{width:18px;font-size:14px;right:-3px;}
+}

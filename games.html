@@ -13,8 +13,8 @@
 <script src="./patch-rhythm.js?v=20261206.2"></script>
 <script src="./patch-more.js?v=20261206.3"></script>
 <script src="./odd-flow.js?v=20261207.1"></script>
-<script src="./note-shoot-flow.js?v=20261206.4"></script>
-<script src="./patch-stage.js?v=20261206.4"></script>
+<script src="./note-shoot-flow.js?v=20261207.4"></script>
+<script src="./patch-stage.js?v=20261207.4"></script>
 <script src="./daily-flow.js?v=20261207.1"></script>
 <script src="./arcade.js?v=20261207.1"></script>
 <script src="./support.js"></script>
@@ -30,6 +30,7 @@
   <link rel="stylesheet" href="./rhythm-fuse.css?v=20261206.2">
 <link rel="stylesheet" href="./telegram-games.css?v=1">
 <link rel="stylesheet" href="./listening-deck.css?v=20261207.1">
+<link rel="stylesheet" href="./games-collection.css?v=20261207.4">
 </head>
 <body>
 <x-dc>
@@ -268,7 +269,7 @@
       </div>
     </div>
 
-    <div class="{{ stageCls }}" style="{{ stageStyle }}">
+    <div class="{{ stageCls }}" data-collection-game="{{ collectionGame }}" style="{{ stageStyle }}">
       {{ fx }}
       <div style="{{ sideStyle }}">
         <div style="{{ catStyle }}"><x-import component-from-global-scope="tolya-cat" from="./mascot.js?v=20261203.2" mood="{{ mood }}" pulse="{{ mk }}" listenplay="{{ catListening }}" hint-size="100%,100%" style="display:block; width:100%; height:100%"></x-import></div>
@@ -554,7 +555,7 @@
 </sc-if>
 
 <sc-if value="{{ showDifficultyPicker }}" hint-placeholder-val="{{ false }}">
-  <dialog id="tm-difficulty" class="tm-difficulty" aria-labelledby="tm-difficulty-title">
+  <dialog id="tm-difficulty" class="tm-difficulty" data-collection-game="{{ collectionGame }}" aria-labelledby="tm-difficulty-title">
     <article class="{{ pickerLayoutClass }}">
       <header class="tm-difficulty-head">
         <div><div class="tm-difficulty-game">{{ gameTitle }}</div><h2 id="tm-difficulty-title">{{ pickerTitle }}</h2></div>
@@ -582,7 +583,7 @@
 </sc-if>
 
 <sc-if value="{{ shellOn }}" hint-placeholder-val="{{ false }}">
-<div class="{{ shellClass }}" style="{{ shellStyle }}">
+<div class="{{ shellClass }}" data-collection-game="{{ collectionGame }}" style="{{ shellStyle }}">
   {{ fx }}
   <div class="tm-shell-toolbar" style="display:flex; align-items:center; gap:8px; min-width:0; position:relative; z-index:3">
     <button class="tm-shell-icon" type="button" onClick="{{ shClose }}" aria-label="{{ shCloseLabel }}" style="flex:none; width:40px; height:40px; padding:0; border-radius:100px; border:1px solid #4a4238; background:transparent; color:#d8cdbd; font-size:16px; line-height:1; cursor:pointer">✕</button>
@@ -858,6 +859,7 @@ class Component extends DCLogic {
     this.setState({ best, dailyRec, bassDone, bassLevel, bpm: +localStorage.getItem('tm_bpm') || 100, nick: localStorage.getItem('tm_nick') || '', saved: !!localStorage.getItem('tm_nick') }, () => {
       const p = TM_ARCADE.read(this);
       if (!p) return;
+      if (p.game === 'bass' && p.seed === null) { this.openSimpleBass(true); return; }
       this._shared = p.seed === null ? null : p;
       this.setState({game:p.game, pickOpen:true, shell:false, chordMode:'challenge', difficulty:p.difficulty, oldEqLink:p.oldEqLink, bassSelected:!!this._shared && p.game === 'bass', ...(this._shared ? {bpm:p.bpm,bassLevel:p.bassLevel} : {})}, this.showPicker);
     });
@@ -1029,8 +1031,16 @@ class Component extends DCLogic {
     history.replaceState(null,'',url);
     this.setState({pickOpen:false, shell:false});
   };
+  openSimpleBass(replace = false) {
+    const url = new URL('./bass-simple/index.html', location.href);
+    const lang = window.TM_LANG || new URLSearchParams(location.search).get('lang');
+    if (lang === 'ru' || lang === 'en') url.searchParams.set('lang',lang);
+    if (window.TM_TELEGRAM_GAMES?.enabled()) url.searchParams.set('app','telegram');
+    if (replace) location.replace(url.href); else location.assign(url.href);
+  }
   selectGame(id) {
     this.stopAll();
+    if (id === 'bass') { this.openSimpleBass(); return; }
     this._shared = null; this._drill = null;
     history.replaceState(null, '', TM_ARCADE.direct(id));
     this.setState({game:id,phase:'intro',pickOpen:true,boss:null,task:null,rh:null,ab:null,fb:null,playing:null,
@@ -2137,7 +2147,8 @@ class Component extends DCLogic {
     const patchVerdict = g==='ab' ? abVerdict || (s.playing ? 'listen' : '')
       : g==='fake' ? s.oddPhase==='sample' || s.oddPlaying!=null ? 'listen' : s.oddPhase==='feedback' ? (s.fb?.ok?'correct':'wrong') : ''
       : g==='eq' ? s.eqPlaying ? 'listen' : s.eqAnswer!=null ? (TM_EQ.matches(s.eqDeck[s.eqIndex],s.eqAnswer)?'correct':'wrong') : ''
-      : isRh ? rh.sub==='listen' ? 'listen' : rh.fix || (rh.sub==='reveal' && !rh.ok) ? 'wrong' : rh.ok ? 'correct' : ''
+      : g==='bass' ? (bs?.ev && !bs.stale ? (bs.ev.v==='great'?'correct':bs.ev.v==='ok'?'partial':'wrong') : s.bassPlay ? 'listen' : '')
+      : isRh ? rh.sub==='listen' ? 'listen' : rh.ok ? 'correct' : rh.fix || rh.sub==='reveal' || rh.sub==='result' ? 'wrong' : ''
       : ['correct','combo','bosswin'].includes(mood) ? 'correct' : mood==='wrong' ? 'wrong' : bossActive ? 'boss' : catListening==='yes' ? 'listen' : '';
     const patchText = g==='eq' ? (s.eqPlaying
         ? trPatch('Прислушайся: тон выше или ниже ориентира?','Listen: is it higher or lower than the reference?')
@@ -2150,7 +2161,7 @@ class Component extends DCLogic {
       : explain || (showBuild ? buildHint : '') || (showAB ? trPatch('Прослушай A и B, затем выбери один вариант.','Listen to A and B, then choose one.') : '')
       || (s.boss ? trPatch('Какая нота получится?','Which note do you get?') : '')
       || (g==='daily' ? trPatch('Слушай и отвечай в своём темпе. На уровне «Мидл» набор общий.','Listen and answer at your own pace. The Intermediate set is shared.') : s.line);
-    const patchFooter = usePatchFooter ? window.TM_PATCH_STAGE.view({game:g,text:patchText,verdict:patchVerdict}) : null;
+    const patchFooter = usePatchFooter ? window.TM_PATCH_STAGE.view({game:g,text:patchText,verdict:patchVerdict,stamp:s.mk}) : null;
     const isBassOver = s.phase === 'over' && g === 'bass' && !!(bs && bs.sum) && !!lv;
     const railW = Math.min(205, Math.max(124, Math.floor((s.vw || 800) * .28))), tight = sh && railW < 200;
     const bgBtn = (primary, on) => ({ minHeight: sh ? 46 : 52, minWidth: 0, padding: tight ? '0 3px' : '0 8px', borderRadius: 100, fontSize: tight ? 13 : sh ? 14 : 16, letterSpacing: tight ? '-0.01em' : 0, overflow: 'hidden', fontWeight: 700, cursor: 'pointer', whiteSpace: 'normal', lineHeight: 1.15, border: primary ? 'none' : '1px solid ' + (on ? '#fcf7f1' : '#4a4238'), background: primary ? '#f4a582' : on ? '#fcf7f1' : 'transparent', color: primary || on ? '#1e1b16' : '#fcf7f1' });
@@ -2246,6 +2257,7 @@ class Component extends DCLogic {
       rewardText: ['eq','bass'].includes(g) ? '' : th.map(n=>n+' → ×'+this.mult(n)).join('  ·  '),
       showRank: s.tab === 'rank', showList: s.tab !== 'rank', rankCards,
       // страница: на телефоне арена внутри страницы скрыта — игра открывается в оболочке
+      collectionGame:g,
       stageCls: 'tm-desktop-stage',
       stageStyle: sh || s.phase === 'intro' ? { display: 'none' } : { position: 'relative', display: 'flex', flexWrap: 'wrap', gap: 'clamp(16px,2.4vw,28px)', padding: 'clamp(14px,2.4vw,28px) clamp(14px,2.4vw,28px) 44px', background: '#26221c', border: '1px solid #3a342b', borderRadius: 8 },
       sideStyle: { flex: '1 1 230px', maxWidth: '100%', display: 'flex', flexWrap: 'wrap', gap: 14, alignContent: 'flex-start' },
