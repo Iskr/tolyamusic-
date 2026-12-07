@@ -9,6 +9,8 @@ window.TM_ARCADE = (() => {
   const hz = value => value + t(' Гц', ' Hz');
   const steps = pattern => pattern.flatMap((on, i) => on ? [i + 1] : []).join(', ') || '—';
   const names = notes => notes.map(n => TM.PC_NAMES[n % 12]).join(' · ') || '—';
+  const SHORT_VERSION = 4;
+  const shortCounts = Object.freeze({rhythm:3,eq:4,fake:4,chord:4,kill:4,daily:4});
   const ODD_ROUNDS = 8;
   const RHYTHM_ROUNDS = 5;
   const RHYTHM_BPM = {easy:76, mid:94, hard:110};
@@ -30,7 +32,7 @@ window.TM_ARCADE = (() => {
     if (config.game==='rhythm') keys.push('bpm');
     if (config.game==='bass') keys.push('level');
     if (config.v >= 2) keys.push('difficulty');
-    if (config.game==='daily') keys.push('day');
+    if (config.game==='daily') { keys.push('day'); if(config.v===SHORT_VERSION) keys.push('variant'); }
     for (const key of keys) url.searchParams.set(key, config[key]);
     return url.href;
   }
@@ -39,16 +41,35 @@ window.TM_ARCADE = (() => {
     if (!Object.hasOwn(game.META, id)) return null;
     const isEq = id === 'eq';
     const difficulty = TM_EQ.levels.includes(p.get('difficulty')) ? p.get('difficulty') : null;
-    const dailyV3=id==='daily' && p.get('v')===String(TM_DAILY.VERSION) && TM_DAILY.validDay(p.get('day'));
+    const version=Number(p.get('v')), quick=version===SHORT_VERSION&&Object.hasOwn(shortCounts,id);
+    const variantText=p.get('variant')||'0';
+    const variant=/^\d{1,10}$/.test(variantText)&&Number(variantText)<=0xffffffff ? Number(variantText) : 0;
+    const validDaily=id==='daily' && (version===TM_DAILY.VERSION||quick) && TM_DAILY.validDay(p.get('day'));
     const validSeed = /^\d{1,10}$/.test(p.get('seed')) && Number(p.get('seed')) <= 0xffffffff &&
-      (id==='daily' ? dailyV3 && difficulty!==null && Number(p.get('seed'))===TM_DAILY.seedFor(TM,p.get('day')) :
-        (p.get('v')==='2' && difficulty!==null && id!=='bass') || (p.get('v')==='1' && !isEq));
+      (id==='daily' ? validDaily && difficulty!==null && Number(p.get('seed'))===TM_DAILY.seedFor(TM,p.get('day'),quick,variant) :
+        ((version===2||quick) && difficulty!==null && id!=='bass') || (version===1 && !isEq));
     const number = (key,min,max,fallback) => {const n = Number(p.get(key)); return p.has(key) && Number.isInteger(n) && n >= min && n <= max ? n : fallback;};
     const level = validSeed ? (p.get('v') === '1' ? 'mid' : difficulty) : null;
     const mode = id === 'daily' && level && level !== 'mid' ? 'practice' :
       modes.includes(p.get('mode')) ? p.get('mode') : (isEq ? 'practice' : 'challenge');
-    return { game:id, difficulty:level, oldEqLink:isEq && p.get('v') === '1' && p.has('seed'), seed:validSeed ? Number(p.get('seed')) : null, mode,
+    return { game:id, version, variant, difficulty:level, oldEqLink:isEq && p.get('v') === '1' && p.has('seed'), seed:validSeed ? Number(p.get('seed')) : null, mode,
       bpm:number('bpm',60,140,100), bassLevel:number('level',0,4,0), day:id==='daily' ? (validSeed ? p.get('day') : TM_DAILY.dayKey()) : game.dateKey() };
+  }
+  function quickInfo(g) {
+    const s=g.state, n=shortCounts[s.game], old=g._shared&&g._shared.version!==SHORT_VERSION;
+    if(!n||g._drill||old)return null;
+    const meta=t(n+' задания · короткий раунд',n+' tasks · quick round');
+    const rt={
+      rhythm:[
+        t('Один отсчёт и один такт. Отметь услышанные удары на сетке. Можно переслушать.','One count-in and one bar. Mark the hits you hear on the grid. Replay if needed.'),
+        t('Таймер только на «Гении». Третий рисунок там сложнее.','Only Expert is timed. Its third pattern is harder.')],
+      eq:[t('Сравни чистый тон с ориентиром 440 Гц и выбери ответ.','Compare the pure tone with 440 Hz and pick an answer.')],
+      fake:[t('Прослушай образец. Найди звук, которого в нём не было, и подтверди выбор.','Play the example. Find the sound that was not in it and confirm your choice.')],
+      chord:[t('Собери аккорд на клавиатуре или назови его по нотам.','Build the chord on the keyboard or name it from the notes.'),t('После ошибки можно исправиться. В конце Патч разберёт первые ответы.','You can correct a miss. Patch reviews your first attempts at the end.')],
+      kill:[t('Попади в сектор с нотой, которая не подходит к аккорду или гамме.','Hit the sector with the note outside the chord or scale.'),t('Быстрый ответ даёт больше очков. После промаха есть вторая попытка.','A quick hit earns extra points. A miss gets a second try.')],
+      daily:[t('Четыре задания на три навыка: слух, гармония и ритм.','Four tasks cover pitch listening, harmony and rhythm.'),t('Патч оценивает только этот раунд, а исправления не считает первыми ответами.','Patch reviews this round only. Corrections do not count as first attempts.')]
+    };
+    return {meta,rules:[meta+'.',...(rt[s.game]||[])]};
   }
   function scoreRule(id) {
     const thresholds = id === 'ab' || id === 'rhythm' ? '3 → ×1.2, 5 → ×1.5' : id === 'fake' ? '3 → ×1.2, 5 → ×1.5, 10 → ×2' : '3 → ×1.2, 5 → ×1.5, 10 → ×2, 15 → ×3';
@@ -106,7 +127,7 @@ window.TM_ARCADE = (() => {
       s.game !== 'bass' && levelOptions(g),
       s.oldEqLink && h('p',{className:'tm-difficulty-note'},t('Это ссылка на старый раунд. Выбери сложность, чтобы начать новый.', 'This link is for an older round. Choose a difficulty to start a new one.')),
       shared && h('p',{className:'tm-difficulty-note'},t('Уровень задан ссылкой. Нажми выделенный уровень, чтобы сыграть тот же раунд.','Select the highlighted level to replay the same round.')),
-      s.game==='daily' && h('p',{className:'tm-difficulty-note'},t('В рейтинг дня идёт уровень «Мидл».','The daily leaderboard uses the Intermediate level.')));
+      s.game==='daily' && h('p',{className:'tm-difficulty-note'},quickInfo(g) ? t('Первый короткий набор дня одинаков для каждого уровня.','The first short set of the day is fixed for each level.') : t('В рейтинг дня идёт уровень «Мидл».','The daily leaderboard uses the Intermediate level.')));
   }
   function oddControls(g,task) {
     return h('div',{className:'tm-actions tm-odd-audio', role:'group', 'aria-label':t('Образцы звука','Audio examples')},btn(t('▶ Образец','▶ Example'),()=>g.playOdd(task.reference)),
@@ -362,7 +383,7 @@ window.TM_ARCADE = (() => {
       chord:s.chordMode==='practice'?12:undefined, kill:s.chordMode==='practice'?12:undefined
     };
     const timed=['kill','chord'].includes(s.game) && s.chordMode==='challenge';
-    if (timed ? (s.time!==0 || s.total<2) : s.total!==counts[s.game]) return null;
+    if (s.quickRun ? s.total!==s.roundLimit : timed ? (s.time!==0 || s.total<2) : s.total!==counts[s.game]) return null;
     if ([...(g._moreAttempts?.values()||[]),...(g._chordAttempts?.values()||[])].some(a=>a.ok===false) ||
       (g._rhythmAttempts||[]).some(a=>a && a.target.some((v,i)=>v!==a.input[i]))) return null;
     return next;
@@ -372,12 +393,16 @@ window.TM_ARCADE = (() => {
     const chapter=feedback.chapter || 'notes';
     const url=theoryURL(chapter);
     const label=line(theoryLabels[chapter]||theoryLabels.notes);
-    const play = ()=>g.selectGame(s.game);
+    const play = ()=>s.quickRun ? g.replayQuick() : g.selectGame(s.game);
     const [nextGame,nextRU,nextEN,successRU,successEN] = next || [];
     const isMiniApp = window.TM_TELEGRAM_GAMES?.enabled?.() === true;
     const chatLabel = isMiniApp ? t('Я хочу научиться писать музыку','I want to learn to make music') :
       t('Написать мне в Telegram','Message me on Telegram');
     const chat=resultLink('https://t.me/TolyaMusic808',chatLabel,'chat');
+    const successCopy = s.quickRun && s.game==='daily' ?
+      t('Все четыре задания с первой попытки! Хочешь новый набор, чтобы проверить себя ещё раз?','All four on the first try! Try a fresh set to check yourself again.') :
+      s.quickRun && s.game==='rhythm' ? t('Все три рисунка с первой попытки. Попробуй «Собери бас», чтобы услышать, как ритм баса ложится на бочку.','All three patterns on the first try. Try Build the Bass to hear how bass timing sits against the kick.') :
+      t(successRU,successEN);
     const points = Number.isFinite(s.score) ? s.score.toLocaleString(lang==='ru'?'ru-RU':'en-US') : null;
     return h('section',{className:'tm-lesson tm-radio-result tm-unified-result','data-clean-round':next ? 'true' : undefined,'aria-label':t('Разбор от Патча','Review with Patch')},
       h('div',{className:'tm-unified-result-top'},
@@ -390,15 +415,16 @@ window.TM_ARCADE = (() => {
               h('h2',{tabIndex:-1},next ? t('Отличный раунд!','Great round!') : line(feedback.praise)))),
           !next && feedback.observation && h('p',{className:'tm-unified-observation'},line(feedback.observation)),
           next ? h(React.Fragment,null,
-            h('p',{className:'tm-unified-recommendation'},t(successRU,successEN)),
+            h('p',{className:'tm-unified-recommendation'},successCopy),
             h('p',{className:'tm-unified-refresher'},t('Если захочешь освежить теорию: ','Optional refresher: '),
               patchTheoryLink(url.href,label),'.')) :
             h('p',{className:'tm-unified-recommendation'},line(feedback.recommendation),' ',
               t('Загляни в раздел «','Try the section “'),patchTheoryLink(url.href,label),t('».','”.'))),
         h('aside',{className:'tm-radio-result-actions tm-unified-result-actions','aria-label':t('Что дальше','What next')},
-          !isMiniApp && next && btn(t('Играть: ','Play: ')+t(nextRU,nextEN),()=>g.selectGame(nextGame),{className:'tm-result-primary','data-next-game':nextGame}),
-          btn(t('Сыграть ещё раз','Play again'),play,{className:'tm-unified-replay'+(next&&!isMiniApp?'':' tm-result-primary')}),
-          isMiniApp && btn(t('Сыграть в другую игру','Play another game'),()=>g.setState({tab:'games'},g.closeShell),{className:'tm-unified-catalog'}),
+          s.quickRun && h('p',{className:'tm-quick-replay-prompt'},t('Понравилось?','Enjoyed it?')),
+          !s.quickRun && !isMiniApp && next && btn(t('Играть: ','Play: ')+t(nextRU,nextEN),()=>g.selectGame(nextGame),{className:'tm-result-primary','data-next-game':nextGame}),
+          btn(t('Сыграть ещё раз','Play again'),play,{className:'tm-unified-replay'+(next&&!isMiniApp&&!s.quickRun?'':' tm-result-primary')}),
+          (s.quickRun || isMiniApp) && btn(s.quickRun?t('Выбрать другую игру','Choose another game'):t('Сыграть в другую игру','Play another game'),()=>g.setState({tab:'games'},g.closeShell),{className:'tm-unified-catalog'}),
           chat,
           s.game==='bass' && s.bass?.sum && g._lv && g._lv.i+1 < (window.TM_BASS?.LEVELS.length||0) ?
             btn(t('Следующий уровень','Next level'),()=>g.setState({bassLevel:g._lv.i+1},g.start)) : null,
@@ -415,6 +441,11 @@ window.TM_ARCADE = (() => {
       s.game==='rhythm' ? window.TM_PATCH_RHYTHM?.analyze((g._rhythmAttempts||[]).filter(Boolean)) :
       s.game==='chord' ? chordFeedback([...(g._chordAttempts?.values()||[])]) :
       window.TM_PATCH_MORE?.analyze(s.game,{...s,patchAttempts:[...(g._moreAttempts?.values()||[])],bassLevelSpec:g._lv},unique);
+    if(s.quickRun&&s.game==='rhythm'&&feedback){
+      const tried=(g._rhythmAttempts||[]).filter(Boolean);
+      const n=tried.filter(row=>row.target.every((x,i)=>x===row.input[i])).length;
+      feedback.summary=[`С первой попытки: ${n} / ${tried.length} · ${feedback.summary?.[0]||''}`,`First try: ${n} / ${tried.length} · ${feedback.summary?.[1]||''}`];
+    }
     const detailRows=unique.map((e,i)=>h('details',{key:i},h('summary',null,
       s.game==='eq'?t('Вопрос ','Question ')+(e.index+1)+' · '+e.right:(i+1)+'. '+e.q),
       wrap(h('span',null,t('Твой ответ','Your answer'),' · ',e.mine),h('span',null,t('Ориентир','Target'),' · ',e.right),h('small',null,e.why),
@@ -457,5 +488,5 @@ window.TM_ARCADE = (() => {
     const link = t('Теория · ','Theory · ')+line(theoryLabels[chapter]||theoryLabels.subdivision);
     return patchTheoryLink(theoryURL(chapter).href,link);
   }
-  return {t,steps,names,ODD_ROUNDS,RHYTHM_ROUNDS,RHYTHM_BPM,direct,read,roundUrl,settings,oddControls,frequencyGame,tutorial,review,chordPrompt,telegramApp};
+  return {t,steps,names,SHORT_VERSION,shortCounts,quickInfo,ODD_ROUNDS,RHYTHM_ROUNDS,RHYTHM_BPM,direct,read,roundUrl,settings,oddControls,frequencyGame,tutorial,review,chordPrompt,telegramApp};
 })();

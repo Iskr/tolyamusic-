@@ -2,7 +2,7 @@
 [data-skill="harmony"] { --skill:#74436f; --tint:#f2e8f2 }
 [data-skill="rhythm"] { --skill:#965328; --tint:#fae9d9 }
 .tm-daily-stage { display:grid; gap:8px }
-.tm-daily-track { display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:4px }
+.tm-daily-track { display:grid; grid-template-columns:repeat(var(--daily-steps,8),minmax(0,1fr)); gap:4px }
 .tm-daily-track span { display:grid; min-height:23px; place-items:center; color:var(--skill,#235d6a); background:var(--tint,#e0f3f4); border-radius:5px; font:700 11px monospace; border:1px solid transparent }
 .tm-daily-track [data-step="now"] { background:var(--skill,#235d6a); color:white; border-color:var(--skill,#235d6a) }
 .tm-daily-track [data-step="done"] { border-color:currentColor }

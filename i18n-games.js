@@ -241,3 +241,11 @@ Object.assign(window.TM_DICT ||= {}, {
   'В каждом раунде восемь заданий. Образцы постепенно усложняются.':'There are eight questions in this round. The examples get gradually harder.',
   'Слушай образец и найди лишний звук. 8 заданий.':'Listen to the example and find the odd sound. 8 questions.'
 });
+Object.assign(window.TM_DICT ||= {}, {
+  '3 задания · ≈ 1 мин':'3 tasks · about 1 min',
+  '4 задания · ≈ 1 мин':'4 tasks · about 1 min',
+  '4 задания · без таймера':'4 tasks · untimed',
+  'Послушай три ритма и собери каждый на 16 шагах. Таймер только на «Гении».':'Listen to three patterns and build them on 16 steps. Only Expert is timed.',
+  'Послушай два варианта и выбери, какой бас лучше выполняет задачу.':'Listen to both and choose the bass line that fits the prompt.',
+  'Четыре задания на слух, гармонию и ритм. В конце Патч подскажет, что повторить.':'Four pitch, harmony and rhythm tasks, with practice tips from Patch.'
+});
