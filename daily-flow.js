@@ -65,8 +65,10 @@
           h('h3',null,t(...question)),h('p',null,t(...hint))),
         motif(row.skill)),
       task && h('div',{className:'tm-daily-prompt-tools'},
-        h('button',{className:'tm-daily-listen tm-daily-reference',type:'button',onClick:()=>g.dailyListen('reference'),disabled:mood!=null,
-          'data-playing':String(mood==='reference')},mood==='reference'?t('♪ Играет…','♪ Playing…'):t('▶ Послушать образец','▶ Play reference')),
+        window.TM_LISTENING.view([{
+          id:'daily',label:row.skill==='harmony'?t('Аккорд','Chord'):t('Образец','Example'),
+          onPlay:()=>g.dailyListen('reference'),disabled:mood!=null || !!s.fb,active:mood==='reference'
+        }],{compact:true}),
         row.skill==='harmony' && h('span',{className:'tm-daily-tones','aria-label':t('Звуки аккорда','Chord tones')},
           ...task.label.split(' – ').map((note,i)=>h('b',{key:i},note)))),
       task && h('div',{className:'tm-daily-choices',style:{'--daily-count':task.options.length}},

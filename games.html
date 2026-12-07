@@ -8,14 +8,15 @@
 <script defer src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="./telegram-games.js?v=1"></script>
 <script src="./scores.js?v=20261206.1"></script>
-<script src="./eq.js?v=20261206.1"></script>
+<script src="./eq.js?v=20261207.1"></script>
+<script src="./listening-deck.js?v=20261207.1"></script>
 <script src="./patch-rhythm.js?v=20261206.2"></script>
 <script src="./patch-more.js?v=20261206.3"></script>
-<script src="./odd-flow.js?v=20261206.4"></script>
+<script src="./odd-flow.js?v=20261207.1"></script>
 <script src="./note-shoot-flow.js?v=20261206.4"></script>
 <script src="./patch-stage.js?v=20261206.4"></script>
-<script src="./daily-flow.js?v=20261206.2"></script>
-<script src="./arcade.js?v=20261206.10"></script>
+<script src="./daily-flow.js?v=20261207.1"></script>
+<script src="./arcade.js?v=20261207.1"></script>
 <script src="./support.js"></script>
 <link rel="stylesheet" href="./site.css?v=paper2">
 <link rel="stylesheet" href="./game-flow.css?v=20261206.7">
@@ -28,6 +29,7 @@
 <script defer src="./i18n.js?v=nav1"></script>
   <link rel="stylesheet" href="./rhythm-fuse.css?v=20261206.2">
 <link rel="stylesheet" href="./telegram-games.css?v=1">
+<link rel="stylesheet" href="./listening-deck.css?v=20261207.1">
 </head>
 <body>
 <x-dc>
@@ -377,12 +379,13 @@
                 </div>
                 <sc-if value="{{ rhTime }}"><div style="height:8px; background:#3a342b; border-radius:4px; overflow:hidden"><div style="{{ rhTimerStyle }}"></div></div></sc-if>
                 {{ rhRack }}
+                {{ rhythmDeck }}
                 <sc-if value="{{ rhFixNote }}" hint-placeholder-val="{{ false }}"><div style="font-family:'IBM Plex Mono',monospace; font-size:13px; color:#a99d8b">{{ rhFixNote }}</div></sc-if>
 
                 <sc-if value="{{ rhCanAct }}" hint-placeholder-val="{{ false }}">
                   <div style="display:flex; gap:10px; flex-wrap:wrap">
                     <button type="button" onClick="{{ rhCheck }}" style="padding:13px 28px; background:#f4a582; color:#1e1b16; border:none; border-radius:100px; font-size:16px; font-weight:600; cursor:pointer" style-hover="background:#fcf7f1">Готово</button>
-                    <button type="button" onClick="{{ rhReplay }}" style="{{ rhReplayStyle }}">{{ rhReplayLabel }}</button>
+
                   </div>
                 </sc-if>
               </div>
@@ -422,8 +425,8 @@
                     </sc-if>
                     <sc-if value="{{ bgHint }}" hint-placeholder-val="{{ true }}"><div style="{{ bgHintStyle }}">{{ bgHint }}</div></sc-if>
                   </div>
-                  <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; flex:none">
-                    <button type="button" onClick="{{ bgPlay }}" style="{{ bgPlayStyle }}">{{ bgPlayLabel }}</button>
+                  {{ bassDeck }}
+                  <div style="display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; flex:none">
                     <button type="button" onClick="{{ bgReset }}" disabled="{{ bgNoReset }}" style="{{ bgResetStyle }}">↻ Сбросить</button>
                     <button type="button" data-primary="{{ bgNoNext }}" onClick="{{ bgCheck }}" disabled="{{ bgNoCheck }}" style="{{ bgCheckStyle }}">{{ bgCheckLabel }}</button>
                     <button type="button" onClick="{{ bgNext }}" disabled="{{ bgNoNext }}" style="{{ bgNextStyle }}">{{ bgNextLabel }}</button>
@@ -439,8 +442,7 @@
                 <div class="tm-ab-decks">
                   <sc-for list="{{ abTiles }}" as="t" hint-placeholder-count="2">
                     <div class="tm-ab-deck" style="{{ t.style }}">
-                      <div class="tm-ab-display"><strong>{{ t.letter }}</strong><svg viewBox="0 0 124 34" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M3 17v0m8-4v8m8-13v18m8-21v24m8-15v6m8-10v14m8-18v22m8-25v28m8-19v10m8-13v16m8-20v24m8-16v8m8-10v12m8-9v6m8-3v0"/></svg></div>
-                      <button class="tm-audio-button" type="button" onClick="{{ t.play }}" disabled="{{ t.lock }}" aria-label="{{ t.listenName }}" style="{{ t.playStyle }}">{{ t.playLabel }}</button>
+                      {{ t.deck }}
                       <button class="tm-answer" type="button" onClick="{{ t.choose }}" style="{{ t.chooseStyle }}">{{ t.chooseLabel }}</button>
                     </div>
                   </sc-for>
@@ -642,8 +644,7 @@
           <div class="tm-ab-decks tm-ab-with-patch" data-listening="{{ abListening }}">
             <sc-for list="{{ abTiles }}" as="t" hint-placeholder-count="2">
               <div class="tm-ab-deck" data-state="{{ t.state }}" data-playing="{{ t.playing }}" style="{{ t.shStyle }}">
-                <div class="tm-ab-display"><strong>{{ t.letter }}</strong><svg viewBox="0 0 124 34" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M3 17v0m8-4v8m8-13v18m8-21v24m8-15v6m8-10v14m8-18v22m8-25v28m8-19v10m8-13v16m8-20v24m8-16v8m8-10v12m8-9v6m8-3v0"/></svg></div>
-                <button class="tm-audio-button" type="button" onClick="{{ t.play }}" disabled="{{ t.lock }}" aria-label="{{ t.listenName }}" style="{{ t.playStyle }}">{{ t.playLabel }}</button>
+                {{ t.deck }}
                 <button class="tm-answer" type="button" onClick="{{ t.choose }}" disabled="{{ t.lock }}" style="{{ t.chooseStyle }}">{{ t.chooseLabel }}</button>
               </div>
             </sc-for>
@@ -723,7 +724,7 @@
         <sc-if value="{{ shDrums }}" hint-placeholder-val="{{ false }}">
           <div class="tm-rhythm-rail-status tm-light-game-status" style="display:flex; align-items:baseline; justify-content:space-between; gap:6px; flex:none"><span style="font-size:18px; font-weight:800; line-height:1.1; min-width:0">{{ rhStatus }}</span><span style="font-family:'IBM Plex Mono',monospace; font-size:15px; color:#f4a582; font-variant-numeric:tabular-nums">{{ rhTime }}</span></div>
           <sc-if value="{{ rhTime }}"><div class="tm-rhythm-rail-timer" style="height:6px; background:#3a342b; border-radius:3px; overflow:hidden; flex:none"><div style="{{ rhTimerStyle }}"></div></div></sc-if>
-          <button type="button" onClick="{{ rhReplay }}" disabled="{{ rhNoAct }}" style="{{ shReplayStyle }}">{{ shReplayLabel }}</button>
+          {{ rhythmDeck }}
           <button class="tm-light-primary" type="button" onClick="{{ rhCheck }}" disabled="{{ rhNoAct }}" data-repair-ready="{{ rhythmRepairReady }}" style="{{ shDoneStyle }}">{{ rhDoneLabel }}</button>
         </sc-if>
         <sc-if value="{{ showBuildActions }}" hint-placeholder-val="{{ false }}">
@@ -739,8 +740,8 @@
             </sc-if>
 
           </div>
-          <div class="tm-bass-actions" style="display:grid; grid-template-columns:1fr 1fr; gap:8px; flex:none">
-            <button type="button" onClick="{{ bgPlay }}" style="{{ bgPlayStyle }}">{{ bgPlayLabel }}</button>
+          {{ bassDeck }}
+          <div class="tm-bass-actions tm-bass-action-grid" style="display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; flex:none">
             <button type="button" onClick="{{ bgReset }}" disabled="{{ bgNoReset }}" style="{{ bgResetStyle }}">↻ Сбросить</button>
             <button type="button" data-primary="{{ bgNoNext }}" onClick="{{ bgCheck }}" disabled="{{ bgNoCheck }}" style="{{ bgCheckStyle }}">{{ bgCheckLabel }}</button>
             <button type="button" onClick="{{ bgNext }}" disabled="{{ bgNoNext }}" style="{{ bgNextStyle }}">{{ bgNextLabel }}</button>
@@ -2062,6 +2063,11 @@ class Component extends DCLogic {
               h('span',{'aria-hidden':true,className:'tm-rseq__playhead'}));
           })))))) : null;
     const rhNoAct = !(isRh && rh.sub === 'input');
+    const rhythmDeck = isRh && TM_LISTENING.view([{
+      id:'rhythm', label:TM_ARCADE.t('Ритм','Rhythm'),
+      onPlay:this.rhReplay, disabled:rhNoAct,
+      active:rh.pos >= 0, position:rh.pos / 16
+    }],{compact:true});
     const rhMobNote = isRh && sh ? (rh.sub === 'listen' ? 'Слушай: ритм прозвучит два раза.' : rh.sub === 'input' ? (rhythmRepair ? (repairReady ? (rackEn?'All set. Tap Check.':'Готово. Нажми «Проверить».') :
       (rackEn?'✓ Turn on. ✕ Turn off.':'✓ Включи удар. ✕ Выключи лишний.')) : rh.fix ? 'Пунктир — сюда нужен удар, красным — лишний. За исправление половина очков.' : 'Жми зоны, где был удар. Повторное нажатие убирает удар.') : rh.ok ? '' : 'Пунктир — пропущенный удар, красным — лишний.') : '';
     const rhStatus = isRh ? (rh.sub === 'listen' ? (rh.count ? 'Отсчёт ' + rh.count : 'Слушай') : rh.sub === 'input' ? (rhythmRepair ? (repairReady ? (rackEn?'Ready to check':'Можно проверить') : (rackEn?'Fix the marked pads':'Исправь отмеченное')) : rh.fix ? 'Исправь ошибки' : 'Твой ход') : rh.playLbl ? '♪ ' + rh.playLbl : rh.ok ? 'Точно в ритм' : 'Не совпало') : '';
@@ -2072,11 +2078,13 @@ class Component extends DCLogic {
       const it = s.ab.list[s.ab.i], picked = s.abPicked, isC = it.correct === w, playingMe = s.playing === w;
       const state = picked ? (isC ? 'good' : picked === w ? 'bad' : 'idle') : 'idle';
       return {
-        letter: w === 'A' ? 'А' : 'Б', play: () => this.abPlay(w), choose: () => this.abChoose(w),
-        listenName: TM_ARCADE.t('Послушать пример ', 'Listen to example ') + (w === 'A' ? 'A' : 'B'),
-        state, lock:!!picked, playing:playingMe?'yes':'no', playLabel: playingMe ? '♪ Играет…' : '▶ Слушать', chooseLabel: picked ? (isC ? '✓ Верно' : picked === w ? '✕ Мимо' : '—') : 'Выбрать ' + (w === 'A' ? 'А' : 'Б'),
+        deck: TM_LISTENING.view([{
+          id:w,label:w,action:TM_ARCADE.t('Послушать фрагмент ','Listen to example ')+w,
+          onPlay:()=>this.abPlay(w),active:playingMe,disabled:!!picked
+        }],{compact:true}),
+        choose: () => this.abChoose(w),
+        state, lock:!!picked, playing:playingMe?'yes':'no', chooseLabel: picked ? (isC ? '✓ Верно' : picked === w ? '✕ Мимо' : '—') : 'Выбрать ' + (w === 'A' ? 'А' : 'Б'),
         style: { display: 'flex', flexDirection: 'column', gap: 12, padding: 'clamp(16px,2vw,24px)', borderRadius: 8, background: state === 'good' ? '#f4a582' : '#2f2a23', color: state === 'good' ? '#1e1b16' : '#fcf7f1', border: state === 'bad' ? '2px solid #c84b31' : '1px solid #4a4238' },
-        playStyle: { padding: '6px 12px', borderRadius: 100, border: 'none', cursor: 'pointer', fontSize: 16, fontWeight: 600, background: playingMe ? '#fcf7f1' : state === 'good' ? '#1e1b16' : '#fcf7f1', color: playingMe ? '#1e1b16' : state === 'good' ? '#fcf7f1' : '#1e1b16', opacity: s.playing && !playingMe ? 0.5 : 1 },
         chooseStyle: { padding: '6px 12px', borderRadius: 100, cursor: picked ? 'default' : 'pointer', fontSize: 16, fontWeight: 600, background: 'transparent', border: '1px solid ' + (state === 'good' ? '#1e1b16' : '#6a5f50'), color: 'inherit' },
         shStyle: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', justifyContent: 'center', gap: 8, padding: 10, minHeight: 0, borderRadius: 10, background: state === 'good' ? '#f4a582' : '#2f2a23', color: state === 'good' ? '#1e1b16' : '#fcf7f1', border: state === 'bad' ? '2px solid #c84b31' : '1px solid #4a4238' },
       };
@@ -2267,8 +2275,6 @@ class Component extends DCLogic {
       shPianoStyle: { position: 'relative', width: '100%', flex: 'none', height: 118, userSelect: 'none' },
       shDrums: isRh && sh, rhNoAct, rhMobNote,
       rhythmRepairReady:repairReady, rhDoneLabel:rhythmRepair ? (rackEn?'Check':'Проверить') : (rackEn?'Done':'Готово'),
-      shReplayLabel: s.replaying ? '♪ Играет…' : '↻ Послушать',
-      shReplayStyle: { flex: 'none', minHeight: 46, padding: '0 10px', borderRadius: 100, fontSize: 15, fontWeight: 600, whiteSpace: 'nowrap', cursor: rhNoAct ? 'default' : 'pointer', background: s.replaying ? '#fcf7f1' : 'transparent', color: s.replaying ? '#1e1b16' : '#fcf7f1', border: '1px solid ' + (s.replaying ? '#fcf7f1' : '#4a4238'), opacity: rhNoAct ? 0.35 : 1 },
       shDoneStyle: { flex: 'none', minHeight: 46, padding: '0 10px', borderRadius: 100, border: 'none', fontSize: 18, fontWeight: 800, cursor: rhNoAct ? 'default' : 'pointer', background: '#f4a582', color: '#1e1b16', opacity: rhNoAct ? 0.35 : 1 },
       // bass
       isBass: g === 'bass', bassLevels, bassRoadmap: BB ? (EN ? BB.ROADMAP.en : BB.ROADMAP.ru) : '',
@@ -2279,7 +2285,10 @@ class Component extends DCLogic {
       bgEval, bgStale: !!(bs && bs.stale), bgLines, bgChips, bgBadge, bgHint,
       bgHintStyle: { fontSize: sh ? 12.5 : 15, lineHeight: 1.45, color: '#a99d8b' },
       bgFbStyle: { display: 'flex', flexDirection: 'column', gap: 8, flex: sh ? '1 1 auto' : 'none', minHeight: sh ? 0 : 120, overflowY: sh ? 'auto' : 'visible', padding: sh ? 10 : 14, border: '1px solid #3a342b', borderRadius: 8, background: '#26221c' },
-      bgPlay: this.bassPlayToggle, bgPlayLabel: s.bassPlay ? '■ Стоп' : '▶ Слушать', bgPlayStyle: bgBtn(false, !!s.bassPlay),
+      bassDeck: showBass && TM_LISTENING.view([{
+        id:'bass',label:TM_ARCADE.t('Бас и барабаны','Bass and drums'),
+        onPlay:this.bassPlayToggle,active:!!s.bassPlay,stop:true,position:bPos >= 0 ? bPos / 8 : undefined
+      }],{compact:true}),
       bgReset: this.bassReset, bgNoReset: isChoose, bgResetStyle: { ...bgBtn(false, false), opacity: isChoose ? 0.35 : 1, cursor: isChoose ? 'default' : 'pointer' },
       bgCheck: this.bassCheck, bgCheckLabel: isChoose ? '✓ Выбрать' : '✓ Проверить', bgNoCheck: isChoose && !(bs && bs.choice),
       bgCheckStyle: { ...bgBtn(!(bs && bs.first), false), opacity: isChoose && !(bs && bs.choice) ? 0.35 : 1 },
@@ -2319,9 +2328,7 @@ class Component extends DCLogic {
       showRhythm: isRh && !sh, rhBoss: isRh && rh.boss, rhStatus, rhTime: isRh && this.rhHasTimer() && rh.sub === 'input' ? rh.t.toFixed(1) + ' с' : '',
       rhTimerStyle: { height: '100%', width: rhPct + '%', background: rhPct < 30 && rh && rh.sub === 'input' ? '#e8806a' : '#f4a582', borderRadius: 4, transition: 'width .1s linear' },
       rhFixNote: isRh && rh.fix && rh.sub === 'input' ? 'Пунктир — сюда нужен удар, красным — лишний удар. За исправление половина очков.' : '',
-      rhRack, rhCanAct: isRh && rh.sub === 'input', rhCheck: this.rhCheck, rhReplay: this.rhReplay,
-      rhReplayLabel: mp ? (s.replaying ? '♪ Играет…' : '↻ Послушать') : s.replaying ? (this.rhHasTimer() ? '♪ Играет… таймер на паузе' : '♪ Играет…') : 'Послушать ещё раз',
-      rhReplayStyle: { padding: '13px 24px', background: s.replaying ? '#fcf7f1' : 'transparent', color: s.replaying ? '#1e1b16' : '#fcf7f1', border: '1px solid ' + (s.replaying ? '#fcf7f1' : '#4a4238'), borderRadius: 100, fontSize: 16, cursor: s.replaying ? 'default' : 'pointer' },
+      rhRack, rhythmDeck, rhCanAct: isRh && rh.sub === 'input', rhCheck: this.rhCheck,
       bpmLocked:g==='daily'||(play && !practice), bpm: s.bpm || 100, bpmUp: () => this.setBpm(5), bpmDown: () => this.setBpm(-5), isRhythmGame: g === 'rhythm',
       showAB, abListening:showAB ? s.playing || '' : '', abQ: showAB ? s.ab.list[s.ab.i].q : '', abTiles,
       abReaction:abVerdict ? h('div',{className:'tm-ab-reaction','data-verdict':abVerdict,role:'status'},
