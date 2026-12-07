@@ -1,4 +1,4 @@
-// Eight daily milestones and first-attempt skill report. Russian/English labels do not affect the seed.
+// Short daily milestones and first-attempt skill report; keep v3 challenge links. Russian/English labels do not affect the seed.
 (() => {
   const VERSION=3, COUNT=8, RANK_FROM='2026-12-07';
   const t=(ru,en)=>window.TM_LANG==='en'?en:ru;
@@ -17,12 +17,12 @@
     const ms=Date.parse(day+'T00:00:00Z');
     return Number.isFinite(ms) && new Date(ms).toISOString().slice(0,10)===day;
   }
-  const seedFor=(TM,day)=>TM.hash('tm-daily-eight-v3:'+day)>>>0;
+  const seedFor=(TM,day,quick=false,variant=0)=>TM.hash((quick?'tm-daily-four-v4:'+day+':'+variant:'tm-daily-eight-v3:'+day))>>>0;
   const ranked=(day)=>validDay(day) && day>=RANK_FROM && day===dayKey();
   const localBestKey='tm_best_daily8';
-  const dayRecordKey=day=>'tm_daily8_'+day;
-  function build(TM,day,difficulty='mid') {
-    const r=TM.rng(seedFor(TM,day));
+  const dayRecordKey=(day,quick=false)=>(quick?'tm_daily4_':'tm_daily8_')+day;
+  function build(TM,day,difficulty='mid',quick=false,variant=0) {
+    const seed=seedFor(TM,day,quick,variant),r=TM.rng(seed);
     const map=(a)=>difficulty==='easy'?Math.max(1,a-1):difficulty==='hard'?Math.min(4,a+1):a;
     const seen=new Set();
     const mk=(skill,fn,signature,kind='pick')=>{
@@ -35,6 +35,11 @@
     const chord=(i)=>mk('harmony',()=>TM.chordNameTask(map(i),r),x=>'c:'+x.quality+':'+x.play.join(','));
     const rhythm=(i)=>mk('rhythm',()=>TM.rhythmTask(map(i),r),x=>'r:'+x.map(Number).join(''),'rhythm');
     const ears=difficulty==='easy'?[0,5,8]:difficulty==='hard'?[8,10,11]:[1,8,10];
+    if(quick){
+      const first=[ear(ears[0]),chord(1),rhythm(1)];
+      const extra=[()=>ear(ears[1]),()=>chord(2),()=>rhythm(2)];
+      return [...first,extra[(Math.floor(Date.parse(day+'T00:00:00Z')/86400000)+variant)%3]()];
+    }
     return [ear(ears[0]),chord(1),rhythm(2),ear(ears[1]),chord(2),rhythm(3),ear(ears[2]),chord(3)];
   }
 
@@ -57,11 +62,11 @@
       ['Отбей четыре ровные доли. Слушай, какие шаги между ними заняты.','Tap four steady beats. Listen for the hits between them.'];
     const mood=s.dailyPlaying;
     return h('section',{className:'tm-daily-stage','data-skill':row.skill,'data-rhythm':String(row.kind==='rhythm')},
-      h('div',{className:'tm-daily-track','aria-label':t('Задание ','Question ')+(s.di+1)+' / '+COUNT},
+      h('div',{className:'tm-daily-track','aria-label':t('Задание ','Question ')+(s.di+1)+' / '+s.dq.length,style:{'--daily-steps':s.dq.length}},
         ...s.dq.map((step,i)=>h('span',{key:i,'data-skill':step.skill,'data-step':i<s.di?'done':i===s.di?'now':'next',
           title:t(...categories[step.skill].label),'aria-hidden':'true'},String(i+1)))),
       h('div',{className:'tm-daily-banner'},
-        h('div',null,h('small',null,t(...c.label)+' · '+String(s.di+1).padStart(2,'0')+' / '+COUNT),
+        h('div',null,h('small',null,t(...c.label)+' · '+String(s.di+1).padStart(2,'0')+' / '+s.dq.length),
           h('h3',null,t(...question)),h('p',null,t(...hint))),
         motif(row.skill)),
       task && h('div',{className:'tm-daily-prompt-tools'},
@@ -125,14 +130,15 @@
       }
     }
     const summary=[`С первой попытки: ${right} / ${attempted}`,`First try: ${right} / ${attempted}`];
-    const praise=attempted===COUNT&&right===COUNT?['Восемь из восьми с первого раза.','Eight out of eight on the first try.'] :
+    const praise=attempted===deck.length&&right===deck.length&&deck.length?
+      (state.quickRun?['Четыре из четырёх с первого раза.','Four out of four on the first try.']:['Восемь из восьми с первого раза.','Eight out of eight on the first try.']) :
       ['Задание дня закончено.','Daily challenge complete.'];
     if(bestSkills.length&&strongest.right>0) {
       const stats = i=>bestSkills.map(skill=>`${skill.label[i].toLowerCase()} (${skill.right}/${skill.attempted})`).join(' · ');
-      praise[0]=`В этом раунде лучше всего: ${stats(0)}.`;
-      praise[1]=`Best this round: ${stats(1)}.`;
+      praise[0]=`В этом раунде получилось: ${stats(0)}.`;
+      praise[1]=`Went well this round: ${stats(1)}.`;
     }
-    const observation=oneWeak?[`Начни с темы «${weakest.label[0].toLowerCase()}» (${weakest.right}/${weakest.attempted}). Вывод только по этому короткому раунду.`,`Start with ${weakest.label[1].toLowerCase()} (${weakest.right}/${weakest.attempted}). This is just one short round.`] :
+    const observation=oneWeak?[`В следующем заходе обрати внимание на «${weakest.label[0].toLowerCase()}» (${weakest.right}/${weakest.attempted}). Вывод только по этому короткому раунду.`,`On your next round, focus on ${weakest.label[1].toLowerCase()} (${weakest.right}/${weakest.attempted}). This is just one short round.`] :
       attempted&&right<attempted?['Есть промахи, но отдельного слабого навыка по этому короткому раунду не видно.','There were misses, but this short round doesn’t point to a single weak skill.']:null;
     return {praise,observation,chapter,recommendation,summary,skills};
   }

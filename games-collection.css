@@ -210,3 +210,4 @@
 @media(max-height:430px) and (orientation:landscape) {
   .tm-patch-expressive .tm-patch-flag{width:18px;font-size:14px;right:-3px;}
 }
+.tm-unified-result-actions .tm-quick-replay-prompt{margin:0;color:#6b4832;font-weight:780;font-size:clamp(.85rem,2vw,1.05rem);}

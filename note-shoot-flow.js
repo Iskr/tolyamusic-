@@ -60,8 +60,11 @@
       }));
     return h('section',{className:'tm-note-shoot','aria-label':t('Нотный тир','Note Shooter')},
       h('div',{className:'tm-note-shoot-play',key:g._taskIndex},
-        h('div',{className:'tm-note-shoot-clock',role:'timer','aria-label':t('Осталось секунд: ','Seconds left: ')+seconds,'data-low':seconds<=10},
-          h('strong',null,seconds),h('span',null,t('сек','sec'))),
+        s.quickRun ?
+          h('div',{className:'tm-note-shoot-clock','aria-label':t('Задание ','Task ')+Math.min(g._taskIndex,s.roundLimit)+' / '+s.roundLimit},
+            h('strong',null,Math.min(g._taskIndex,s.roundLimit)+' / '+s.roundLimit)) :
+          h('div',{className:'tm-note-shoot-clock',role:'timer','aria-label':t('Осталось секунд: ','Seconds left: ')+seconds,'data-low':seconds<=10},
+            h('strong',null,seconds),h('span',null,t('сек','sec'))),
         board),
       h('footer',{className:'tm-note-shoot-footer'},
         window.TM_PATCH_STAGE?.view({game:'note-shoot',text:prompt,verdict:feedback?.ok?'correct':feedback||missed.length?'wrong':undefined,stamp:s.mk})
