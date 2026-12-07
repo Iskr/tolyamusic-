@@ -112,18 +112,22 @@ window.TM_ARCADE = (() => {
     return h('div',{className:'tm-actions tm-odd-audio', role:'group', 'aria-label':t('Образцы звука','Audio examples')},btn(t('▶ Образец','▶ Example'),()=>g.playOdd(task.reference)),
       ...task.options.map((o,i)=>btn('▶ '+(i+1),()=>g.playOdd([o.midi]),{key:i,'aria-label':t('Послушать ','Listen to ')+o.name})));
   }
-  function toneButton(g, task, useReference, track = false) {
-    const label = useReference
-      ? t('▶ Послушать 440 Гц','▶ Listen to 440 Hz')
-      : t('▶ Послушать звук','▶ Listen to the tone');
-    return btn(label, () => {
-      TM_EQ.play(g, task, useReference);
-      if (track && !useReference) g.setState({eqDry:true});
-    }, {'data-playing':g.state.eqPlaying === (useReference ? 'reference' : 'target')});
+  function toneTrack(g, task, useReference, track = false) {
+    const id = useReference ? 'reference' : 'target';
+    return {
+      id,label:useReference ? t('Ориентир · 440 Гц','Reference · 440 Hz') : t('Тон','Tone'),
+      onPlay:() => {
+        TM_EQ.play(g,task,useReference);
+        if (track && !useReference) g.setState({eqDry:true});
+      },
+      active:g.state.eqPlaying === id && g._eqVoice?.task === task,
+      clock:g._eqVoice
+    };
   }
   function audio(g, task) {
-    return h('div',{className:'tm-eq-audio',role:'group','aria-label':t('Сравнение высоты тона','Pitch comparison')},
-      toneButton(g,task,false),toneButton(g,task,true));
+    return h('div',{className:'tm-eq-audio'},
+      TM_LISTENING.view([toneTrack(g,task,false),toneTrack(g,task,true)],
+        {label:t('Сравнение высоты тона','Pitch comparison')}));
   }
   const levelCopy = {
     easy: () => [t('Новичок','Beginner'),t('3 варианта ответа','3 answer choices')],
@@ -205,7 +209,8 @@ window.TM_ARCADE = (() => {
       h('div',{className:'tm-radio-art','aria-hidden':true},
         window.TM_PATCH_STAGE ? h('img',{src:window.TM_PATCH_STAGE.art('eq'),alt:'','data-playing':pose?'yes':'no'}) : pose ? h('div',{className:'tm-radio-pose pose-'+pose}) : h('img',{src:'./img/cat-f1.png',alt:''})),
       h('div',{className:'tm-radio-task'},
-        h('div',{className:'tm-radio-listen'},toneButton(g,task,false,!answered)),
+        h('div',{className:'tm-radio-listen'},TM_LISTENING.view([toneTrack(g,task,false,!answered),toneTrack(g,task,true)],
+          {label:t('Сравнение высоты тона','Pitch comparison')})),
         continuous ? h(React.Fragment,null,
           scale(marker,f=>g.setState({eqChoice:f}),answered),
           s.eqChoice === null
@@ -225,7 +230,6 @@ window.TM_ARCADE = (() => {
           h('div',{className:'tm-radio-pose '+(correct ? 'pose-hard' : 'pose-mid')}))),
       h('div',{className:'tm-radio-hint'},
         h('strong',null,t('Подсказка','Hint')),
-        toneButton(g,task,true),
         h('small',null,t('Сравни, какой звук выше, а какой ниже.','Compare which tone is higher and which is lower.'))));
   }
   const demo = Array.from({length:16},(_,i)=>i===0||i===8);

@@ -1,0 +1,65 @@
+/* A brass inset, independent of the game's light play surface. */
+.tm-listening-deck {
+  position:relative; isolation:isolate; display:grid; gap:7px; align-self:stretch;
+  box-sizing:border-box; inline-size:100%; min-inline-size:0; max-inline-size:620px; flex:none;
+  padding:7px 10px; border:4px solid; border-color:#f1cf9b #aa6b39 #76471d #c8965c;
+  border-radius:15px; background:radial-gradient(ellipse at 42% -50%,#694328,#322016 62%,#21140f);
+  box-shadow:inset 0 0 0 1px #0e0805,inset 0 2px 6px #130a06,0 2px 4px #7646253b;
+  color:#ffe4b9;
+}
+.tm-listening-deck::after {
+  content:""; position:absolute; inset:1px; border:1px solid #b5804e66;
+  border-radius:10px; pointer-events:none; z-index:-1;
+}
+.tm-listening-deck.is-comparison {grid-template-columns:repeat(2,minmax(0,1fr))}
+.tm-listening-track {display:flex; align-items:center; gap:8px; min-inline-size:0}
+.tm-listening-track .tm-listening-transport {
+  box-sizing:border-box; appearance:none; padding:0!important; margin:0; cursor:pointer;
+  display:grid!important; place-items:center; flex:0 0 44px;
+  min-width:44px!important; min-height:44px!important; width:44px!important; height:44px;
+  border:2px solid #f4cb92!important; border-radius:50%!important;
+  background:radial-gradient(ellipse at 35% 25%,#bd8b54 0%,#8c502a 38%,#3c2015 64%,#29160f 80%)!important;
+  box-shadow:0 2px 5px #100905,inset 0 0 0 2px #4f2e18,inset 0 0 0 3px #be8d5b;
+  color:#fff4da!important;
+}
+.tm-listening-transport:not(:disabled):hover {filter:brightness(1.16)}
+.tm-listening-transport:disabled {opacity:.55;cursor:default}
+.tm-listening-transport:focus-visible {outline:2px solid #fff4da!important;outline-offset:2px}
+.tm-listening-readout {flex:1; min-inline-size:0}
+.tm-listening-caption {
+  display:flex; align-items:baseline; gap:2px 8px; flex-wrap:wrap;
+  font:700 clamp(12px,1.8vw,15px)/1.15 system-ui,sans-serif; color:#ffe4ba;
+}
+.tm-listening-state {font:600 .72em/1.1 system-ui,sans-serif;color:#f5c391}
+.tm-listening-state:empty {display:none}
+.tm-listening-wave {
+  display:block; inline-size:100%; height:24px; margin-block-start:2px; color:#d5a361;
+  background:repeating-linear-gradient(90deg,#fbd49615 0 1px,transparent 1px 9%);
+  border-block:1px solid #765130; overflow:hidden;
+}
+.tm-listening-axis,.tm-listening-envelope {stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.tm-listening-axis {opacity:.38}
+.tm-listening-track[data-active=yes] .tm-listening-wave {color:#ffd787;filter:drop-shadow(0 0 2px #ecaa62)}
+.tm-listening-deck.is-compact {padding:4px 6px}
+.tm-listening-deck.is-compact .tm-listening-wave {height:17px}
+.tm-listening-deck.is-compact .tm-listening-track {gap:5px}
+.tm-radio-listen .tm-listening-deck {max-inline-size:460px}
+.tm-odd-flow-sample .tm-listening-deck {max-inline-size:425px}
+.tm-daily-prompt-tools .tm-listening-deck {max-inline-size:410px}
+.tm-ab-deck .tm-listening-deck {max-inline-size:none}
+.tm-shell.tm-bass-play .tm-shell-rail > .tm-bass-action-grid {grid-template-columns:repeat(3,minmax(0,1fr))!important}
+@media (max-width:380px) {
+  .tm-ab-deck .tm-listening-deck {padding:4px}
+  .tm-ab-deck .tm-listening-caption {gap:2px 4px}
+}
+@media (orientation:landscape) and (max-height:440px) {
+  .tm-listening-deck {padding-block:3px}
+  .tm-listening-wave {height:18px}
+}
+.tm-odd-flow-sample .tm-listening-deck {flex:0 1 425px}
+
+.tm-listening-wavebox {position:relative;overflow:hidden}
+.tm-listening-head {
+  position:absolute; inset-block:1px; width:2px; background:#fff3d4;
+  box-shadow:0 0 6px #ffbd66; z-index:1; pointer-events:none;
+}

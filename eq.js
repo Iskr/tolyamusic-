@@ -80,7 +80,7 @@ window.TM_EQ = (() => {
     envelope.gain.setValueAtTime(.12, end - .075);
     envelope.gain.linearRampToValueAtTime(0, end);
     source.connect(envelope).connect(game._out);
-    const voice = {context,envelope,source};
+    const voice = {context,envelope,source,task,start,end};
     game._eqVoice = voice;
     source.onended = () => {
       source.disconnect(); envelope.disconnect();

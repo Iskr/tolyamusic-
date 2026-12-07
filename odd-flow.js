@@ -30,8 +30,10 @@
           h('h2',null,t('Сравни звуки','Compare the sounds'))),
         h('span',{className:'tm-odd-flow-progress','aria-label':t('Задание ','Question ')+progress+t(' из ',' of ')+rounds},progress+' / '+rounds)),
       h('div',{className:'tm-odd-flow-sample'},
-        h('button',{type:'button',className:'tm-odd-flow-example',onClick:()=>g.oddListen(),disabled:loading,'data-playing':loading || s.oddPlaying === 'sample'},
-          playIcon(),t('Послушать образец','Listen to the example')),
+        window.TM_LISTENING.view([{
+          id:'odd',label:t('Образец','Example'),onPlay:()=>g.oddListen(),
+          disabled:loading || feedback,active:s.oddPlaying==='sample'
+        }],{compact:true}),
         h('span',{className:'tm-odd-flow-status',role:'status'},status)),
       h('div',{className:'tm-odd-flow-options',style:{'--tm-odd-count':task.options.length},role:'group','aria-label':t('Варианты ответа','Answer options')},
         task.options.map((_,i) => {
