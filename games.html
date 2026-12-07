@@ -2102,7 +2102,7 @@ class Component extends DCLogic {
       onPlay:this.rhReplay, disabled:rhNoAct,
       active:rh.pos >= 0, position:rh.pos / 16
     }],{compact:true});
-    const rhMobNote = isRh && sh ? (rh.sub === 'listen' ? 'Слушай: ритм прозвучит два раза.' : rh.sub === 'input' ? (rhythmRepair ? (repairReady ? (rackEn?'All set. Tap Check.':'Готово. Нажми «Проверить».') :
+    const rhMobNote = isRh && sh ? (rh.sub === 'listen' ? (s.quickRun ? TM_ARCADE.t('Слушай рисунок. Его можно повторить.','Listen to the pattern. You can replay it.') : 'Слушай: ритм прозвучит два раза.') : rh.sub === 'input' ? (rhythmRepair ? (repairReady ? (rackEn?'All set. Tap Check.':'Готово. Нажми «Проверить».') :
       (rackEn?'✓ Turn on. ✕ Turn off.':'✓ Включи удар. ✕ Выключи лишний.')) : rh.fix ? 'Пунктир — сюда нужен удар, красным — лишний. За исправление половина очков.' : 'Жми зоны, где был удар. Повторное нажатие убирает удар.') : rh.ok ? '' : 'Пунктир — пропущенный удар, красным — лишний.') : '';
     const rhStatus = isRh ? (rh.sub === 'listen' ? (rh.count ? 'Отсчёт ' + rh.count : 'Слушай') : rh.sub === 'input' ? (rhythmRepair ? (repairReady ? (rackEn?'Ready to check':'Можно проверить') : (rackEn?'Fix the marked pads':'Исправь отмеченное')) : rh.fix ? 'Исправь ошибки' : 'Твой ход') : rh.playLbl ? '♪ ' + rh.playLbl : rh.ok ? 'Точно в ритм' : 'Не совпало') : '';
     const rhPct = isRh ? (rh.sub === 'input' ? (rh.t / rh.max) * 100 : rh.sub === 'listen' ? 100 : 0) : 0;
@@ -2227,7 +2227,7 @@ class Component extends DCLogic {
     }
     const rankChips = ['daily', 'eq', 'fake', 'rhythm', 'kill', 'chord', 'ab', 'bass'].map((id) => ({ title: this.META[id].title, selected: (s.rankGame || 'daily') === id, press: () => this.loadRanking(id), style: { flex: 'none', whiteSpace: 'nowrap', padding: '8px 14px', borderRadius: 100, cursor: 'pointer', fontFamily: '"IBM Plex Mono", monospace', fontSize: 11, letterSpacing: '0.08em', border: '1px solid ' + ((s.rankGame || 'daily') === id ? '#1e1b16' : '#ead9c6'), background: (s.rankGame || 'daily') === id ? '#1e1b16' : 'transparent', color: (s.rankGame || 'daily') === id ? '#fcf7f1' : '#4a4339' } }));
     const rg = s.rankGame || 'daily';
-    const rankRule = rg === 'daily' ? TM_ARCADE.t('В новом рейтинге с 7 декабря складываются лучшие результаты дня за восемь заданий.','The new leaderboard sums daily bests from the eight-question round, from December 7 onwards.') : rg === 'bass' ? 'В зачёт идёт лучший результат за одну игру.' : TM_ARCADE.t('В зачёт идёт лучший результат на уровне «Мидл».', 'Your best Intermediate score counts.');
+    const rankRule = rg === 'ab' ? TM_ARCADE.t('В зачёт идёт лучший результат на уровне «Мидл».','Your best Intermediate score counts.') : TM_ARCADE.t('Здесь прежние результаты. Очки коротких раундов считаются отдельно.','These are earlier results. Quick-round points are kept separate.');
     const tabStyle = (on) => ({ padding: '10px 20px', borderRadius: 100, border: 'none', cursor: 'pointer', fontSize: 15, fontWeight: 600, background: on ? '#1e1b16' : 'transparent', color: on ? '#fcf7f1' : '#4a4339' });
     const rk = s.rank || {};
     const MONTHS = ['ЯНВАРЬ', 'ФЕВРАЛЬ', 'МАРТ', 'АПРЕЛЬ', 'МАЙ', 'ИЮНЬ', 'ИЮЛЬ', 'АВГУСТ', 'СЕНТЯБРЬ', 'ОКТЯБРЬ', 'НОЯБРЬ', 'ДЕКАБРЬ'];
