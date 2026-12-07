@@ -30,6 +30,7 @@
   <link rel="stylesheet" href="./rhythm-fuse.css?v=20261206.2">
 <link rel="stylesheet" href="./telegram-games.css?v=1">
 <link rel="stylesheet" href="./listening-deck.css?v=20261207.1">
+<link rel="stylesheet" href="./games-collection.css?v=20261207.1">
 </head>
 <body>
 <x-dc>
@@ -268,7 +269,7 @@
       </div>
     </div>
 
-    <div class="{{ stageCls }}" style="{{ stageStyle }}">
+    <div class="{{ stageCls }}" data-collection-game="{{ collectionGame }}" style="{{ stageStyle }}">
       {{ fx }}
       <div style="{{ sideStyle }}">
         <div style="{{ catStyle }}"><x-import component-from-global-scope="tolya-cat" from="./mascot.js?v=20261203.2" mood="{{ mood }}" pulse="{{ mk }}" listenplay="{{ catListening }}" hint-size="100%,100%" style="display:block; width:100%; height:100%"></x-import></div>
@@ -554,7 +555,7 @@
 </sc-if>
 
 <sc-if value="{{ showDifficultyPicker }}" hint-placeholder-val="{{ false }}">
-  <dialog id="tm-difficulty" class="tm-difficulty" aria-labelledby="tm-difficulty-title">
+  <dialog id="tm-difficulty" class="tm-difficulty" data-collection-game="{{ collectionGame }}" aria-labelledby="tm-difficulty-title">
     <article class="{{ pickerLayoutClass }}">
       <header class="tm-difficulty-head">
         <div><div class="tm-difficulty-game">{{ gameTitle }}</div><h2 id="tm-difficulty-title">{{ pickerTitle }}</h2></div>
@@ -582,7 +583,7 @@
 </sc-if>
 
 <sc-if value="{{ shellOn }}" hint-placeholder-val="{{ false }}">
-<div class="{{ shellClass }}" style="{{ shellStyle }}">
+<div class="{{ shellClass }}" data-collection-game="{{ collectionGame }}" style="{{ shellStyle }}">
   {{ fx }}
   <div class="tm-shell-toolbar" style="display:flex; align-items:center; gap:8px; min-width:0; position:relative; z-index:3">
     <button class="tm-shell-icon" type="button" onClick="{{ shClose }}" aria-label="{{ shCloseLabel }}" style="flex:none; width:40px; height:40px; padding:0; border-radius:100px; border:1px solid #4a4238; background:transparent; color:#d8cdbd; font-size:16px; line-height:1; cursor:pointer">✕</button>
@@ -2246,6 +2247,7 @@ class Component extends DCLogic {
       rewardText: ['eq','bass'].includes(g) ? '' : th.map(n=>n+' → ×'+this.mult(n)).join('  ·  '),
       showRank: s.tab === 'rank', showList: s.tab !== 'rank', rankCards,
       // страница: на телефоне арена внутри страницы скрыта — игра открывается в оболочке
+      collectionGame:g,
       stageCls: 'tm-desktop-stage',
       stageStyle: sh || s.phase === 'intro' ? { display: 'none' } : { position: 'relative', display: 'flex', flexWrap: 'wrap', gap: 'clamp(16px,2.4vw,28px)', padding: 'clamp(14px,2.4vw,28px) clamp(14px,2.4vw,28px) 44px', background: '#26221c', border: '1px solid #3a342b', borderRadius: 8 },
       sideStyle: { flex: '1 1 230px', maxWidth: '100%', display: 'flex', flexWrap: 'wrap', gap: 14, alignContent: 'flex-start' },
