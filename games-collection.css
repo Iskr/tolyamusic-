@@ -146,3 +146,67 @@
 @media (forced-colors:active) {
   .tm-games-root .tm-catalog button.tm-game-card,.tm-shell[data-collection-game] .tm-patch-stage {border-color:CanvasText;}
 }
+
+/* Each listening surface evokes one music tool, but identical sound/answer
+   controls and neutral signal drawings remain intact. */
+.tm-shell[data-collection-game=ab] .tm-listening-wave{
+  background:repeating-radial-gradient(ellipse at 46% 52%,#f6ce8e1c 0 1px,transparent 1px 5px),#30231b;
+}
+.tm-shell[data-collection-game=eq] .tm-listening-deck{
+  background:radial-gradient(ellipse at 45% -40%,#4c6353,#182b28 65%);
+}
+.tm-shell[data-collection-game=eq] .tm-listening-wave{
+  color:#9ce7c4;border-color:#629a827c;background:
+  repeating-linear-gradient(90deg,transparent 0 10px,#80cab83a 10px 11px),
+  repeating-linear-gradient(0deg,#172e28 0 6px,#80cab82d 6px 7px);
+}
+.tm-shell[data-collection-game=rhythm] .tm-listening-wave{
+  background:repeating-linear-gradient(90deg,#fbd4962a 0 1px,transparent 1px 25%),
+  repeating-linear-gradient(90deg,#ddb78b17 0 1px,#3d261f 1px 6.25%);
+}
+.tm-shell[data-collection-game=rhythm] .tm-listening-envelope{stroke-width:2.4;stroke-linecap:square}
+.tm-shell[data-collection-game=bass] .tm-listening-wave{
+  color:#e4b46e;
+  background:repeating-linear-gradient(0deg,#dab17c27 0 1px,transparent 1px 5px),#38281b;
+}
+.tm-shell[data-collection-game=fake] .tm-listening-deck{
+  background:radial-gradient(ellipse at 51% -50%,#695066,#362630 60%,#29202a);
+}
+.tm-shell[data-collection-game=fake] .tm-listening-wave{
+  color:#e4a6d7;background:repeating-linear-gradient(90deg,transparent 0 11px,#f2b5e330 12px),#2e2634;
+}
+.tm-shell[data-collection-game=daily] .tm-listening-wave{
+  background:radial-gradient(circle,#fcd39a65 1px,transparent 2px) 0 0/9px 9px,#3a2920;
+}
+
+/* Accessible, game-specific Patch reactions. Portrait decoration is out of the
+   hit-test path and dimensions/positions of game controls remain unchanged. */
+.tm-patch-expressive .tm-patch-portrait{
+  position:relative; isolation:isolate; display:grid;place-items:center;
+  pointer-events:none;overflow:visible;
+}
+.tm-patch-expressive .tm-patch-portrait img {
+  display:block;width:100%;height:100%;min-height:0;object-fit:contain;object-position:center;
+  filter:drop-shadow(0 2px 3px #442a2145);
+}
+.tm-patch-expressive .tm-patch-emblem {
+  position:absolute;z-index:-1;inset:auto auto 0 0;width:89%;height:auto;
+  color:var(--col-metal,#8d5c3c);opacity:.35;border-radius:50%;
+  background:radial-gradient(circle,#fff6d0,#deb286 53%,transparent 73%);
+}
+.tm-patch-expressive .tm-patch-flag{
+  position:absolute;right:-2px;bottom:0;display:grid;place-items:center;
+  width:clamp(21px,3vw,31px);aspect-ratio:1;border:1px solid #fff3d4;border-radius:50%;
+  color:#fff9eb;background:var(--patch-verdict);font:800 clamp(16px,2.1vw,22px)/1 system-ui,sans-serif;
+  box-shadow:0 2px 4px #432b224d;
+}
+.tm-patch-expressive[data-verdict=correct]{--patch-verdict:#295b44;}
+.tm-patch-expressive[data-verdict=wrong]{--patch-verdict:#9a3e33;}
+.tm-patch-expressive[data-verdict=partial]{--patch-verdict:#755316;--ps-bg:#f8e9be;--ps-border:#ad8a4c;--ps-ink:#614517;}
+.tm-patch-expressive[data-verdict=partial] .tm-patch-verdict-text{color:#684b16;}
+.tm-patch-expressive[data-verdict=correct] .tm-patch-verdict-text{color:#284f36;}
+.tm-patch-expressive[data-verdict=wrong] .tm-patch-verdict-text{color:#7b382d;}
+.tm-patch-expressive .tm-patch-verdict-text{font-weight:850;}
+@media(max-height:430px) and (orientation:landscape) {
+  .tm-patch-expressive .tm-patch-flag{width:18px;font-size:14px;right:-3px;}
+}

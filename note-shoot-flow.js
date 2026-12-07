@@ -64,7 +64,7 @@
           h('strong',null,seconds),h('span',null,t('сек','sec'))),
         board),
       h('footer',{className:'tm-note-shoot-footer'},
-        window.TM_PATCH_STAGE?.view({game:'note-shoot',text:prompt,verdict:feedback?.ok?'correct':missed.length?'wrong':undefined})
+        window.TM_PATCH_STAGE?.view({game:'note-shoot',text:prompt,verdict:feedback?.ok?'correct':feedback||missed.length?'wrong':undefined,stamp:s.mk})
           || h('div',{className:'tm-note-shoot-fallback'},h('img',{src:'./img/cat-f1.png',alt:''}),h('strong',null,prompt)),
         h('p',{role:'status',className:'tm-note-shoot-status','data-state':feedback?.ok?'correct':missed.length?'miss':undefined},status)));
   }
