@@ -12,16 +12,16 @@
 <script src="./listening-deck.js?v=20261207.1"></script>
 <script src="./patch-rhythm.js?v=music-lab2"></script>
 <script src="./patch-more.js?v=questions5-20261206.3"></script>
-<script src="./odd-flow.js?v=20261208.1"></script>
-<script src="./note-shoot-flow.js?v=20261208.1"></script>
+<script src="./odd-flow.js?v=patch-review3"></script>
+<script src="./note-shoot-flow.js?v=patch-review3"></script>
 <script src="./patch-stage.js?v=20261207.4"></script>
 <script src="./daily-flow.js?v=music-lab2"></script>
-<script src="./arcade.js?v=music-lab2"></script>
+<script src="./arcade.js?v=patch-review3"></script>
 <script src="./support.js"></script>
 <link rel="stylesheet" href="./site.css?v=paper2">
-<link rel="stylesheet" href="./game-flow.css?v=20261206.7">
+<link rel="stylesheet" href="./game-flow.css?v=patch-review3">
 <link rel="stylesheet" href="./odd-flow.css?v=20261206.4">
-<link rel="stylesheet" href="./note-shoot-flow.css?v=20261206.4">
+<link rel="stylesheet" href="./note-shoot-flow.css?v=patch-review3">
 <link rel="stylesheet" href="./patch-stage.css?v=20261206.4">
 <link rel="stylesheet" href="./daily-flow.css?v=20261208.1">
 <link rel="stylesheet" href="./game-transition.css?v=20261206.2">
@@ -608,7 +608,6 @@
   <div class="tm-shell-body" style="{{ shBodyStyle }}">
     <div class="tm-shell-main" style="{{ shMainStyle }}">
       <sc-if value="{{ isPlay }}" hint-placeholder-val="{{ false }}">
-        <sc-if value="{{ showChordTrack }}"><div class="tm-chord-track" data-verdict="{{ chordTrackVerdict }}" style="{{ chordTrackStyle }}" aria-hidden="true"><img class="tm-chord-runner" src="./img/patch-stage-runner.webp" alt=""/></div></sc-if>
         <sc-if value="{{ showBoss }}" hint-placeholder-val="{{ false }}">
           <div style="display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 10px; flex:none"><span style="padding:3px 10px; background:#f4a582; color:#1e1b16; border-radius:100px; font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:0.12em">БОСС · +2000</span><span style="font-size:16px; font-weight:600; line-height:1.35">{{ bossLine }}</span></div>
         </sc-if>
@@ -616,10 +615,11 @@
         <sc-if value="{{ showPick }}" hint-placeholder-val="{{ false }}">
           <div style="display:flex; flex-direction:column; gap:4px; flex:none">
             <span style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:0.12em; text-transform:uppercase; color:#f4a582">{{ task.kind }}</span>
-            <span style="font-size:20px; font-weight:800; line-height:1.15; letter-spacing:-0.01em">{{ task.question }}</span>
+            <h3 class="tm-chord-question" style="margin:0; font-size:20px; font-weight:800; line-height:1.15; letter-spacing:-0.01em">{{ task.question }}</h3>
             <sc-if value="{{ task.reference }}"><div class="tm-tone-ref">{{ oddControls }}</div></sc-if>
             <sc-if value="{{ task.wide }}" hint-placeholder-val="{{ false }}"><span style="font-family:'IBM Plex Mono',monospace; font-size:18px">{{ task.label }}</span></sc-if>
           </div>
+        <sc-if value="{{ showChordTrack }}"><div class="tm-chord-track" data-verdict="{{ chordTrackVerdict }}" style="{{ chordTrackStyle }}" aria-hidden="true"><img class="tm-chord-runner" src="./img/patch-stage-runner.webp" alt=""/></div></sc-if>
           <div style="{{ shOptsStyle }}">
             <sc-for list="{{ opts }}" as="o" hint-placeholder-count="8">
               <button class="tm-answer" type="button" data-state="{{ o.state }}" onClick="{{ o.press }}" style="{{ o.style }}">{{ o.name }}</button>
@@ -628,6 +628,7 @@
         </sc-if>
         <sc-if value="{{ showBuild }}" hint-placeholder-val="{{ false }}">
           <div style="display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; flex:none"><h3 class="tm-chord-prompt">{{ chordPrompt }}</h3></div>
+        <sc-if value="{{ showChordTrack }}"><div class="tm-chord-track" data-verdict="{{ chordTrackVerdict }}" style="{{ chordTrackStyle }}" aria-hidden="true"><img class="tm-chord-runner" src="./img/patch-stage-runner.webp" alt=""/></div></sc-if>
         </sc-if>
         <sc-if value="{{ showPiano }}" hint-placeholder-val="{{ false }}">
           <div class="tm-piano-scroll"><div class="tm-piano-mobile" style="{{ shPianoStyle }}">
@@ -1288,7 +1289,7 @@ class Component extends DCLogic {
     const at = this.now() + 0.25;
     if (t.reference) {
       this.playOdd(t.reference);
-      this.setState({listenLbl:t.explain});
+      this.setState({listenLbl:TM_ARCADE.t('Мимо. Разбор в финале.','Not quite. Review at the end.')});
       return this.later(() => this.advance(), 1800);
     }
     if (ok || fast) {
@@ -1883,10 +1884,10 @@ class Component extends DCLogic {
     this.stopReview();
     this.recordMore(it,'ab',ok);
     if (w!==it.correct) this.miss({kind:'ab',task:it,q:it.q,mine:w,right:it.correct,why:it.explain});
-    else if(reason&&!reason.correct)this.miss({kind:'ab',task:it,q:it.follow.q,mine:reason.label,right:it.follow.options.find(x=>x.correct).label,why:it.explain});
+    if(reason&&!reason.correct)this.miss({kind:'ab',task:it,reviewKey:it.follow,q:it.follow.q,mine:reason.label,right:it.follow.options.find(x=>x.correct).label,why:it.explain});
     this.award(ok, {base:200,fixed:true});
     this.setState({abPicked:w,abReason:reason||null,abCorrect:ok,playing:null},() => {
-      const wait=ok ? 1700 : Math.min(5600,Math.max(4000,1100+it.explain.length*26));
+      const wait=ok ? 1150 : 1400;
       this.later(()=>this.abNext(it),wait);
     });
   }
@@ -2064,12 +2065,12 @@ class Component extends DCLogic {
 
     // explain
     let explain = '';
-    if (showPick && !fb && wpk.length) explain = 'Не та. Ещё одна попытка — за неё половина очков. После ответа прозвучит результат.';
-    if (showPick && fb && !fb.ok) explain = task.explain;
-    if (showBuild && fb) explain = task.explain;
-    if (showBuild && !fb && s.marks && (s.buildRetry || practice)) explain = 'Нужно собрать ' + task.label + ' (' + task.sub + '). ' + task.explain.replace(/^[^=]*= /, 'Звуки: ');
-    if (s.listenLbl) explain = s.listenLbl + (explain ? ' · ' + explain : '');
-    if (showAB && s.abPicked && s.abReason!=='ask') { const it = s.ab.list[s.ab.i]; explain = it.explain; }
+    if (showPick && !fb && wpk.length) explain = TM_ARCADE.t('Мимо. Есть ещё попытка.','Not quite. One more try.');
+    if (showBuild && !fb && s.marks) explain = buildHint;
+    if ((showPick || showBuild || (g==='daily' && !isRh)) && fb)
+      explain=fb.ok ? TM_ARCADE.t('Верно!','Correct!') : TM_ARCADE.t('Мимо. Разбор в финале.','Not quite. Review at the end.');
+    if (showAB && s.abPicked && s.abReason!=='ask')
+      explain=s.abCorrect ? TM_ARCADE.t('Верно!','Correct!') : TM_ARCADE.t('Мимо. Разбор в финале.','Not quite. Review at the end.');
 
     // rhythm
     const rh = s.rh;
@@ -2123,6 +2124,7 @@ class Component extends DCLogic {
     // The transport follows the existing audio clock; it must not reveal the hidden hits.
     const meter = isRh ? TM_QUESTIONS.measure(rh.target) : null;
     const rhRack = isRh ? h('section', {className: 'tm-rseq' + (sh ? ' tm-rseq--shell' : ''), 'data-repairing':rhythmRepair, 'aria-label': rackEn ? 'Rhythm sequencer' : 'Ритм-секвенсор'},
+      h('h3',{className:'tm-rseq-question'},TM_ARCADE.t('Отметь удары, которые слышишь','Mark the hits you hear')),
       rackNode('div', 'tm-rseq__top',
         rackNode('span', 'tm-rseq__brand', 'DRUM RACK'),
         rackNode('span', 'tm-rseq__mode', rackTransport),
@@ -2238,7 +2240,10 @@ class Component extends DCLogic {
       : g==='bass' ? (bs?.ev && !bs.stale ? (bs.ev.v==='great'?'correct':bs.ev.v==='ok'?'partial':'wrong') : s.bassPlay ? 'listen' : '')
       : isRh ? rh.sub==='listen' ? 'listen' : rh.ok ? 'correct' : rh.fix || rh.sub==='reveal' || rh.sub==='result' ? 'wrong' : ''
       : ['correct','combo','bosswin'].includes(mood) ? 'correct' : mood==='wrong' ? 'wrong' : bossActive ? 'boss' : catListening==='yes' ? 'listen' : '';
-    const patchText = g==='eq' ? (s.eqPlaying
+    const patchText = patchVerdict==='correct' ? trPatch('Верно!','Correct!') :
+      patchVerdict==='wrong' && !(isRh && rhythmRepair) && !(showBuild && s.marks && !s.fb) ?
+        trPatch('Мимо. Разбор в финале.','Not quite. Review at the end.') :
+      g==='eq' ? (s.eqPlaying
         ? trPatch('Прислушайся: тон выше или ниже ориентира?','Listen: is it higher or lower than the reference?')
         : trPatch('Сравни чистый тон с ориентиром.','Compare the pure tone to the reference.'))
       : oddPlay ? (s.oddPhase==='sample'
@@ -2434,7 +2439,7 @@ class Component extends DCLogic {
       abReaction:abVerdict ? h('div',{className:'tm-ab-reaction','data-verdict':abVerdict,role:'status'},
         h('img',{src:'./img/patch-stage-listen.webp',alt:''}),
         h('span',{className:'tm-ab-reaction-mark','aria-hidden':true},abVerdict==='correct'?'👍':'↺'),
-        h('strong',null,abVerdict==='correct'?trPatch('Верно!','Correct!'):trPatch('Не совпало','Not quite'))) : null,
+        h('strong',null,abVerdict==='correct'?trPatch('Верно!','Correct!'):trPatch('Мимо. Разбор в финале.','Not quite. Review at the end.'))) : null,
       explain,
       overTag: this._drill ? TM_ARCADE.t('Тренировка','Practice')+' · '+this.META[g].title : s.isBest ? 'НОВЫЙ РЕКОРД · ' + this.META[g].title : 'ИТОГ · ' + this.META[g].title,
       overStats: g==='eq' ? [{k:TM_ARCADE.t('С ПЕРВОЙ ПОПЫТКИ','FIRST TRY'),v:s.right+' / '+s.total},{k:'ОЧКИ',v:s.score+' / '+((s.eqCount || TM_EQ.rounds)*TM_EQ.points)}] : isBassOver ? [{ k: 'ОТЛИЧНЫХ РИСУНКОВ', v: bs.sum.great + ' / ' + lv.rounds.length }, { k: 'ОЧКИ УРОВНЯ', v: bs.sum.total + ' / ' + bs.sum.max }, { k: 'РЕКОРД', v: best ? fmt(best) : '—' }] : [{ k: 'ПРАВИЛЬНО', v: s.right + ' / ' + s.total }, { k: 'МАКС. СЕРИЯ', v: String(s.maxCombo) }, { k: 'РЕКОРД', v: best ? fmt(best) : '—' }],

@@ -22,7 +22,7 @@
       : t('Какая нота лишняя?','Which note does not fit?');
     const status = feedback
       ? feedback.ok ? t('В точку!','Bullseye!')
-        : t('Лишняя нота: ','The odd note: ')+(task.options.find(o=>o.correct)?.name || '–')
+        : t('Мимо. Патч объяснит в финале.','Miss. Patch will explain at the end.')
       : missed.length ? t('Мимо. Есть ещё попытка.','Miss. You have one more try.')
         : t('Нажми на сектор, чтобы бросить дротик.','Tap a sector to throw a dart.');
     const count = task.options.length;
@@ -59,6 +59,7 @@
             h('path',{d:'M26 10l11-7 13 6-10 6 3 12-13-6Z',fill:'#f0a45f',stroke:'#37271f',strokeWidth:1.8})));
       }));
     return h('section',{className:'tm-note-shoot','aria-label':t('Нотный тир','Note Shooter')},
+      h('h2',{className:'tm-note-shoot-prompt'},prompt),
       h('div',{className:'tm-note-shoot-play',key:g._taskIndex},
         s.quickRun ?
           h('div',{className:'tm-note-shoot-clock','aria-label':t('Задание ','Task ')+Math.min(g._taskIndex,s.roundLimit)+' / '+s.roundLimit},
@@ -67,9 +68,8 @@
             h('strong',null,seconds),h('span',null,t('сек','sec'))),
         board),
       h('footer',{className:'tm-note-shoot-footer'},
-        window.TM_PATCH_STAGE?.view({game:'note-shoot',text:prompt,verdict:feedback?.ok?'correct':feedback||missed.length?'wrong':undefined,stamp:s.mk})
-          || h('div',{className:'tm-note-shoot-fallback'},h('img',{src:'./img/cat-f1.png',alt:''}),h('strong',null,prompt)),
-        h('p',{role:'status',className:'tm-note-shoot-status','data-state':feedback?.ok?'correct':missed.length?'miss':undefined},status)));
+        window.TM_PATCH_STAGE?.view({game:'note-shoot',text:status,verdict:feedback?.ok?'correct':feedback||missed.length?'wrong':undefined,stamp:s.mk})
+          || h('div',{className:'tm-note-shoot-fallback'},h('img',{src:'./img/cat-f1.png',alt:''}),h('strong',{role:'status'},status))));
   }
   window.TM_NOTE_SHOOT = {view};
 })();

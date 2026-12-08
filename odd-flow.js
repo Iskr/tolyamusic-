@@ -17,7 +17,7 @@
       ? t('Патч играет образец…','Patch is playing the example…')
       : feedback && chosen
         ? chosen.correct ? t('Верно!','Correct!')
-          : t('Лишний звук: ','The odd sound: ')+(correctIndex+1)+'.'
+          : t('Не тот звук. Разбор в финале.','Not that sound. Review at the end.')
         : '';
     const rounds = s.roundLimit || window.TM_ARCADE?.ODD_ROUNDS || 8;
     const progress = Math.min(rounds, Math.max(1, Number(s.total || 0)+(feedback ? 0 : 1)));
@@ -27,7 +27,7 @@
       h('div',{className:'tm-odd-flow-head'},
         h('img',{className:'tm-odd-flow-patch',src:window.TM_PATCH_STAGE?.art('fake')||'./img/cat-f1.png',alt:''}),
         h('div',{className:'tm-odd-flow-title'},
-          h('h2',null,t('Сравни звуки','Compare the sounds'))),
+          h('h2',null,task.question || t('Какого звука не было в образце?','Which sound was missing?'))),
         h('span',{className:'tm-odd-flow-progress','aria-label':t('Задание ','Question ')+progress+t(' из ',' of ')+rounds},progress+' / '+rounds)),
       h('div',{className:'tm-odd-flow-sample'},
         window.TM_LISTENING.view([{
