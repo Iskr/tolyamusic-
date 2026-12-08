@@ -23,7 +23,7 @@
     const progress = Math.min(rounds, Math.max(1, Number(s.total || 0)+(feedback ? 0 : 1)));
     const playIcon = () => h('svg',{viewBox:'0 0 18 18',width:18,height:18,fill:'currentColor','aria-hidden':true},
       h('path',{d:'M5 3.5c0-.74.79-1.21 1.45-.85l9 5.5a1 1 0 0 1 0 1.7l-9 5.5A.98.98 0 0 1 5 14.5z'}));
-    return h('section',{className:'tm-odd-flow','aria-label':t('Лишняя нота','Odd Note')},
+    return h('section',{className:'tm-odd-flow','data-verdict':feedback && chosen ? (chosen.correct ? 'correct' : 'wrong') : undefined,'aria-label':t('Лишняя нота','Odd Note')},
       h('div',{className:'tm-odd-flow-head'},
         h('img',{className:'tm-odd-flow-patch',src:window.TM_PATCH_STAGE?.art('fake')||'./img/cat-f1.png',alt:''}),
         h('div',{className:'tm-odd-flow-title'},

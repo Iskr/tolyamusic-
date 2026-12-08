@@ -211,3 +211,35 @@
   .tm-patch-expressive .tm-patch-flag{width:18px;font-size:14px;right:-3px;}
 }
 .tm-unified-result-actions .tm-quick-replay-prompt{margin:0;color:#6b4832;font-weight:780;font-size:clamp(.85rem,2vw,1.05rem);}
+
+/* Move the approved portraits on every answer; no replacement images or GIFs. */
+@keyframes tm-patch-yes {
+  0%,100% {transform:none}
+  38% {transform:translate(var(--patch-win-x,0),var(--patch-win-y,-10px)) rotate(var(--patch-win-tilt,-7deg)) scale(var(--patch-win-scale,1.12))}
+  68% {transform:translateY(2px) scale(.96)}
+}
+@keyframes tm-patch-no {
+  0%,100% {transform:none}
+  27% {transform:translateX(var(--patch-miss-x,-5px)) rotate(var(--patch-miss-tilt,-10deg))}
+  57% {transform:translateX(4px) rotate(5deg)}
+  78% {transform:translateX(-2px)}
+}
+.tm-patch-expressive[data-game=rhythm] {--patch-win-y:-6px;--patch-win-tilt:9deg;--patch-win-scale:1.16;--patch-miss-x:-7px}
+.tm-patch-expressive[data-game=chord] {--patch-win-x:7px;--patch-win-y:-9px;--patch-win-tilt:10deg;--patch-miss-tilt:-13deg}
+.tm-patch-expressive[data-game=eq] {--patch-win-tilt:-12deg;--patch-miss-x:-3px}
+.tm-patch-expressive[data-game=fake] {--patch-win-x:5px;--patch-win-tilt:8deg;--patch-miss-x:-7px;--patch-miss-tilt:-7deg}
+.tm-patch-expressive[data-game=kill] {--patch-win-x:6px;--patch-win-y:-12px;--patch-miss-tilt:-14deg}
+.tm-patch-expressive[data-game=daily] {--patch-win-y:-7px;--patch-win-tilt:4deg;--patch-win-scale:1.2}
+@media (prefers-reduced-motion:no-preference) {
+  .tm-patch-expressive[data-verdict=correct] .tm-patch-portrait img,
+  .tm-shell .tm-ab-reaction[data-verdict=correct] img,
+  .tm-odd-flow[data-verdict=correct] .tm-odd-flow-patch {
+    animation:tm-patch-yes 520ms ease-out both;
+  }
+  .tm-patch-expressive[data-verdict=wrong] .tm-patch-portrait img,
+  .tm-shell .tm-ab-reaction[data-verdict=wrong] img,
+  .tm-odd-flow[data-verdict=wrong] .tm-odd-flow-patch,
+  .tm-shell .tm-chord-track[data-verdict=wrong] .tm-chord-runner {
+    animation:tm-patch-no 510ms ease-out both;
+  }
+}
