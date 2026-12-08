@@ -9,7 +9,7 @@ window.TM_ARCADE = (() => {
   const hz = value => value + t(' Гц', ' Hz');
   const steps = pattern => pattern.flatMap((on, i) => on ? [i + 1] : []).join(', ') || '—';
   const names = notes => notes.map(n => TM.PC_NAMES[n % 12]).join(' · ') || '—';
-  const SHORT_VERSION = 4;
+  const SHORT_VERSION = 5;
   const shortCounts = Object.freeze({rhythm:3,eq:4,fake:4,chord:4,kill:4,daily:4});
   const ODD_ROUNDS = 8;
   const RHYTHM_ROUNDS = 5;
@@ -32,7 +32,7 @@ window.TM_ARCADE = (() => {
     if (config.game==='rhythm') keys.push('bpm');
     if (config.game==='bass') keys.push('level');
     if (config.v >= 2) keys.push('difficulty');
-    if (config.game==='daily') { keys.push('day'); if(config.v===SHORT_VERSION) keys.push('variant'); }
+    if (config.game==='daily') { keys.push('day'); if(config.v>=4) keys.push('variant'); }
     for (const key of keys) url.searchParams.set(key, config[key]);
     return url.href;
   }
@@ -41,13 +41,13 @@ window.TM_ARCADE = (() => {
     if (!Object.hasOwn(game.META, id)) return null;
     const isEq = id === 'eq';
     const difficulty = TM_EQ.levels.includes(p.get('difficulty')) ? p.get('difficulty') : null;
-    const version=Number(p.get('v')), quick=version===SHORT_VERSION&&Object.hasOwn(shortCounts,id);
+    const version=Number(p.get('v')), quick=[4,SHORT_VERSION].includes(version)&&Object.hasOwn(shortCounts,id);
     const variantText=p.get('variant')||'0';
     const variant=/^\d{1,10}$/.test(variantText)&&Number(variantText)<=0xffffffff ? Number(variantText) : 0;
     const validDaily=id==='daily' && (version===TM_DAILY.VERSION||quick) && TM_DAILY.validDay(p.get('day'));
     const validSeed = /^\d{1,10}$/.test(p.get('seed')) && Number(p.get('seed')) <= 0xffffffff &&
-      (id==='daily' ? validDaily && difficulty!==null && Number(p.get('seed'))===TM_DAILY.seedFor(TM,p.get('day'),quick,variant) :
-        ((version===2||quick) && difficulty!==null && id!=='bass') || (version===1 && !isEq));
+      (id==='daily' ? validDaily && difficulty!==null && Number(p.get('seed'))===TM_DAILY.seedFor(TM,p.get('day'),quick,variant,version===SHORT_VERSION) :
+        ((version===2||quick||(id==='ab'&&version===SHORT_VERSION)) && difficulty!==null && id!=='bass') || (version===1 && !isEq));
     const number = (key,min,max,fallback) => {const n = Number(p.get(key)); return p.has(key) && Number.isInteger(n) && n >= min && n <= max ? n : fallback;};
     const level = validSeed ? (p.get('v') === '1' ? 'mid' : difficulty) : null;
     const mode = id === 'daily' && level && level !== 'mid' ? 'practice' :
@@ -56,14 +56,14 @@ window.TM_ARCADE = (() => {
       bpm:number('bpm',60,140,100), bassLevel:number('level',0,4,0), day:id==='daily' ? (validSeed ? p.get('day') : TM_DAILY.dayKey()) : game.dateKey() };
   }
   function quickInfo(g) {
-    const s=g.state, n=shortCounts[s.game], old=g._shared&&g._shared.version!==SHORT_VERSION;
+    const s=g.state, n=shortCounts[s.game], old=g._shared&&![4,SHORT_VERSION].includes(g._shared.version);
     if(!n||g._drill||old)return null;
     const meta=t(n+' задания · короткий раунд',n+' tasks · quick round');
     const rt={
       rhythm:[
         t('Один отсчёт и один такт. Отметь услышанные удары на сетке. Можно переслушать.','One count-in and one bar. Mark the hits you hear on the grid. Replay if needed.'),
-        t('Таймер только на «Гении». Третий рисунок там сложнее.','Only Expert is timed. Its third pattern is harder.')],
-      eq:[t('Сравни чистый тон с ориентиром 440 Гц и выбери ответ.','Compare the pure tone with 440 Hz and pick an answer.')],
+        t('Сложность меняет размер такта и деление долей, а не темп.','Difficulty changes the meter and subdivision, not the tempo.')],
+      eq:[t('Сравни самый громкий тон с ориентиром 440 Гц и выбери один из четырёх ответов.','Compare the strongest tone with 440 Hz, then pick one of four answers.')],
       fake:[t('Прослушай образец. Найди звук, которого в нём не было, и подтверди выбор.','Play the example. Find the sound that was not in it and confirm your choice.')],
       chord:[t('Собери аккорд на клавиатуре или назови его по нотам.','Build the chord on the keyboard or name it from the notes.'),t('После ошибки можно исправиться. В конце Патч разберёт первые ответы.','You can correct a miss. Patch reviews your first attempts at the end.')],
       kill:[t('Попади в сектор с нотой, которая не подходит к аккорду или гамме.','Hit the sector with the note outside the chord or scale.'),t('Быстрый ответ даёт больше очков. После промаха есть вторая попытка.','A quick hit earns extra points. A miss gets a second try.')],
@@ -127,7 +127,7 @@ window.TM_ARCADE = (() => {
       s.game !== 'bass' && levelOptions(g),
       s.oldEqLink && h('p',{className:'tm-difficulty-note'},t('Это ссылка на старый раунд. Выбери сложность, чтобы начать новый.', 'This link is for an older round. Choose a difficulty to start a new one.')),
       shared && h('p',{className:'tm-difficulty-note'},t('Уровень задан ссылкой. Нажми выделенный уровень, чтобы сыграть тот же раунд.','Select the highlighted level to replay the same round.')),
-      s.game==='daily' && h('p',{className:'tm-difficulty-note'},quickInfo(g) ? t('Первый короткий набор дня одинаков для каждого уровня.','The first short set of the day is fixed for each level.') : t('В рейтинг дня идёт уровень «Мидл».','The daily leaderboard uses the Intermediate level.')));
+      s.game==='daily' && h('p',{className:'tm-difficulty-note'},quickInfo(g) ? t('Каждый запуск даёт свежий микс заданий.','Every start gives you a fresh mix of tasks.') : t('В рейтинг дня идёт уровень «Мидл».','The daily leaderboard uses the Intermediate level.')));
   }
   function oddControls(g,task) {
     return h('div',{className:'tm-actions tm-odd-audio', role:'group', 'aria-label':t('Образцы звука','Audio examples')},btn(t('▶ Образец','▶ Example'),()=>g.playOdd(task.reference)),
@@ -151,15 +151,15 @@ window.TM_ARCADE = (() => {
         {label:t('Сравнение высоты тона','Pitch comparison')}));
   }
   const levelCopy = {
-    easy: () => [t('Новичок','Beginner'),t('3 варианта ответа','3 answer choices')],
-    mid: () => [t('Мидл','Intermediate'),t('4 варианта ответа','4 answer choices')],
-    hard: () => [t('Гений','Expert'),t('Ответ на шкале','Answer on a scale')],
+    easy: () => [t('Новичок','Beginner'),t('4 варианта · чистый тон','4 choices · pure tone')],
+    mid: () => [t('Мидл','Intermediate'),t('2 сигнала · ищи главный','2 tones · find the strongest')],
+    hard: () => [t('Гений','Expert'),t('3 сигнала · близкие частоты','3 tones · close frequencies')],
   };
   function levelOptions(g) {
     const s=g.state;
     const copy = {
       ab: [t('Яркие контрасты','Clear contrasts'),t('Смешанные задачи','Mixed questions'),t('Тонкие различия','Subtle differences')],
-      rhythm: [t('Простые удары · без таймера','Simple hits · untimed'),t('Больше деталей · без таймера','More detail · untimed'),t('Сложные рисунки · на время','Complex patterns · timed')],
+      rhythm: [t('Простые удары · без таймера','Simple hits · untimed'),t('3/4 и свинг · без таймера','3/4 and swing · untimed'),t('6/8, 5/4 и свинг','6/8, 5/4 and swing')],
       fake: [t('От одного до двух звуков','One to two tones'),t('От одного до трёх','One to three tones'),t('Интервалы и трезвучия','Intervals and triads')],
       chord: [t('Простые аккорды','Simple chords'),t('Сложность растёт','Rising difficulty'),t('Сложные аккорды','Advanced chords')],
       kill: [t('Начальные задачи','Basic questions'),t('Сложность растёт','Rising difficulty'),t('Сложные задачи','Advanced questions')],
@@ -188,18 +188,18 @@ window.TM_ARCADE = (() => {
           onChange:e=>onChange(TM_EQ.fromStep(Number(e.target.value)))})));
   }
   function frequencyGame(g) {
-    const s = g.state, task = s.eqDeck[s.eqIndex], continuous = task.level === 'hard';
+    const s = g.state, task = s.eqDeck[s.eqIndex], continuous = task.level === 'hard' && !task.choices;
     const answered = s.eqAnswer !== null, value = Number(s.eqChoice);
     const marker = (s.eqChoice ?? TM_EQ.fromStep(TM_EQ.steps / 2));
     const ready = s.eqDry && Number.isFinite(value) && value > 0;
     const correct = answered && TM_EQ.matches(task,s.eqAnswer);
-    const prompt = t('Какая частота звучит?','What frequency are you hearing?');
+    const prompt = task.distractors?.length ? t('Какая частота звучит громче остальных?','Which frequency is the strongest?') : t('Какая частота звучит?','What frequency are you hearing?');
     function check() {
       if (g.state.eqAnswer !== null || !ready) return;
       const ok = TM_EQ.matches(task,value);
       TM_EQ.stop(g);
       if (!ok) g.miss({kind:'eq',task,q:prompt,mine:hz(value),right:hz(task.hz),
-        why:t('В задании звучал чистый тон на частоте ','The mystery tone was a pure tone at ')+hz(task.hz)+'.',
+        why:(task.distractors?.length?t('Самый громкий тон: ','The strongest tone: '):t('Искомая частота: ','Target frequency: '))+hz(task.hz)+'.',
         answer:value,index:s.eqIndex});
       const difficulty = s.eqAdaptive ? TM_EQ.progression(s.eqStep,s.eqStreak,ok) : {};
       g.setState({eqAnswer:value,eqPlaying:null,score:s.score+(ok ? TM_EQ.points : 0),
@@ -216,7 +216,7 @@ window.TM_ARCADE = (() => {
         return;
       }
       const eqDeck = current.eqAdaptive
-        ? [...current.eqDeck,TM_EQ.adaptiveTask(g.r,current.difficulty,current.eqStep,task)]
+        ? [...current.eqDeck,(g._varied ? g.newFrequency(current.eqStep,current.eqDeck) : TM_EQ.adaptiveTask(g.r,current.difficulty,current.eqStep,task))]
         : current.eqDeck;
       g.setState({eqAnswer:null,eqChoice:null,eqDry:false,eqPlaying:null,eqIndex:index,eqDeck});
     }
@@ -251,7 +251,7 @@ window.TM_ARCADE = (() => {
           h('div',{className:'tm-radio-pose '+(correct ? 'pose-hard' : 'pose-mid')}))),
       h('div',{className:'tm-radio-hint'},
         h('strong',null,t('Подсказка','Hint')),
-        h('small',null,t('Сравни, какой звук выше, а какой ниже.','Compare which tone is higher and which is lower.'))));
+        h('small',null,task.distractors?.length ? t('Сначала выдели самый громкий тон, затем сравни его с ориентиром.','Focus on the loudest tone, then compare it with the reference.') : t('Сравни, какой звук выше, а какой ниже.','Compare which tone is higher and which is lower.'))));
   }
   const demo = Array.from({length:16},(_,i)=>i===0||i===8);
   function tutorial(g) {
@@ -459,6 +459,7 @@ window.TM_ARCADE = (() => {
     },detailRows,nextAfterCleanRound(g,unique));
   }
   const theoryLabels = {
+    swing:['Свинг','Swing'],
     'eq-low':eqProfiles[0].label,'eq-mid':eqProfiles[1].label,'eq-high':eqProfiles[2].label,'eq-basics':['Частота и октавы','Frequency and octaves'],
     'bass-groove':['Бас и бочка','Bass and kick'], notes:['Ноты','Notes'], intervals:['Интервалы','Intervals'], consonance:['Созвучие и напряжение','Consonance and tension'],
     triads:['Трезвучия','Triads'], 'major-minor':['Мажор и минор','Major and minor'],
@@ -478,7 +479,7 @@ window.TM_ARCADE = (() => {
   }
   function theoryURL(chapter) {
     const isEq = chapter.startsWith('eq-');
-    const isRhythm = ['syncopation','subdivision','meter','pulse','bass-groove'].includes(chapter);
+    const isRhythm = ['syncopation','subdivision','meter','pulse','swing','bass-groove'].includes(chapter);
     const url = new URL(isEq ? './music-theory.html' : isRhythm ? './rhythm-theory.html' : './harmony-theory.html', document.baseURI);
     url.searchParams.set('lang',window.TM_LANG==='en'?'en':'ru');
     url.hash = isEq ? chapter.slice(3) : chapter === 'bass-groove' ? 'bass-timing' : chapter;

@@ -203,7 +203,7 @@
     }
     return {label:tx('Пример','Example')+' · '+TM_ARCADE.steps(pattern),pattern};
   }
-  window.TM_BASS = { example, LEVELS, ROADMAP, STEPS, STEP_LBL, build, analyze, evaluate, evalChoice, summary, midi, VERDICT };
+  window.TM_BASS = { example, LEVELS, ROADMAP, STEPS, STEP_LBL, build, analyze, evaluate, evalChoice, summary, midi, chordPcs, VERDICT };
 
   // EN для статичного текста страницы
   Object.assign((window.TM_DICT = window.TM_DICT || {}), {

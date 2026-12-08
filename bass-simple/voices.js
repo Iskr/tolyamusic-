@@ -69,15 +69,15 @@ class BassVoices {
   }
   bassStep(s, t, st, R=this.bassCur(), pat=this.bassPat(), bus=this._bbus) {
     if (!R) return;
-    const bar = (s >> 3) % R.chords.length, k = s & 7;
+    const n=R.K.length, bar=Math.floor(s/n)%R.chords.length, k=s%n;
     const prev = this._out;
     this._out = bus;
     try {
       if (R.K[k]) this.kick(t);
       if (R.S[k]) this.snare(t);
-      this.hat(t, k % 2 ? 0.045 : 0.08);
-      if (k === 0) this.voice(R.chords[bar].pcs).forEach((m) => this.keys(m, t, st * 7.5, 0.045));
-      if (pat[k]) { let g = 1; while (g < 2 && !pat[(k + g) % 8]) g++; this.bassN(TM_BASS.midi(R.chords[bar].root), t, g * st * 0.85, true); }
+      this.hat(t, k % (R.parts||2) ? 0.045 : 0.08);
+      if (k === 0) this.voice(R.chords[bar].pcs).forEach((m) => this.keys(m, t, st * (n-.5), 0.045));
+      if (pat[k]) { let g = 1; while (g < 2 && !pat[(k + g) % n]) g++; this.bassN(TM_BASS.midi(R.chords[bar].root), t, g * st * (pat.gate||.85), true); }
     } finally { this._out = prev; }
   }
 }

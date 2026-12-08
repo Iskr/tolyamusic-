@@ -2,6 +2,7 @@
 // This module reads game data and never changes rounds, scoring, or retries.
 (() => {
   const topics = {
+    swing:{label:['Свинг','Swing'],tip:['Сравни ровные восьмые и свинг: нога держит тот же пульс, а «и» приходит позже.','Compare straight and swung eighths: the pulse stays steady and the offbeat comes later.']},
     consonance: { label:['Напряжение в созвучиях','Tension in chords'], tip:[
       'Сравни спокойную квинту и более напряжённый тритон. Лови не громкость, а то, как звуки держатся вместе.',
       'Compare the steadier fifth with the more tense tritone. Listen for how the pitches sit together, not how loud they are.',
@@ -63,7 +64,7 @@
       'Keep the accents with the kick. Listen to one bar without bass and mark the kick hits before adding notes.',
     ]},
   };
-  const abTopics = new Set(['consonance','bass','cadences','syncopation','major-minor','tonality']);
+  const abTopics = new Set(['consonance','bass','cadences','syncopation','major-minor','tonality','chord-types','intervals','swing']);
   const configs = {
     ab: { chapter:'consonance', clean:['Ты верно сравнил все пары в этой серии.','You compared every pair in this round correctly.'],
       empty:['Сначала сравни хотя бы одну пару целиком.','Start by listening to at least one complete pair.'] },
