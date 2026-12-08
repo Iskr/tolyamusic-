@@ -63,7 +63,7 @@
       'Keep the accents with the kick. Listen to one bar without bass and mark the kick hits before adding notes.',
     ]},
   };
-  const abTopics = new Set(['consonance','bass','cadences','syncopation','major-minor','tonality']);
+  const abTopics = new Set(['consonance','bass','cadences','syncopation','major-minor','tonality','chord-types','intervals']);
   const configs = {
     ab: { chapter:'consonance', clean:['Ты верно сравнил все пары в этой серии.','You compared every pair in this round correctly.'],
       empty:['Сначала сравни хотя бы одну пару целиком.','Start by listening to at least one complete pair.'] },

@@ -37,7 +37,7 @@ window.TM_EQ = (() => {
     if (streak + 1 === streakToAdvance) return {eqStep:Math.min(maxStep,step+1),eqStreak:0};
     return {eqStep:step,eqStreak:streak+1};
   }
-  function adaptiveTask(random, level, step, previous) {
+  function adaptiveTask(random, level, step, previous, varied=false) {
     if (level === 'hard') {
       let hz = Math.round(90 * Math.pow(9500 / 90, random()));
       if (previous && octaves(hz,previous.hz) < .45) hz = Math.round(hz < 950 ? hz * 2 : hz / 2);
@@ -48,7 +48,7 @@ window.TM_EQ = (() => {
     const spacing = (easy ? [2.5,2.15,1.85,1.5,1.2] : [1.95,1.65,1.25,.9,.58])[step];
     const offset = (count - 1) * spacing;
     const start = Math.log2(80) + random() * (Math.log2(11000 / 80) - offset);
-    const choices = Array.from({length:count}, (_, i) => Math.round(2 ** (start + i * spacing) / 10) * 10);
+    const choices = Array.from({length:count}, (_, i) => varied ? Math.round(2 ** (start + i * spacing)) : Math.round(2 ** (start + i * spacing) / 10) * 10);
     const pool = choices.filter(hz => hz !== previous?.hz);
     return {level,hz:pool[Math.floor(random() * pool.length)],choices};
   }

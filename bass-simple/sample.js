@@ -6,7 +6,7 @@ const lang=params.get('lang')==='en'?'en':'ru';
 const tr=(ru,en)=>lang==='en'?en:ru;
 document.documentElement.lang=lang;
 window.TM_LANG=lang;
-const B=window.TM_BASS,original=B.build(3).rounds,engine=new BassVoices();
+const B=window.TM_BASS,Q=window.TM_QUESTIONS,engine=new BassVoices();
 const back=new URL('../games.html',location.href);
 if(app)back.searchParams.set('app','telegram');
 back.searchParams.set('lang',lang);
@@ -43,52 +43,49 @@ $('theory').addEventListener('click',evt=>{
 });
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',telegramSetup,{once:true});else telegramSetup();
 // Keep drums, chords and synth settings identical within a comparison.
-const pattern=text=>Array.from(text,n=>n==='x');
-const from=(level,round)=>B.build(level).rounds[round];
-const pair=(id,track,yes,no,qru,qen,wru,wen)=>({
- id,track,yes:typeof yes==='string'?pattern(yes):yes,no:typeof no==='string'?pattern(no):no,
- question:tr(qru,qen),why:tr(wru,wen)
-});
-const bank=[
- [
-  pair('extra-a',original[0],original[0].options[1].P,original[0].options[0].P,
-   'Какой бас добавляет ноту между ударами бочки?','Which bass line adds a note between the kicks?',
-   'Короткая нота между ударами добавляет движение, а бочка остаётся опорой.','A short note between the kicks adds movement without losing the anchor.'),
-  pair('pickup-a',original[1],original[1].options[1].P,'x..xx...',
-   'Какой бас подводит к следующему такту?','Which bass line leads into the next bar?',
-   'В правильном варианте бас добавляет ноту прямо перед следующим «раз».','The right option adds a note just before the next downbeat.'),
-  pair('match-a',from(0,0),'x...x...','x..x.x..',
-   'Где бас каждый раз попадает в бочку?','Where does the bass line up with every kick?',
-   'Бас и бочка звучат вместе на «раз» и «три». Между этими ударами бас молчит.','Bass and kick play together on beats one and three. The bass leaves the space between them empty.')
- ],
- [
-  pair('extra-b',from(1,1),'x.x..x..','x....x..',
-   'Где бас добавляет ноту на счёт «два»?','Which bass line adds a note on beat two?',
-   'На «два» звучит малый барабан. Только в одном варианте вместе с ним слышна новая басовая нота.','The snare hits on beat two. Only one bass line adds a note right there.'),
-  pair('pickup-b',from(2,0),'x...x..x','x...x...',
-   'В каком варианте бас отвечает в самом конце такта?','Which bass line answers at the very end of the bar?',
-   'Сразу после «четыре» короткая нота ведёт в начало следующего такта.','A short note just after beat four leads back to the start of the next bar.'),
-  pair('match-b',from(0,1),'x..xx...','x...xx..',
-   'Где бас повторяет все удары бочки, включая двойной удар в середине?','Where does the bass follow every kick, including the double hit in the middle?',
-   'Два близких удара идут на «два-и» и «три». В нужном варианте бас звучит вместе с обоими.','The two close kicks are on “two-and” and “three”. The matching bass hits both of them.')
- ],
- [
-  pair('extra-c',from(1,0),'xx..x...','x...x...',
-   'В каком варианте бас сразу отвечает на первый удар?','Which bass plays an extra note right after the first beat?',
-   'Ищи пару «раз-и»: сначала бас вместе с бочкой, затем короткий ответ.','Listen for “one-and”: bass with kick first, then a short answer.'),
-  pair('pickup-c',from(0,0),'x...x..x','x...x.x.',
-   'Где последняя нота баса стоит ближе к новому «раз»?','Where is the last bass note closer to the next downbeat?',
-   'Нота после «четыре» ближе к новому «раз», чем нота на саму четвёртую долю.','A note after beat four is closer to the next downbeat than one on beat four itself.'),
-  pair('match-c',from(1,1),'x....x..','x...x...',
-   'В каком варианте второй удар баса совпадает с бочкой?','In which option does the second bass note line up with the kick?',
-   'Вторую бочку здесь сдвинули на «три-и». Бас попадает в неё, только если тоже сдвинут.','The second kick is on “three-and”. Only the bass line shifted to that spot matches it.')
- ]
-];
-const COUNT=3;
-let bankIndex=0,rounds=[];
+const mask=(value)=>Array.from({length:8},(_,i)=>Boolean(value&(1<<i)));
+const at=[tr('раз','one'),tr('раз-и','one-and'),tr('два','two'),tr('два-и','two-and'),tr('три','three'),tr('три-и','three-and'),tr('четыре','four'),tr('четыре-и','four-and')];
+const progressions=['Am F','Dm G','Em C','F Am','Cm A♭','Gm E♭','F♯m D','A E','Bm G','G D','B♭ F','E♭ Cm'].map(p=>p.split(' '));
+const kicks=[[0,4],[0,2,4],[0,4,6],[0,3,4],[0,5],[0,2,5],[0,3,6],[0,4,7],[0,5,7],[0,2,6],[0,3,5],[0,2,4,6]];
+function buildBank(){
+ const bank=[[],[],[]];
+ const add=(family,track,yes,no,question,why)=>{
+   if(yes===no)return;
+   const bankKey='bass:'+track.K.map(Number).join('')+':'+[yes,no].sort((a,b)=>a-b).join('/');
+   bank[family].push({bankKey,track,yes:mask(yes),no:mask(no),question,why});
+ };
+ for(let i=0;i<kicks.length;i++){
+  const ix=kicks[i], bars=progressions[i], base=ix.reduce((n,j)=>n|(1<<j),0);
+  const K=mask(base),track={K,S:mask(68),chords:bars.map(B.chordPcs)};
+  for(const on of ix.slice(1))for(const step of [on-1,on+1]){
+   if(step<1||step>7||K[step])continue;
+   add(0,track,base,(base^(1<<on))|(1<<step),
+    tr('Где бас совпадает со всеми ударами бочки?','Where does the bass line up with every kick?'),
+    tr('В другом варианте один удар баса смещён с «'+at[on]+'» на «'+at[step]+'». В правильном варианте бас и бочка совпадают.','In the other version one bass note moves from '+at[on]+' to '+at[step]+'. In the correct one, bass and kick line up.'));
+  }
+  for(const step of [1,3,5,6].filter(j=>!K[j])){
+   add(1,track,base|(1<<step),base,
+    tr('Где бас добавляет ноту на «'+at[step]+'»?','Which version adds a bass note on '+at[step]+'?'),
+    tr('Бочка в двух вариантах одна и та же. Ищи отдельную ноту баса на «'+at[step]+'».','The kick stays the same. Listen for a bass note on '+at[step]+'.'));
+  }
+  if(!K[7])for(const step of [3,5,6].filter(j=>!K[j])){
+   add(2,track,base|128,base|(1<<step),
+    tr('Где басовая нота ближе всего к началу следующего такта?','Which bass line adds a note closest to the next bar?'),
+    tr('Ищи ноту на «четыре-и», прямо перед следующим «раз». В другом варианте добавленная нота звучит раньше.','Listen for a note on four-and, right before the next downbeat. In the other version the added note comes earlier.'));
+  }
+ }
+ return bank;
+}
+const COUNT=3, bank=buildBank();
+let rounds=[],recent=Q.history('bass');
 function newSet(){
- const set=bank[bankIndex];
- bankIndex=(bankIndex+1)%bank.length;
+ const used=new Set();
+ const set=bank.map(group=>{
+   const task=Q.draw(Math.random,group,x=>x.bankKey,used,recent);
+   used.add(task.bankKey);Q.remember('bass',task.bankKey);
+   return task;
+ });
+ recent=Q.history('bass');
  const sides=set.map(()=>Math.random()<.5?0:1);
  if(sides.every(side=>side===sides[0]))sides[COUNT-1]=1-sides[0];
  rounds=set.map((task,i)=>({...task,right:sides[i],choices:sides[i]===0?[task.yes,task.no]:[task.no,task.yes]}));

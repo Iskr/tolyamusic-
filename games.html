@@ -8,15 +8,15 @@
 <script defer src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="./telegram-games.js?v=1"></script>
 <script src="./scores.js?v=20261206.1"></script>
-<script src="./eq.js?v=20261207.1"></script>
+<script src="./eq.js?v=questions5"></script>
 <script src="./listening-deck.js?v=20261207.1"></script>
 <script src="./patch-rhythm.js?v=20261206.2"></script>
-<script src="./patch-more.js?v=20261206.3"></script>
+<script src="./patch-more.js?v=questions5-20261206.3"></script>
 <script src="./odd-flow.js?v=20261208.1"></script>
 <script src="./note-shoot-flow.js?v=20261208.1"></script>
 <script src="./patch-stage.js?v=20261207.4"></script>
-<script src="./daily-flow.js?v=20261208.1"></script>
-<script src="./arcade.js?v=20261208.1"></script>
+<script src="./daily-flow.js?v=questions5"></script>
+<script src="./arcade.js?v=questions5"></script>
 <script src="./support.js"></script>
 <link rel="stylesheet" href="./site.css?v=paper2">
 <link rel="stylesheet" href="./game-flow.css?v=20261206.7">
@@ -38,8 +38,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,400;12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
-<script src="./music.js?v=20261206.2"></script>
-<script src="./bass.js"></script>
+<script src="./music.js?v=questions5"></script>
+<script src="./question-banks.js?v=1"></script>
+<script src="./bass.js?v=questions5"></script>
 <style>
   html { scroll-behavior: smooth; }
   body { margin: 0; background: #fcf7f1; color: #1e1b16; font-family: "Bricolage Grotesque", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
@@ -82,6 +83,10 @@
   .tm-eq-levels button{display:flex;align-items:center;gap:5px;border-radius:10px;text-align:left;padding:6px 8px;min-width:0;}
   .tm-eq-levels button svg{flex:none;}
   .tm-eq-levels button span{display:flex;flex-direction:column;min-width:0;}
+  .tm-ab-follow{margin-top:8px;padding:8px 10px;border:1px solid #bd9a70;border-radius:12px;background:#fff2db;color:#4e372a}
+  .tm-ab-follow h4{margin:0 0 6px;font-size:clamp(14px,2.2vw,18px)}
+  .tm-ab-follow>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+  .tm-ab-follow button{margin:0;padding:5px;line-height:1.14;font-size:clamp(12px,2.2vw,15px);min-height:44px}
   .tm-eq-levels button small,.tm-eq-choices button small{display:block;font-size:11px;color:inherit;}
   .tm-eq-choices{grid-template-columns:repeat(4,minmax(0,1fr));}
   .tm-eq-choices:has(button:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr));}
@@ -444,10 +449,11 @@
                   <sc-for list="{{ abTiles }}" as="t" hint-placeholder-count="2">
                     <div class="tm-ab-deck" style="{{ t.style }}">
                       {{ t.deck }}
-                      <button class="tm-answer" type="button" onClick="{{ t.choose }}" style="{{ t.chooseStyle }}">{{ t.chooseLabel }}</button>
+                      <button class="tm-answer" type="button" onClick="{{ t.choose }}" disabled="{{ t.lock }}" style="{{ t.chooseStyle }}">{{ t.chooseLabel }}</button>
                     </div>
                   </sc-for>
                 </div>
+                {{ abFollowup }}
               </div>
             </sc-if>
 
@@ -650,6 +656,7 @@
               </div>
             </sc-for>
             <div class="tm-ab-patch" aria-hidden="true"><img src="./img/patch-stage-listen.webp" alt="" style="object-fit:contain"/></div>
+          {{ abFollowup }}
           </div>
         </sc-if>
         <sc-if value="{{ showBass }}" hint-placeholder-val="{{ false }}">
@@ -1096,29 +1103,31 @@ class Component extends DCLogic {
     this.stopAll(); this.ac();
     const shared = this._shared, drill = this._drill;
     const day = g === 'daily' ? (TM_DAILY.validDay(shared?.day) ? shared.day : TM_DAILY.dayKey()) : shared?.day || this.dateKey();
-    const quickRun = !!TM_ARCADE.shortCounts[g] && !drill && (!shared || shared.version === TM_ARCADE.SHORT_VERSION);
+    const quickRun = !!TM_ARCADE.shortCounts[g] && !drill && (!shared || [4,TM_ARCADE.SHORT_VERSION].includes(shared.version));
+    this._varied = !drill && (!shared || shared.version === TM_ARCADE.SHORT_VERSION);
+    this._recent = this._varied && !shared ? TM_QUESTIONS.history(g) : [];
     const roundLimit = quickRun ? TM_ARCADE.shortCounts[g] : null;
     const variant = g==='daily' && quickRun ? (shared?.variant ?? this._dailyVariant ?? 0) : 0;
-    const seed = g === 'daily' ? TM_DAILY.seedFor(TM,day,quickRun,variant) : shared?.seed ?? crypto.getRandomValues(new Uint32Array(1))[0];
+    const seed = g === 'daily' ? TM_DAILY.seedFor(TM,day,quickRun,variant,this._varied) : shared?.seed ?? crypto.getRandomValues(new Uint32Array(1))[0];
     const bpm = g === 'daily' ? 100 : g === 'rhythm' ? TM_ARCADE.RHYTHM_BPM[this.state.difficulty] || TM_ARCADE.RHYTHM_BPM.mid : this.state.bpm || 100;
     const mode = this.state.chordMode;
-    this._round = {v:quickRun ? TM_ARCADE.SHORT_VERSION : g === 'daily' ? TM_DAILY.VERSION : g === 'bass' ? 1 : 2,game:g,seed,mode,bpm,level:this.state.bassLevel || 0,difficulty:this.state.difficulty || 'mid',day,variant};
+    this._round = {v:this._varied && g==='ab' ? TM_ARCADE.SHORT_VERSION : quickRun ? (shared?.version || TM_ARCADE.SHORT_VERSION) : g === 'daily' ? TM_DAILY.VERSION : g === 'bass' ? 1 : 2,game:g,seed,mode,bpm,level:this.state.bassLevel || 0,difficulty:this.state.difficulty || 'mid',day,variant};
     const adaptiveEq = g === 'eq' && !shared && !drill;
     this._roundLink = drill || adaptiveEq ? null : TM_ARCADE.roundUrl(this._round);
     this.r = TM.rng(seed);
     this._misses = []; this._rhythmAttempts = []; this._chordAttempts = new Map(); this._moreAttempts = new Map(); this._taskIndex = 0; this._bossIndex = 0;
     const base = { quickRun, roundLimit, shareNote:'', bpm, eqIndex:0, eqAnswer:null, eqChoice:null,  eqDry:false, eqPlaying:null, demoStage:null, demoPads:0, phase: 'play', score: 0, combo: 0, maxCombo: 0, level: 1, streak: 0, right: 0, total: 0, task: null, fb: null, sel: [], marks: null, round: 0, boss: null, bossFb: null, rh: null, ab: null, abPicked: null, playing: null, di: 0, isBest: false, bursts: [], time: 60 };
-    this._seen = new Set();
+    this._seen = new Set(); this._abResolved=null; this._abLockedQuestion=null;
     if (g === 'eq') {
       base.eqAdaptive = adaptiveEq;
       base.eqStep = TM_EQ.startingStep;
       base.eqStreak = 0;
       base.eqCount = drill ? 1 : roundLimit || (adaptiveEq ? TM_EQ.rounds : TM_EQ.sharedRounds);
       base.eqDeck = drill ? [drill.task] : adaptiveEq
-        ? [TM_EQ.adaptiveTask(this.r,this.state.difficulty,base.eqStep)]
-        : TM_EQ.deck(this.r,this.state.difficulty).slice(0,base.eqCount);
+        ? [this.newFrequency(base.eqStep,[])]
+        : this._varied ? this.frequencyDeck(base.eqCount) : TM_EQ.deck(this.r,this.state.difficulty).slice(0,base.eqCount);
     }
-    if (g === 'daily') { base.dq = TM_DAILY.build(TM,day,this.state.difficulty,quickRun,variant); this._dailyAudioToken=null; }
+    if (g === 'daily') { base.dq = TM_DAILY.build(TM,day,this.state.difficulty,quickRun,variant,this._varied); this._dailyAudioToken=null; }
     if (g === 'ab') base.ab = drill ? {list:[drill.task],i:0} : this.buildAB();
     if (g === 'bass') { if (!window.TM_BASS) return; base.bass = this.bassSetup(); if (drill) base.bass = this.bassRound(this._lv, drill.ri, []); }
     this.setState(base, () => {
@@ -1142,16 +1151,36 @@ class Component extends DCLogic {
       if (t <= 0) this.finish();
     }, 100);
   }
-  taskKey(t) { return Array.isArray(t) ? 'r:' + t.map((x) => (x ? 1 : 0)).join('') : t.type + ':' + t.label + ':' + (t.type === 'pick' ? t.options.find((o) => o.correct).name : ''); }
+  newFrequency(step, prior) {
+    const key=x=>'eq:'+x.hz, seen=new Set(prior.map(key));
+    const q=TM_QUESTIONS.fromGenerator(this.r,()=>TM_EQ.adaptiveTask(this.r,this.state.difficulty,step,prior.at(-1),true),key,seen,this._recent);
+    this.remember(q,key); return q;
+  }
+  frequencyDeck(count) {
+    const deck=[];
+    for(let i=0;i<count;i++)deck.push(this.newFrequency(1,deck));
+    return deck;
+  }
+  remember(task,key=x=>this.taskKey(x)) {
+    if(this._varied && !this._shared && this.state.game!=='daily')TM_QUESTIONS.remember(this.state.game,key(task));
+  }
+  taskKey(t) {
+    if(this._varied && !Array.isArray(t)) {
+      if(t.bankKey)return t.bankKey;
+      if(t.type==='build'||this.state.game==='chord')return 'chord:'+t.type+':'+(t.target||t.play).join(',');
+      if(this.state.game==='kill')return 'dart:'+t.label+':'+t.options.find(o=>o.correct).pc;
+    }
+    return Array.isArray(t) ? 'r:' + t.map((x) => (x ? 1 : 0)).join('') : t.type + ':' + t.label + ':' + (t.type === 'pick' ? t.options.find((o) => o.correct).name : ''); }
   seenTask(t) { return !!this._seen && this._seen.has(this.taskKey(t)); }
-  markTask(t) { if (!this._seen) this._seen = new Set(); this._seen.add(this.taskKey(t)); }
+  markTask(t) { if (!this._seen) this._seen = new Set(); this._seen.add(this.taskKey(t)); this.remember(t); }
   nextTask() {
     const s = this.state, g = s.game;
     const tier = s.difficulty;
     const standard = Math.min(4, 1 + (s.quickRun ? Math.floor(this._taskIndex / 2) : Math.floor(this._taskIndex / 3)));
     const oddOrder = {easy:[0,1,4,5,6,7,8,9],mid:[0,4,5,8,9,10,10,11],hard:[8,9,9,10,10,11,11,11]}[tier] || [0,4,5,8,9,10,10,11];
     const oddIndex = oddOrder[Math.min(this._taskIndex,oddOrder.length-1)];
-    const level = g === 'fake' ? TM.oddLevel(oddIndex) :
+    const level = g === 'fake' ? (this._varied ? TM_QUESTIONS.tier(tier)+1 : TM.oddLevel(oddIndex)) :
+      this._varied && g==='chord' ? (tier==='hard'?4:tier==='mid'?2+Math.min(1,Math.floor(this._taskIndex/2)):1) :
       tier === 'easy' ? Math.min(2,standard) : tier === 'hard' ? Math.min(4,standard+2) : standard;
     this._taskIndex++;
     let task;
@@ -1167,9 +1196,12 @@ class Component extends DCLogic {
           : TM_ARCADE.t('Какая нота не подходит к аккорду '+label+'?','Which note does not fit '+label+'?');
         return {...question,question:prompt};
       }
-      if (g === 'chord') return this.r() < 0.3 ? TM.chordNameTask(level, this.r) : TM.chordBuildTask(level, this.r, s.task && s.task.label);
+      if (g === 'chord') return (this._varied ? this._taskIndex % 2===0 : this.r() < 0.3) ? TM.chordNameTask(level, this.r, this._varied) : TM.chordBuildTask(level, this.r, s.task && s.task.label, this._varied);
     };
-    for (let i = 0; i < 25; i++) { task = this._drill?.task || gen(); if (!task || !this.seenTask(task)) break; }
+    if(this._varied) task=g==='fake'
+      ? TM_QUESTIONS.odd(this.r,tier,this._taskIndex-1,this._seen,this._recent)
+      : TM_QUESTIONS.fromGenerator(this.r,gen,x=>this.taskKey(x),this._seen,this._recent);
+    else for (let i = 0; i < 25; i++) { task = this._drill?.task || gen(); if (!task || !this.seenTask(task)) break; }
     if (g==='kill' && task?.options?.length>4 && task.options.filter(o=>o.correct).length===1) {
       let decoys=3;
       task={...task,options:task.options.filter(o=>o.correct || decoys-- > 0)};
@@ -1401,7 +1433,8 @@ class Component extends DCLogic {
     let target;
     const standard = boss ? 6 : Math.min(5,s.round+1);
     const level = s.difficulty==='easy' ? Math.min(2,standard) : s.difficulty==='hard' ? Math.min(6,standard+2) : standard;
-    for (let i = 0; i < 25; i++) { target = this._drill?.task || TM.rhythmTask(level, this.r, s.rh && s.rh.target); if (!this.seenTask(target)) break; }
+    if(this._varied)target=TM_QUESTIONS.rhythm(this.r,s.difficulty,this._seen,this._recent);
+    else for (let i = 0; i < 25; i++) { target = this._drill?.task || TM.rhythmTask(level, this.r, s.rh && s.rh.target); if (!this.seenTask(target)) break; }
     this.markTask(target);
     const fresh=this.freshRh(target,boss);
     this.setState({ level:Math.min(5,s.round+1), rh: fresh });
@@ -1798,6 +1831,11 @@ class Component extends DCLogic {
     ];
   }
   buildAB() {
+    if(this._varied){
+      const list=TM_QUESTIONS.ab(this,this.r,this.state.difficulty,this._seen,this._recent);
+      list.forEach(x=>this.remember(x,q=>q.bankKey));
+      return {list,i:0};
+    }
     const all = this.abTypes();
     const indices = this.state.difficulty==='easy' ? [0,1,4] : this.state.difficulty==='hard' ? [2,3,5] : null;
     const order = indices ? [...indices,...indices] : all.map((_,i)=>i);
@@ -1811,7 +1849,7 @@ class Component extends DCLogic {
   }
   abPlay(w) {
     const s = this.state;
-    if (!s.ab || s.playing || s.abPicked || s.phase!=='play' || s.game!=='ab') return;
+    if (!s.ab || s.playing || (s.abPicked && s.abReason!=='ask') || s.phase!=='play' || s.game!=='ab') return;
     let dur;
     this.reviewSound(() => {dur = s.ab.list[s.ab.i][w](this.now() + 0.05);});
     this.setState({ playing: w });
@@ -1823,12 +1861,29 @@ class Component extends DCLogic {
     const it = s.ab.list[s.ab.i];
     if (this._abLockedQuestion===it) return;
     this._abLockedQuestion=it;
-    const ok = w === it.correct;
+    this.stopReview();
+    if(it.follow){
+      this.setState({abPicked:w,abReason:'ask',abCorrect:null,playing:null},()=>{
+        [...document.querySelectorAll('.tm-ab-follow h4')].find(x=>x.getClientRects().length)?.focus({preventScroll:true});
+      });
+      return;
+    }
+    this.abFinishChoice(it,w);
+  }
+  abExplain(it, selected) {
+    const s=this.state;
+    if(s.phase!=='play'||s.game!=='ab'||s.abReason!=='ask'||s.ab?.list[s.ab.i]!==it||this._abResolved===it)return;
+    this.abFinishChoice(it,s.abPicked,selected);
+  }
+  abFinishChoice(it,w,reason) {
+    this._abResolved=it;
+    const ok=w===it.correct && (!reason||reason.correct);
     this.stopReview();
     this.recordMore(it,'ab',ok);
-    if (!ok) this.miss({kind:'ab',task:it,q:it.q,mine:w,right:it.correct,why:it.explain});
+    if (w!==it.correct) this.miss({kind:'ab',task:it,q:it.q,mine:w,right:it.correct,why:it.explain});
+    else if(reason&&!reason.correct)this.miss({kind:'ab',task:it,q:it.follow.q,mine:reason.label,right:it.follow.options.find(x=>x.correct).label,why:it.explain});
     this.award(ok, {base:200,fixed:true});
-    this.setState({abPicked:w,playing:null},() => {
+    this.setState({abPicked:w,abReason:reason||null,abCorrect:ok,playing:null},() => {
       const wait=ok ? 1700 : Math.min(5600,Math.max(4000,1100+it.explain.length*26));
       this.later(()=>this.abNext(it),wait);
     });
@@ -1839,7 +1894,7 @@ class Component extends DCLogic {
     if (s.rulesOpen) { this.later(()=>this.abNext(it),300); return; }
     if (s.ab.i+1>=s.ab.list.length) return this.finish();
     this.stopAll();
-    this.setState({ab:{...s.ab,i:s.ab.i+1},abPicked:null,playing:null},()=>{
+    this.setState({ab:{...s.ab,i:s.ab.i+1},abPicked:null,abReason:null,abCorrect:null,playing:null},()=>{
       document.querySelector('.tm-shell .tm-ab-question')?.focus({preventScroll:true});
     });
     this.say('idle',['Следующий. Слушай оба.']);
@@ -2012,7 +2067,7 @@ class Component extends DCLogic {
     if (showBuild && fb) explain = task.explain;
     if (showBuild && !fb && s.marks && (s.buildRetry || practice)) explain = 'Нужно собрать ' + task.label + ' (' + task.sub + '). ' + task.explain.replace(/^[^=]*= /, 'Звуки: ');
     if (s.listenLbl) explain = s.listenLbl + (explain ? ' · ' + explain : '');
-    if (showAB && s.abPicked) { const it = s.ab.list[s.ab.i]; explain = (s.abPicked === it.correct ? 'Верно. ' : 'Правильный ответ: ' + (it.correct === 'A' ? 'А' : 'Б') + '. ') + it.explain; }
+    if (showAB && s.abPicked && s.abReason!=='ask') { const it = s.ab.list[s.ab.i]; explain = it.explain; }
 
     // rhythm
     const rh = s.rh;
@@ -2110,19 +2165,25 @@ class Component extends DCLogic {
     // A/B tiles
     const abTiles = showAB ? ['A', 'B'].map((w) => {
       const it = s.ab.list[s.ab.i], picked = s.abPicked, isC = it.correct === w, playingMe = s.playing === w;
-      const state = picked ? (isC ? 'good' : picked === w ? 'bad' : 'idle') : 'idle';
+      const pending=s.abReason==='ask';
+      const state = picked && !pending ? (isC ? 'good' : picked === w ? 'bad' : 'idle') : 'idle';
       return {
         deck: TM_LISTENING.view([{
           id:w,label:w,action:TM_ARCADE.t('Послушать фрагмент ','Listen to example ')+w,
-          onPlay:()=>this.abPlay(w),active:playingMe,disabled:!!picked
+          onPlay:()=>this.abPlay(w),active:playingMe,disabled:!!picked&&!pending
         }],{compact:true}),
         choose: () => this.abChoose(w),
-        state, lock:!!picked, playing:playingMe?'yes':'no', chooseLabel: picked ? (isC ? '✓ Верно' : picked === w ? '✕ Мимо' : '—') : 'Выбрать ' + (w === 'A' ? 'А' : 'Б'),
+        state, lock:!!picked, playing:playingMe?'yes':'no', chooseLabel: pending ? (picked===w ? TM_ARCADE.t('Выбрано ','Selected ')+w : w) : picked ? (isC ? '✓ Верно' : picked === w ? '✕ Мимо' : '—') : 'Выбрать ' + (w === 'A' ? 'А' : 'Б'),
         style: { display: 'flex', flexDirection: 'column', gap: 12, padding: 'clamp(16px,2vw,24px)', borderRadius: 8, background: state === 'good' ? '#f4a582' : '#2f2a23', color: state === 'good' ? '#1e1b16' : '#fcf7f1', border: state === 'bad' ? '2px solid #c84b31' : '1px solid #4a4238' },
         chooseStyle: { padding: '6px 12px', borderRadius: 100, cursor: picked ? 'default' : 'pointer', fontSize: 16, fontWeight: 600, background: 'transparent', border: '1px solid ' + (state === 'good' ? '#1e1b16' : '#6a5f50'), color: 'inherit' },
         shStyle: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', justifyContent: 'center', gap: 8, padding: 10, minHeight: 0, borderRadius: 10, background: state === 'good' ? '#f4a582' : '#2f2a23', color: state === 'good' ? '#1e1b16' : '#fcf7f1', border: state === 'bad' ? '2px solid #c84b31' : '1px solid #4a4238' },
       };
     }) : [];
+
+    const activeAB=showAB?s.ab.list[s.ab.i]:null;
+    const abFollowup=activeAB?.follow && s.abReason==='ask' ? h('section',{className:'tm-ab-follow','aria-label':activeAB.follow.q},
+      h('h4',{tabIndex:-1},activeAB.follow.q),
+      h('div',null,...activeAB.follow.options.map((o,i)=>h('button',{key:i,className:'tm-answer',type:'button',onClick:()=>this.abExplain(activeAB,o)},o.label)))) : null;
 
     // bass (ритм)
     const BB = window.TM_BASS, lv = this._lv, bs = s.bass, EN = window.TM_LANG === 'en', MONOF = '"IBM Plex Mono", monospace';
@@ -2167,7 +2228,7 @@ class Component extends DCLogic {
       } else bgHint = isChoose ? (bs.choice ? 'Нажми «Выбрать», когда определишься.' : 'Выбери вариант A, B или C') : s.bassPlay ? 'Нажимай шаги в строке баса — изменения слышны сразу.' : 'Сначала включи луп, потом ставь ноты — изменения слышны сразу.';
     }
     const trPatch = TM_ARCADE.t;
-    const abVerdict = showAB && s.abPicked ? s.abPicked === s.ab.list[s.ab.i].correct ? 'correct' : 'wrong' : '';
+    const abVerdict = showAB && s.abPicked && s.abReason!=='ask' ? (s.abCorrect ? 'correct' : 'wrong') : '';
     const patchVerdict = g==='ab' ? abVerdict || (s.playing ? 'listen' : '')
       : g==='fake' ? s.oddPhase==='sample' || s.oddPlaying!=null ? 'listen' : s.oddPhase==='feedback' ? (s.fb?.ok?'correct':'wrong') : ''
       : g==='eq' ? s.eqPlaying ? 'listen' : s.eqAnswer!=null ? (TM_EQ.matches(s.eqDeck[s.eqIndex],s.eqAnswer)?'correct':'wrong') : ''
@@ -2366,7 +2427,7 @@ class Component extends DCLogic {
       rhFixNote: isRh && rh.fix && rh.sub === 'input' ? 'Пунктир — сюда нужен удар, красным — лишний удар. За исправление половина очков.' : '',
       rhRack, rhythmDeck, rhCanAct: isRh && rh.sub === 'input', rhCheck: this.rhCheck,
       bpmLocked:g==='daily'||(play && !practice), bpm: s.bpm || 100, bpmUp: () => this.setBpm(5), bpmDown: () => this.setBpm(-5), isRhythmGame: g === 'rhythm',
-      showAB, abListening:showAB ? s.playing || '' : '', abQ: showAB ? s.ab.list[s.ab.i].q : '', abTiles,
+      showAB, abListening:showAB ? s.playing || '' : '', abQ: showAB ? s.ab.list[s.ab.i].q : '', abTiles, abFollowup,
       abReaction:abVerdict ? h('div',{className:'tm-ab-reaction','data-verdict':abVerdict,role:'status'},
         h('img',{src:'./img/patch-stage-listen.webp',alt:''}),
         h('span',{className:'tm-ab-reaction-mark','aria-hidden':true},abVerdict==='correct'?'👍':'↺'),

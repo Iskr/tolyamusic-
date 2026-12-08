@@ -17,12 +17,12 @@
     const ms=Date.parse(day+'T00:00:00Z');
     return Number.isFinite(ms) && new Date(ms).toISOString().slice(0,10)===day;
   }
-  const seedFor=(TM,day,quick=false,variant=0)=>TM.hash((quick?'tm-daily-four-v4:'+day+':'+variant:'tm-daily-eight-v3:'+day))>>>0;
+  const seedFor=(TM,day,quick=false,variant=0,varied=false)=>TM.hash((quick?(varied?'tm-daily-four-v5:':'tm-daily-four-v4:')+day+':'+variant:'tm-daily-eight-v3:'+day))>>>0;
   const ranked=(day)=>validDay(day) && day>=RANK_FROM && day===dayKey();
   const localBestKey='tm_best_daily8';
   const dayRecordKey=(day,quick=false)=>(quick?'tm_daily4_':'tm_daily8_')+day;
-  function build(TM,day,difficulty='mid',quick=false,variant=0) {
-    const seed=seedFor(TM,day,quick,variant),r=TM.rng(seed);
+  function build(TM,day,difficulty='mid',quick=false,variant=0,varied=false) {
+    const seed=seedFor(TM,day,quick,variant,varied),r=TM.rng(seed);
     const map=(a)=>difficulty==='easy'?Math.max(1,a-1):difficulty==='hard'?Math.min(4,a+1):a;
     const seen=new Set();
     const mk=(skill,fn,signature,kind='pick')=>{
@@ -35,6 +35,14 @@
     const chord=(i)=>mk('harmony',()=>TM.chordNameTask(map(i),r),x=>'c:'+x.quality+':'+x.play.join(','));
     const rhythm=(i)=>mk('rhythm',()=>TM.rhythmTask(map(i),r),x=>'r:'+x.map(Number).join(''),'rhythm');
     const ears=difficulty==='easy'?[0,5,8]:difficulty==='hard'?[8,10,11]:[1,8,10];
+    if(quick && varied){
+      const Q=window.TM_QUESTIONS, k=Q.tier(difficulty);
+      const note=i=>{const task=Q.odd(r,difficulty,(variant+i+Number(day.slice(-2)))%4,seen,[]);seen.add(task.bankKey);return {kind:'pick',skill:'ear',task};};
+      const pulse=()=>{const target=Q.rhythm(r,difficulty,seen,[]);seen.add('r:'+target.map(Number).join(''));return {kind:'rhythm',skill:'rhythm',target};};
+      const harmony=()=>mk('harmony',()=>TM.chordNameTask([1,2,4][k],r,true),x=>'c:'+x.play.slice().sort((a,b)=>a-b).join(','));
+      const deck=[note(0),harmony(),pulse()];
+      return [...deck,[()=>note(1),harmony,pulse][(Math.floor(Date.parse(day+'T00:00:00Z')/86400000)+variant)%3]()];
+    }
     if(quick){
       const first=[ear(ears[0]),chord(1),rhythm(1)];
       const extra=[()=>ear(ears[1]),()=>chord(2),()=>rhythm(2)];

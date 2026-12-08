@@ -172,12 +172,12 @@
   }
 
   // CHORD RUSH (обратный вопрос): какой это аккорд?
-  function chordNameTask(level, r) {
+  function chordNameTask(level, r, varied=false) {
     r = r || Math.random;
     for (let tries = 0; tries < 40; tries++) {
       const qs = Object.keys(CHORDS).filter((q) => CHORDS[q].lvl <= level && CHORDS[q].lvl >= Math.max(1, level - 1));
       const q = pick(r, qs);
-      const root = pick(r, rootsFor(level));
+      const root = pick(r, rootsFor(varied ? Math.max(3,level) : level));
       const notes = chordNotes(root, q);
       if (!simple(notes)) continue;
       const target = pcSet(notes);
@@ -189,10 +189,12 @@
         if (opts.length === 4) break;
       }
       if (opts.length < 4) continue;
+      const inversion=varied && level>1 ? Math.floor(r()*notes.length) : 0;
+      const heard=notes.slice(inversion).concat(notes.slice(0,inversion));
       return {
-        type: 'pick', kind: 'Аккорд', quality:q, label: notes.map(name).join(' – '), question: 'Какой это аккорд?', wide: true,
+        type: 'pick', kind: 'Аккорд', quality:q, label: heard.map(name).join(' – '), question: 'Какой это аккорд?', wide: true,
         options: shuffle(r, opts).map((o) => ({ name: chordSym(o.root, o.q), quality:o.q, pcs: chordNotes(o.root, o.q).map(pc), correct: setEq(pcSet(chordNotes(o.root, o.q)), target) })),
-        play: notes.map(pc),
+        play: heard.map(pc),
         explain: chordSym(root, q) + ' — ' + CHORDS[q].ru + ': ' + CHORDS[q].ivs.map((iv) => IV[iv][1]).join('–') + ' полутонов',
         level,
       };
@@ -201,12 +203,12 @@
   }
 
   // CHORD RUSH (прямой вопрос): собери аккорд из 12 звуков. Проверка по набору высот (энгармонизмы равны)
-  function chordBuildTask(level, r, prevSym) {
+  function chordBuildTask(level, r, prevSym, varied=false) {
     r = r || Math.random;
     for (let tries = 0; tries < 40; tries++) {
       const qs = Object.keys(CHORDS).filter((q) => CHORDS[q].lvl <= level && CHORDS[q].lvl >= Math.max(1, level - 1));
       const q = pick(r, qs);
-      const root = pick(r, rootsFor(level));
+      const root = pick(r, rootsFor(varied ? Math.max(3,level) : level));
       const notes = chordNotes(root, q);
       if (!simple(notes)) continue;
       const sym = chordSym(root, q);

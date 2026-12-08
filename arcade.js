@@ -9,7 +9,7 @@ window.TM_ARCADE = (() => {
   const hz = value => value + t(' Гц', ' Hz');
   const steps = pattern => pattern.flatMap((on, i) => on ? [i + 1] : []).join(', ') || '—';
   const names = notes => notes.map(n => TM.PC_NAMES[n % 12]).join(' · ') || '—';
-  const SHORT_VERSION = 4;
+  const SHORT_VERSION = 5;
   const shortCounts = Object.freeze({rhythm:3,eq:4,fake:4,chord:4,kill:4,daily:4});
   const ODD_ROUNDS = 8;
   const RHYTHM_ROUNDS = 5;
@@ -32,7 +32,7 @@ window.TM_ARCADE = (() => {
     if (config.game==='rhythm') keys.push('bpm');
     if (config.game==='bass') keys.push('level');
     if (config.v >= 2) keys.push('difficulty');
-    if (config.game==='daily') { keys.push('day'); if(config.v===SHORT_VERSION) keys.push('variant'); }
+    if (config.game==='daily') { keys.push('day'); if(config.v>=4) keys.push('variant'); }
     for (const key of keys) url.searchParams.set(key, config[key]);
     return url.href;
   }
@@ -41,13 +41,13 @@ window.TM_ARCADE = (() => {
     if (!Object.hasOwn(game.META, id)) return null;
     const isEq = id === 'eq';
     const difficulty = TM_EQ.levels.includes(p.get('difficulty')) ? p.get('difficulty') : null;
-    const version=Number(p.get('v')), quick=version===SHORT_VERSION&&Object.hasOwn(shortCounts,id);
+    const version=Number(p.get('v')), quick=[4,SHORT_VERSION].includes(version)&&Object.hasOwn(shortCounts,id);
     const variantText=p.get('variant')||'0';
     const variant=/^\d{1,10}$/.test(variantText)&&Number(variantText)<=0xffffffff ? Number(variantText) : 0;
     const validDaily=id==='daily' && (version===TM_DAILY.VERSION||quick) && TM_DAILY.validDay(p.get('day'));
     const validSeed = /^\d{1,10}$/.test(p.get('seed')) && Number(p.get('seed')) <= 0xffffffff &&
-      (id==='daily' ? validDaily && difficulty!==null && Number(p.get('seed'))===TM_DAILY.seedFor(TM,p.get('day'),quick,variant) :
-        ((version===2||quick) && difficulty!==null && id!=='bass') || (version===1 && !isEq));
+      (id==='daily' ? validDaily && difficulty!==null && Number(p.get('seed'))===TM_DAILY.seedFor(TM,p.get('day'),quick,variant,version===SHORT_VERSION) :
+        ((version===2||quick||(id==='ab'&&version===SHORT_VERSION)) && difficulty!==null && id!=='bass') || (version===1 && !isEq));
     const number = (key,min,max,fallback) => {const n = Number(p.get(key)); return p.has(key) && Number.isInteger(n) && n >= min && n <= max ? n : fallback;};
     const level = validSeed ? (p.get('v') === '1' ? 'mid' : difficulty) : null;
     const mode = id === 'daily' && level && level !== 'mid' ? 'practice' :
@@ -56,7 +56,7 @@ window.TM_ARCADE = (() => {
       bpm:number('bpm',60,140,100), bassLevel:number('level',0,4,0), day:id==='daily' ? (validSeed ? p.get('day') : TM_DAILY.dayKey()) : game.dateKey() };
   }
   function quickInfo(g) {
-    const s=g.state, n=shortCounts[s.game], old=g._shared&&g._shared.version!==SHORT_VERSION;
+    const s=g.state, n=shortCounts[s.game], old=g._shared&&![4,SHORT_VERSION].includes(g._shared.version);
     if(!n||g._drill||old)return null;
     const meta=t(n+' задания · короткий раунд',n+' tasks · quick round');
     const rt={
@@ -216,7 +216,7 @@ window.TM_ARCADE = (() => {
         return;
       }
       const eqDeck = current.eqAdaptive
-        ? [...current.eqDeck,TM_EQ.adaptiveTask(g.r,current.difficulty,current.eqStep,task)]
+        ? [...current.eqDeck,(g._varied ? g.newFrequency(current.eqStep,current.eqDeck) : TM_EQ.adaptiveTask(g.r,current.difficulty,current.eqStep,task))]
         : current.eqDeck;
       g.setState({eqAnswer:null,eqChoice:null,eqDry:false,eqPlaying:null,eqIndex:index,eqDeck});
     }
