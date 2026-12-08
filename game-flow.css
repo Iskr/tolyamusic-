@@ -1363,3 +1363,16 @@
   .tm-shell-portrait.tm-bass-play .tm-bass-grid { gap:3px!important; }
   .tm-shell-portrait.tm-bass-play .tm-bass-actions { gap:4px!important; }
 }
+
+.tm-unified-result .tm-patch-full-review {margin:.45rem 0 .65rem}
+.tm-unified-result .tm-patch-full-review > summary {cursor:pointer;background:#ffe9cf;border-radius:9px}
+.tm-patch-review-list {display:grid;gap:8px;list-style:none;padding:0}
+.tm-patch-review-card {padding:8px 0;border-bottom:1px solid #e5cbb7}
+.tm-patch-review-card h3 {margin:0 0 5px;color:#4f3528;font-size:clamp(15px,2vw,18px)}
+.tm-patch-review-card p {margin:4px 0}
+.tm-patch-review-card .tm-actions {margin-top:5px}
+.tm-rseq-question {margin:0 0 3px;color:#52392c;font-weight:800;font-size:clamp(13px,1.9vw,18px);line-height:1.15}
+.tm-shell[data-collection-game="daily"] .tm-rseq-question {display:none}
+@media (max-height:400px) and (orientation:landscape) {
+  .tm-shell[data-collection-game="daily"] .tm-rseq-question {display:block}
+}

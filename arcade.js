@@ -404,6 +404,9 @@ window.TM_ARCADE = (() => {
       s.quickRun && s.game==='rhythm' ? t('Все три рисунка с первой попытки. Попробуй «Собери бас», чтобы услышать, как ритм баса ложится на бочку.','All three patterns on the first try. Try Build the Bass to hear how bass timing sits against the kick.') :
       t(successRU,successEN);
     const points = Number.isFinite(s.score) ? s.score.toLocaleString(lang==='ru'?'ru-RU':'en-US') : null;
+    const reviewBlock=details.length ? h('details',{className:'tm-radio-misses tm-unified-misses tm-patch-full-review'},
+      h('summary',null,t('Посмотреть разбор от Патча','See Patch’s review')+' · '+details.length),
+      h('ol',{className:'tm-patch-review-list'},...details)) : null;
     return h('section',{className:'tm-lesson tm-radio-result tm-unified-result','data-clean-round':next ? 'true' : undefined,'aria-label':t('Разбор от Патча','Review with Patch')},
       h('div',{className:'tm-unified-result-top'},
         h('div',{className:'tm-unified-result-message'},
@@ -413,6 +416,7 @@ window.TM_ARCADE = (() => {
               h('div',{className:'tm-unified-result-kicker'},t('Патч · разбор раунда','Patch · round review')),
               h('p',{className:'tm-radio-result-count'},line(feedback.summary) || '',points!=null ? (feedback.summary ? ' · ' : '')+points+t(' очков',' points') : ''),
               h('h2',{tabIndex:-1},next ? t('Отличный раунд!','Great round!') : line(feedback.praise)))),
+          reviewBlock,
           !next && feedback.observation && h('p',{className:'tm-unified-observation'},line(feedback.observation)),
           next ? h(React.Fragment,null,
             h('p',{className:'tm-unified-recommendation'},successCopy),
@@ -429,13 +433,11 @@ window.TM_ARCADE = (() => {
           s.game==='bass' && s.bass?.sum && g._lv && g._lv.i+1 < (window.TM_BASS?.LEVELS.length||0) ?
             btn(t('Следующий уровень','Next level'),()=>g.setState({bassLevel:g._lv.i+1},g.start)) : null,
           g._roundLink && h('a',{className:'tm-unified-challenge',href:g._roundLink},t('Вызов другу','Challenge a friend')))),
-      s.game==='daily'&&feedback.skills ? TM_DAILY.report(feedback,theoryURL,followResultLink) : null,
-      details.length ? h('details',{className:'tm-radio-misses tm-unified-misses'},
-        h('summary',null,t('Патч: какие вопросы были сложными','Patch: which questions were tricky?')),wrap(...details)) : null);
+      s.game==='daily'&&feedback.skills ? TM_DAILY.report(feedback,theoryURL,followResultLink) : null);
   }
   function review(g){
     const s=g.state, errors=g._misses||[], seen = new Set();
-    const unique = errors.filter(e=>{const key=e.task||e;if(seen.has(key)) return false;seen.add(key);return true;});
+    const unique = errors.filter(e=>{const key=e.reviewKey||e.task||e;if(seen.has(key)) return false;seen.add(key);return true;});
     const feedback = s.game==='daily' ? TM_DAILY.analyze(s,[...(g._moreAttempts?.values()||[])],g._rhythmAttempts) :
       s.game==='eq' ? frequencyFeedback(s,unique) :
       s.game==='rhythm' ? window.TM_PATCH_RHYTHM?.analyze((g._rhythmAttempts||[]).filter(Boolean)) :
@@ -446,12 +448,16 @@ window.TM_ARCADE = (() => {
       const n=tried.filter(row=>row.target.every((x,i)=>x===row.input[i])).length;
       feedback.summary=[`С первой попытки: ${n} / ${tried.length} · ${feedback.summary?.[0]||''}`,`First try: ${n} / ${tried.length} · ${feedback.summary?.[1]||''}`];
     }
-    const detailRows=unique.map((e,i)=>h('details',{key:i},h('summary',null,
-      s.game==='eq'?t('Вопрос ','Question ')+(e.index+1)+' · '+e.right:(i+1)+'. '+e.q),
-      wrap(h('span',null,t('Твой ответ','Your answer'),' · ',e.mine),h('span',null,t('Ориентир','Target'),' · ',e.right),h('small',null,e.why),
-        e.kind==='eq'?audio(g,e.task):e.task?.reference?oddControls(g,e.task):e.kind==='ab'?row(...['A','B'].map(w=>btn('▶ '+w,()=>g.reviewSound(()=>e.task[w](g.now())),{key:w}))):
+    const detailRows=unique.map((e,i)=>h('li',{key:i,className:'tm-patch-review-card'},
+      h('h3',null,e.q),
+      h('div',{className:'tm-patch-review-answers'},
+        h('p',null,h('strong',null,t('Твой ответ: ','Your answer: ')),e.mine||t('нет ответа','no answer')),
+        h('p',null,h('strong',null,t('Правильный ответ: ','Correct answer: ')),e.right)),
+      h('p',{className:'tm-patch-review-why'},h('strong',null,t('Почему: ','Why: ')),e.why),
+      e.kind==='eq'?audio(g,e.task):e.task?.reference?oddControls(g,e.task):e.kind==='ab'?row(...['A','B'].map(w=>btn('▶ '+w,()=>g.reviewSound(()=>e.task[w](g.now())),{key:w}))):
+        e.kind==='rhythm'?btn(t('▶ Послушать рисунок','▶ Listen to the pattern'),()=>g.playPattern(e.task,false,null,1)):
         e.replay?btn(t('▶ Послушать','▶ Listen'),()=>g.reviewSound(e.replay)):null,
-        s.game==='ab' || s.game==='chord' ? theoryLink(theoryFor(e,s.game)) : null)));
+      s.game==='ab' || s.game==='chord' ? theoryLink(theoryFor(e,s.game)) : null));
     return patchPanel(g,feedback||{
       praise:['Раунд закончен.','Round complete.'],
       observation:null, recommendation:['Можешь попробовать короткое упражнение перед следующим раундом.','Try a short exercise before your next round.'],

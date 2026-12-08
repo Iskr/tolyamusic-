@@ -123,7 +123,7 @@ const summaries=[
  tr('Три из трёх! Ты слышишь, когда бас держится за бочку и когда добавляет движение.','Three out of three! You hear when the bass follows the kick and when it adds movement.')
 ];
 const wave='<svg viewBox="0 0 94 18" preserveAspectRatio="none" aria-hidden="true"><path fill="none" stroke="#e9b981" stroke-width="1.5" d="M0 9h5l4-4 3 8 4-11 5 13 3-6h7l4-5 3 9 5-11 4 14 4-7h6l4-5 3 9 5-11 4 14 4-7h6l4-4 3 8 4-11 3 7h3"/></svg>';
-let round=0,score=0,heard=new Set(),answer=null,run=null,epoch=0;
+let mistakes=[],round=0,score=0,heard=new Set(),answer=null,run=null,epoch=0;
 function stop(){
  epoch++;if(run){const bus=run.bus;run=null;try{bus.gain.setTargetAtTime(0,engine._ac.currentTime,.015)}catch{}setTimeout(()=>{try{bus.disconnect()}catch{}},160)}
  for(const el of $('decks').children){el.dataset.active='false';const k=el.querySelector('button');k.textContent='▶';k.setAttribute('aria-label',tr('Послушать вариант ','Play option ')+el.dataset.label);}
@@ -148,9 +148,9 @@ async function listen(i){
 }
 const isRight=i=>rounds[round].right===i;
 function choose(i){
- if(answer!==null||heard.size<2)return;stop();const ok=isRight(i);answer=i;if(ok)score++;
+ if(answer!==null||heard.size<2)return;stop();const ok=isRight(i);answer=i;if(ok)score++;else mistakes.push({task:rounds[round],selected:i});
  [...$('choices').children].forEach((el,k)=>{el.disabled=true;const best=isRight(k);if(best||k===i)el.dataset.mark=best?'right':'wrong'});
- $('hero').dataset.reaction=ok?'right':'wrong';$('feedback').dataset.kind=ok?'right':'wrong';$('mark').textContent=ok?'✓':'×';$('verdict').textContent=ok?tr('Патч: точно!','Patch: exactly!'):tr('Патч: не этот вариант','Patch: not this one');$('why').textContent=rounds[round].why;$('note').hidden=true;$('feedback').hidden=false;$('next').textContent=round+1===rounds.length?tr('Посмотреть результат','See result'):tr('Следующее задание','Next round');$('next').hidden=false;
+ $('hero').dataset.reaction=ok?'right':'wrong';$('feedback').dataset.kind=ok?'right':'wrong';$('mark').textContent=ok?'✓':'×';$('verdict').textContent=ok?tr('Патч: точно!','Patch: exactly!'):tr('Патч: не этот вариант','Patch: not this one');$('why').textContent=ok?'':tr('Патч объяснит в финале.','Patch will explain at the end.');$('note').hidden=true;$('feedback').hidden=false;$('next').textContent=round+1===rounds.length?tr('Посмотреть результат','See result'):tr('Следующее задание','Next round');$('next').hidden=false;
 }
 function setup(){
  stop();heard=new Set();answer=null;$('hero').removeAttribute('data-reaction');$('counter').textContent=(round+1)+' / '+rounds.length;$('prompt').textContent=rounds[round].question;$('feedback').hidden=true;$('next').hidden=true;$('note').hidden=false;$('decks').replaceChildren();$('choices').replaceChildren();
@@ -166,11 +166,19 @@ $('next').onclick=()=>{
  $('game').hidden=true;$('end').hidden=false;
  $('result').textContent=tr('Патч: '+score+' из '+COUNT+' верно','Patch: '+score+' of '+COUNT+' correct');
  $('summary').textContent=summaries[score];
+ $('review').open=false;$('review').hidden=mistakes.length===0;
+ $('review-button').textContent=tr('Посмотреть разбор от Патча','See Patch’s review')+' · '+mistakes.length;
+ $('review-list').replaceChildren(...mistakes.map(({task,selected})=>{
+  const li=document.createElement('li'),q=document.createElement('strong'),choices=document.createElement('p'),why=document.createElement('p');
+  q.textContent=task.question;
+  choices.textContent=tr('Твой ответ: ','Your answer: ')+'AB'[selected]+tr('. Правильный: ','. Correct: ')+'AB'[task.right]+'.';
+  why.textContent=task.why;li.append(q,choices,why);return li;
+ }));
  $('result').focus();
 };
 $('caption').textContent=intro;
 $('again').onclick=()=>{
- round=score=0;newSet();$('caption').textContent=intro;$('game').hidden=false;$('end').hidden=true;setup();
+ round=score=0;mistakes=[];newSet();$('caption').textContent=intro;$('game').hidden=false;$('end').hidden=true;setup();
  $('prompt').focus();
 };
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
