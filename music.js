@@ -119,10 +119,10 @@
     r = r || Math.random;
     for (let tries = 0; tries < 40; tries++) {
       const roots = rootsFor(level);
-      const useScale = opts.chordsOnly ? false : level <= 1 ? r() < 0.5 : level === 3 ? r() < 0.3 : r() < 0.35;
+      const useScale = opts.chordsOnly ? false : opts.scalesOnly ? true : level <= 1 ? r() < 0.5 : level === 3 ? r() < 0.3 : r() < 0.35;
       let notes, label, kind, wrong, insertAt, replace = false, set;
       if (useScale) {
-        const keys = Object.keys(SCALES).filter((k) => SCALES[k].lvl <= level);
+        const keys = Object.keys(SCALES).filter(k => SCALES[k].lvl<=level && (!opts.scaleModes || opts.scaleModes.includes(k)));
         const k = pick(r, keys);
         const root = k === 'major' ? pick(r, roots) : pick(r, ['A', 'E', 'D', 'G', 'C', 'B', 'F', 'F♯'].map(N));
         notes = build(root, SCALES[k].ivs);
@@ -168,7 +168,7 @@
         level,
       };
     }
-    return wrongNoteTask(1, r, opts);
+    return wrongNoteTask(1, r, {...opts,scaleModes:undefined});
   }
 
   // CHORD RUSH (обратный вопрос): какой это аккорд?
@@ -224,6 +224,26 @@
   }
 
   // BOSS: цепочка интервалов
+  function chordAddTask(level,r) {
+    const groups=level>=4?[['','maj7'],['m','m7'],['','7'],['maj7','maj9'],['m7','m9']]:
+      [['','maj7'],['m','m7'],['','7']];
+    for(let i=0;i<32;i++){
+      const [from,to]=pick(r,groups),root=pick(r,rootsFor(3)),given=chordNotes(root,from),goal=chordNotes(root,to);
+      if(!simple(goal))continue;
+      const goalSet=pcSet(goal),outside=shuffle(r,chordTraps(root,goal)).slice(0,3);
+      if(outside.length!==3)continue;
+      const missing=goal.find(n=>!pcSet(given).has(pc(n)));
+      const names=given.map(name).join(' – '),english=window.TM_LANG==='en';
+      return {type:'pick',wide:true,kind:'Аккорд',quality:to,label:names,level,
+        question:english?'Which note completes '+chordSym(root,to)+'?':'Какой ноты не хватает до '+chordSym(root,to)+'?',
+        options:shuffle(r,[missing,...outside]).map(n=>({name:name(n),correct:goalSet.has(pc(n))})),
+        play:goal.map(pc), explain:english ? 'Add '+name(missing)+' to '+names+' to get '+chordSym(root,to)+'.' :
+          'Добавь '+name(missing)+' к '+names+', чтобы получить '+chordSym(root,to)+'.',
+        bankKey:'chord-add:'+chordSym(root,to)};
+    }
+    return chordNameTask(level,r,true);
+  }
+
   function intervalChainTask(r) {
     r = r || Math.random;
     const ivs = ['P5', 'P4', 'M3', 'm3', 'M2', 'm6', 'M6', 'm7'];
@@ -275,6 +295,6 @@
 
   window.TM = {
     N, pc, name, transpose, build, enh, same, IV, IV_RU, SCALES, CHORDS, chordNotes, chordSym, pcSet, setEq,
-    rng, hash, pick, shuffle, oddLevel, oddTask, wrongNoteTask, chordNameTask, chordBuildTask, intervalChainTask, rhythmTask, PC_NAMES, midi,
+    rng, hash, pick, shuffle, oddLevel, oddTask, wrongNoteTask, chordNameTask, chordBuildTask, chordAddTask, intervalChainTask, rhythmTask, PC_NAMES, midi,
   };
 })();

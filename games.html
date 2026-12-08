@@ -8,15 +8,15 @@
 <script defer src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="./telegram-games.js?v=1"></script>
 <script src="./scores.js?v=20261206.1"></script>
-<script src="./eq.js?v=questions5"></script>
+<script src="./eq.js?v=music-lab2"></script>
 <script src="./listening-deck.js?v=20261207.1"></script>
-<script src="./patch-rhythm.js?v=20261206.2"></script>
+<script src="./patch-rhythm.js?v=music-lab2"></script>
 <script src="./patch-more.js?v=questions5-20261206.3"></script>
 <script src="./odd-flow.js?v=20261208.1"></script>
 <script src="./note-shoot-flow.js?v=20261208.1"></script>
 <script src="./patch-stage.js?v=20261207.4"></script>
-<script src="./daily-flow.js?v=questions5"></script>
-<script src="./arcade.js?v=questions5"></script>
+<script src="./daily-flow.js?v=music-lab2"></script>
+<script src="./arcade.js?v=music-lab2"></script>
 <script src="./support.js"></script>
 <link rel="stylesheet" href="./site.css?v=paper2">
 <link rel="stylesheet" href="./game-flow.css?v=20261206.7">
@@ -38,8 +38,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,400;12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
-<script src="./music.js?v=questions5"></script>
-<script src="./question-banks.js?v=1"></script>
+<script src="./music.js?v=music-lab2"></script>
+<script src="./question-banks.js?v=music-lab2"></script>
 <script src="./bass.js?v=questions5"></script>
 <style>
   html { scroll-behavior: smooth; }
@@ -171,7 +171,7 @@
 
         <span style="display:flex; justify-content:space-between; width:100%; font-family:'IBM Plex Mono',monospace; font-size:12px; color:#b9542c"><span>3 задания · ≈ 1 мин</span></span>
         <span class="tm-game-card-title">РИТМ-БОМБА</span>
-        <span class="tm-game-card-copy">Послушай три ритма и собери каждый на 16 шагах. Таймер только на «Гении».</span>
+        <span class="tm-game-card-copy">Повтори три ритма на слух. На сложных уровнях меняются размер и деление долей.</span>
         <span style="margin-top:auto; font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:#8a8172">ритм · слух</span>
       </button>
     <button class="tm-card tm-game-card tm-game-card--chord" type="button" onClick="{{ go.chord }}">
@@ -1107,9 +1107,9 @@ class Component extends DCLogic {
     this._varied = !drill && (!shared || shared.version === TM_ARCADE.SHORT_VERSION);
     this._recent = this._varied && !shared ? TM_QUESTIONS.history(g) : [];
     const roundLimit = quickRun ? TM_ARCADE.shortCounts[g] : null;
-    const variant = g==='daily' && quickRun ? (shared?.variant ?? this._dailyVariant ?? 0) : 0;
+    const variant = g==='daily' && quickRun ? (shared?.variant ?? (this._varied ? crypto.getRandomValues(new Uint32Array(1))[0] : this._dailyVariant || 0)) : 0;
     const seed = g === 'daily' ? TM_DAILY.seedFor(TM,day,quickRun,variant,this._varied) : shared?.seed ?? crypto.getRandomValues(new Uint32Array(1))[0];
-    const bpm = g === 'daily' ? 100 : g === 'rhythm' ? TM_ARCADE.RHYTHM_BPM[this.state.difficulty] || TM_ARCADE.RHYTHM_BPM.mid : this.state.bpm || 100;
+    const bpm = g === 'daily' ? 100 : g === 'rhythm' && this._varied ? 88 : g === 'rhythm' ? TM_ARCADE.RHYTHM_BPM[this.state.difficulty] || TM_ARCADE.RHYTHM_BPM.mid : this.state.bpm || 100;
     const mode = this.state.chordMode;
     this._round = {v:this._varied && g==='ab' ? TM_ARCADE.SHORT_VERSION : quickRun ? (shared?.version || TM_ARCADE.SHORT_VERSION) : g === 'daily' ? TM_DAILY.VERSION : g === 'bass' ? 1 : 2,game:g,seed,mode,bpm,level:this.state.bassLevel || 0,difficulty:this.state.difficulty || 'mid',day,variant};
     const adaptiveEq = g === 'eq' && !shared && !drill;
@@ -1117,7 +1117,7 @@ class Component extends DCLogic {
     this.r = TM.rng(seed);
     this._misses = []; this._rhythmAttempts = []; this._chordAttempts = new Map(); this._moreAttempts = new Map(); this._taskIndex = 0; this._bossIndex = 0;
     const base = { quickRun, roundLimit, shareNote:'', bpm, eqIndex:0, eqAnswer:null, eqChoice:null,  eqDry:false, eqPlaying:null, demoStage:null, demoPads:0, phase: 'play', score: 0, combo: 0, maxCombo: 0, level: 1, streak: 0, right: 0, total: 0, task: null, fb: null, sel: [], marks: null, round: 0, boss: null, bossFb: null, rh: null, ab: null, abPicked: null, playing: null, di: 0, isBest: false, bursts: [], time: 60 };
-    this._seen = new Set(); this._abResolved=null; this._abLockedQuestion=null;
+    this._seen = new Set(); this._meterOrder=this._varied&&g==='rhythm'?TM_QUESTIONS.meterOrder(this.r,this.state.difficulty):null; this._abResolved=null; this._abLockedQuestion=null;
     if (g === 'eq') {
       base.eqAdaptive = adaptiveEq;
       base.eqStep = TM_EQ.startingStep;
@@ -1165,6 +1165,7 @@ class Component extends DCLogic {
     if(this._varied && !this._shared && this.state.game!=='daily')TM_QUESTIONS.remember(this.state.game,key(task));
   }
   taskKey(t) {
+    if(Array.isArray(t)&&t.meter)return TM_QUESTIONS.rhythmKey(t);
     if(this._varied && !Array.isArray(t)) {
       if(t.bankKey)return t.bankKey;
       if(t.type==='build'||this.state.game==='chord')return 'chord:'+t.type+':'+(t.target||t.play).join(',');
@@ -1187,7 +1188,10 @@ class Component extends DCLogic {
     const gen = () => {
       if (g === 'fake') return TM.oddTask(oddIndex, this.r);
       if (g === 'kill') {
-        const question = TM.wrongNoteTask(level,this.r,{shuffle:true});
+        const notePattern=(this._taskIndex-1)%2;
+        const question=TM.wrongNoteTask(level,this.r,{shuffle:true,
+          chordsOnly:this._varied&&notePattern===1,scalesOnly:this._varied&&notePattern===0,
+          scaleModes:this._varied&&tier==='hard'?['minor','harm']:undefined});
         const [key, ...modeParts] = question.label.split(' '), mode=modeParts.join(' ');
         const label = mode==='major' ? key : mode==='minor' ? key+'m' : question.label;
         const tonic = question.kind==='Гамма';
@@ -1196,6 +1200,7 @@ class Component extends DCLogic {
           : TM_ARCADE.t('Какая нота не подходит к аккорду '+label+'?','Which note does not fit '+label+'?');
         return {...question,question:prompt};
       }
+      if (g==='chord'&&this._varied&&tier!=='easy'&&this._taskIndex===4)return TM.chordAddTask(tier==='hard'?4:3,this.r);
       if (g === 'chord') return (this._varied ? this._taskIndex % 2===0 : this.r() < 0.3) ? TM.chordNameTask(level, this.r, this._varied) : TM.chordBuildTask(level, this.r, s.task && s.task.label, this._varied);
     };
     if(this._varied) task=g==='fake'
@@ -1425,7 +1430,7 @@ class Component extends DCLogic {
   // RHYTHM
   freshRh(target, boss) {
     const max=this.state.quickRun ? (boss ? 12 : 10) : (boss ? 14 : 12);
-    return { target, input: Array(16).fill(false), sub: 'listen', pos: -1, count: 0, fuse: 0, t: max, max, boss, res: null, ok: false, fix: false, hint: null };
+    return { target, input: Array(target.length).fill(false), sub: 'listen', pos: -1, count: 0, fuse: 0, t: max, max, boss, res: null, ok: false, fix: false, hint: null };
   }
   patchRh(o) { this.setState((s) => (s.rh ? { rh: { ...s.rh, ...o } } : null)); }
   rhRound(boss) {
@@ -1433,7 +1438,7 @@ class Component extends DCLogic {
     let target;
     const standard = boss ? 6 : Math.min(5,s.round+1);
     const level = s.difficulty==='easy' ? Math.min(2,standard) : s.difficulty==='hard' ? Math.min(6,standard+2) : standard;
-    if(this._varied)target=TM_QUESTIONS.rhythm(this.r,s.difficulty,this._seen,this._recent);
+    if(this._varied)target=TM_QUESTIONS.rhythm(this.r,s.difficulty,this._seen,this._recent,this._meterOrder[s.round]);
     else for (let i = 0; i < 25; i++) { target = this._drill?.task || TM.rhythmTask(level, this.r, s.rh && s.rh.target); if (!this.seenTask(target)) break; }
     this.markTask(target);
     const fresh=this.freshRh(target,boss);
@@ -1451,31 +1456,28 @@ class Component extends DCLogic {
   playPattern(p, countIn, done, reps) {
     reps = reps || (this.state.quickRun ? 1 : 2);
     this.stopPattern();
-    const a = this.ac(), step = 60 / (this.state.bpm || 100) / 4, t0 = a.currentTime + 0.08;
+    const m=TM_QUESTIONS.measure(p), a=this.ac(), pulse=60/(this.state.bpm||100), t0=a.currentTime+.08;
     const bus = (this._bus = a.createGain()); bus.connect(this._out);
     this._pt = new Set();
-    const ui = (fn, t) => this.gameTimer(this._pt, fn, Math.max(0, (t - a.currentTime) * 1000));
-    let off = 0;
-    const allSteps = (countIn ? 16 : 0) + reps * 16;
-    if (countIn) {
-      for (let i = 0; i < 4; i++) {
-        const t = t0 + i * 4 * step;
-        this.tick(t, i === 0, 0, bus);
-        ui(() => this.patchRh({ count: i + 1, fuse:(i+1)*4/allSteps, fuseMs:4*step*1000 }), t);
-      }
-      off = 16 * step;
+    const ui = (fn,t) => this.gameTimer(this._pt,fn,Math.max(0,(t-a.currentTime)*1000));
+    const length=m.pulses*pulse, count=countIn?length:0, total=count+reps*length;
+    if(countIn)for(let i=0;i<m.pulses;i++){
+      const offset=i*pulse;
+      this.tick(t0+offset,i===0,0,bus);
+      ui(()=>this.patchRh({count:i+1,fuse:(offset+pulse)/total,fuseMs:pulse*1000}),t0+offset);
     }
-    for (let rep = 0; rep < reps; rep++) for (let s = 0; s < 16; s++) {
-      const t = t0 + off + (rep * 16 + s) * step;
-      if (s % 4 === 0) this.tick(t, s === 0, 0.05, bus);
-      if (p[s]) this.perc(t, bus);
-      ui(() => this.patchRh({ pos: s, count: 0, fuse:((countIn ? 16 : 0)+rep*16+s+1)/allSteps, fuseMs:step*1000 }), t);
+    for(let rep=0;rep<reps;rep++)for(let j=0;j<p.length;j++){
+      const from=TM_QUESTIONS.pulseOffset(j,m), to=TM_QUESTIONS.pulseOffset(j+1,m);
+      const offset=count+rep*length+from*pulse, at=t0+offset;
+      if(j%m.parts===0)this.tick(at,j===0,.05,bus);
+      if(p[j])this.perc(at,bus);
+      ui(()=>this.patchRh({pos:j,count:0,fuse:(offset+(to-from)*pulse)/total,fuseMs:(to-from)*pulse*1000}),at);
     }
-    ui(() => { this.patchRh({ pos: -1 }); this._replaying = false; if (done) done(); }, t0 + off + reps * 16 * step);
+    ui(()=>{this.patchRh({pos:-1});this._replaying=false;if(done)done();},t0+total);
   }
   rhHasTimer() {
     const s = this.state;
-    return s.chordMode === 'challenge' && s.game === 'rhythm' && s.difficulty === 'hard';
+    return s.chordMode === 'challenge' && s.game === 'rhythm' && s.difficulty === 'hard' && !this._varied;
   }
   rhInput(keepMood) {
     this.patchRh({ sub: 'input' });
@@ -1528,12 +1530,12 @@ class Component extends DCLogic {
     const ok = rh.target.every((v, i) => v === rh.input[i]);
     const rhythmIndex=s.game==='daily'?s.di:s.round;
     if ((s.game==='rhythm'||s.game==='daily') && !this._rhythmAttempts[rhythmIndex]) {
-      this._rhythmAttempts[rhythmIndex] = {target:rh.target.slice(), input:rh.input.slice()};
+      this._rhythmAttempts[rhythmIndex] = {target:Object.assign(rh.target.slice(),{meter:rh.target.meter}), input:rh.input.slice()};
     }
     const res = rh.target.map((v, i) => (v && rh.input[i] ? 'hit' : v ? 'miss' : rh.input[i] ? 'extra' : ''));
     const daily = s.game === 'daily';
     if (daily) this.recordMore(rh.target,'rhythm',ok);
-    if (!ok) this.miss({kind:'rhythm',task:rh.target,q:TM_ARCADE.t('Повтори удары на сетке','Repeat the hits on the grid'),mine:TM_ARCADE.steps(rh.input),right:TM_ARCADE.steps(rh.target),why:TM_ARCADE.t('Каждое число — шаг из шестнадцати. Слушай, какие удары приходятся между долями.', 'Each number is a step out of sixteen. Listen for hits between beats.'),replay:()=>this.playPattern(rh.target,false,null,1)});
+    if (!ok) this.miss({kind:'rhythm',task:rh.target,q:TM_ARCADE.t('Повтори удары на сетке','Repeat the hits on the grid'),mine:TM_ARCADE.steps(rh.input),right:TM_ARCADE.steps(rh.target),why:TM_ARCADE.t('Размер: '+TM_QUESTIONS.measure(rh.target).label+'. Слушай, какие удары приходятся между долями.', 'Meter: '+TM_QUESTIONS.measure(rh.target).label+'. Listen for hits between beats.'),replay:()=>this.playPattern(rh.target,false,null,1)});
     if (!ok && (!rh.fix || s.chordMode === 'practice')) {
       const repairTime=s.quickRun ? 6 : 8;
       this.patchRh({ fix: true, hint: res, t: repairTime, max: repairTime, pos: -1 });
@@ -2119,23 +2121,24 @@ class Component extends DCLogic {
           h('circle',{cx:23,cy:23,r:17,fill:'#477145'}),
           h('path',{d:'m14 23 6 6 13-14',fill:'none',stroke:'#fffae8',strokeWidth:4,strokeLinecap:'round',strokeLinejoin:'round'})))) : null;
     // The transport follows the existing audio clock; it must not reveal the hidden hits.
+    const meter = isRh ? TM_QUESTIONS.measure(rh.target) : null;
     const rhRack = isRh ? h('section', {className: 'tm-rseq' + (sh ? ' tm-rseq--shell' : ''), 'data-repairing':rhythmRepair, 'aria-label': rackEn ? 'Rhythm sequencer' : 'Ритм-секвенсор'},
       rackNode('div', 'tm-rseq__top',
         rackNode('span', 'tm-rseq__brand', 'DRUM RACK'),
         rackNode('span', 'tm-rseq__mode', rackTransport),
-        rackNode('span', 'tm-rseq__info', '4/4 · 1/16')),
+        rackNode('span', 'tm-rseq__info', meter.label+' · '+meter.division+(meter.swing?' · SWING':''))),
       fuseUI,
       rhythmRepair ? h('div',{className:'tm-rseq__repair-help'},
         ...Object.entries(repairCopy).map(([cue,[copy,icon]])=>h('span',{key:cue,'data-repair-cue':cue},
           h('b',{'aria-hidden':true},icon),copy)),
         h('strong',{role:'status','aria-live':'polite','data-repair-ready':repairReady},
           repairReady ? (rackEn?'All fixed':'Всё исправлено') : repairCount))
-        : rackNode('div', 'tm-rseq__lane', rackNode('span', 'tm-rseq__voice', '01'), rackNode('span','tm-rseq__source',rackEn ? 'PERCUSSION' : 'ПЕРКУССИЯ'),rackNode('span','tm-rseq__bar',rackEn ? '1 BAR / 16 STEPS' : '1 ТАКТ / 16 ШАГОВ')),
-      h('div', {className:'tm-rseq__quarters', role:'group', 'aria-label':rackEn ? 'Four beats' : 'Четыре четверти'},
-        Array.from({length:4}, (_, beat) => h('div',{className:'tm-rseq__beat' + (rh.count === beat+1 ? ' is-count' : ''),key:beat},
-          h('div',{className:'tm-rseq__ruler','aria-hidden':true}, rackNode('b','tm-rseq__beatno','0'+(beat+1)), rackNode('span','tm-rseq__ticks','·  ·  ·')),
-          h('div',{className:'tm-rseq__steps'},Array.from({length:4},(_,part)=>{
-            const i = beat*4+part, cue = repairCues[i];
+        : rackNode('div', 'tm-rseq__lane', rackNode('span', 'tm-rseq__voice', '01'), rackNode('span','tm-rseq__source',rackEn ? 'PERCUSSION' : 'ПЕРКУССИЯ'),rackNode('span','tm-rseq__bar',rackEn ? '1 BAR / '+rh.target.length+' STEPS' : '1 ТАКТ / '+rh.target.length+' ШАГОВ')),
+      h('div', {className:'tm-rseq__quarters', style:meter.parts<=3?{gridTemplateColumns:'repeat('+Math.min(meter.pulses,sh&&s.land===false?2:5)+',minmax(0,1fr))'}:undefined, role:'group', 'aria-label':rackEn ? 'Beats' : 'Доли'},
+        Array.from({length:meter.pulses}, (_, beat) => h('div',{className:'tm-rseq__beat' + (rh.count === beat+1 ? ' is-count' : ''),key:beat},
+          h('div',{className:'tm-rseq__ruler','aria-hidden':true}, rackNode('b','tm-rseq__beatno','0'+(beat+1)), rackNode('span','tm-rseq__ticks','·  '.repeat(meter.parts-1))),
+          h('div',{className:'tm-rseq__steps',style:{gridTemplateColumns:'repeat('+meter.parts+',minmax(0,1fr))'}},Array.from({length:meter.parts},(_,part)=>{
+            const i = beat*meter.parts+part, cue = repairCues[i];
             const mark = rh.sub === 'result' ? rh.res?.[i] :
               rhythmRepair ? (cue==='add' ? 'miss' : cue==='remove' ? 'extra' : '') :
               rh.sub === 'input' ? rh.hint?.[i] : '';
@@ -2155,7 +2158,7 @@ class Component extends DCLogic {
     const rhythmDeck = isRh && TM_LISTENING.view([{
       id:'rhythm', label:TM_ARCADE.t('Ритм','Rhythm'),
       onPlay:this.rhReplay, disabled:rhNoAct,
-      active:rh.pos >= 0, position:rh.pos / 16
+      active:rh.pos >= 0, position:rh.pos / rh.target.length
     }],{compact:true});
     const rhMobNote = isRh && sh ? (rh.sub === 'listen' ? (s.quickRun ? TM_ARCADE.t('Слушай рисунок. Его можно повторить.','Listen to the pattern. You can replay it.') : 'Слушай: ритм прозвучит два раза.') : rh.sub === 'input' ? (rhythmRepair ? (repairReady ? (rackEn?'All set. Tap Check.':'Готово. Нажми «Проверить».') :
       (rackEn?'✓ Turn on. ✕ Turn off.':'✓ Включи удар. ✕ Выключи лишний.')) : rh.fix ? 'Пунктир — сюда нужен удар, красным — лишний. За исправление половина очков.' : 'Жми зоны, где был удар. Повторное нажатие убирает удар.') : rh.ok ? '' : 'Пунктир — пропущенный удар, красным — лишний.') : '';

@@ -38,10 +38,10 @@
     if(quick && varied){
       const Q=window.TM_QUESTIONS, k=Q.tier(difficulty);
       const note=i=>{const task=Q.odd(r,difficulty,(variant+i+Number(day.slice(-2)))%4,seen,[]);seen.add(task.bankKey);return {kind:'pick',skill:'ear',task};};
-      const pulse=()=>{const target=Q.rhythm(r,difficulty,seen,[]);seen.add('r:'+target.map(Number).join(''));return {kind:'rhythm',skill:'rhythm',target};};
+      const pulse=()=>{const target=Q.rhythm(r,difficulty,seen,[],TM.pick(r,Q.meterOrder(r,difficulty)));seen.add(Q.rhythmKey(target));return {kind:'rhythm',skill:'rhythm',target};};
       const harmony=()=>mk('harmony',()=>TM.chordNameTask([1,2,4][k],r,true),x=>'c:'+x.play.slice().sort((a,b)=>a-b).join(','));
       const deck=[note(0),harmony(),pulse()];
-      return [...deck,[()=>note(1),harmony,pulse][(Math.floor(Date.parse(day+'T00:00:00Z')/86400000)+variant)%3]()];
+      return TM.shuffle(r,[...deck,TM.pick(r,[()=>note(1),harmony,pulse])()]);
     }
     if(quick){
       const first=[ear(ears[0]),chord(1),rhythm(1)];
@@ -67,7 +67,7 @@
       row.skill==='harmony'?['Какой аккорд звучит?','Which chord do you hear?']:['Отметь удары на сетке','Mark the hits on the grid'];
     const hint=row.skill==='ear' ? ['Включи образец, послушай варианты и найди звук, которого в нём не было.','Play the reference, listen to each option, and find the sound that wasn’t in it.'] :
       row.skill==='harmony' ? ['Прослушай аккорд или прочитай его ноты. Выбери название.','Listen to the chord or read its notes. Pick its name.'] :
-      ['Отбей четыре ровные доли. Слушай, какие шаги между ними заняты.','Tap four steady beats. Listen for the hits between them.'];
+      ['Держи ровный пульс. Слушай, на каких долях и между ними звучат удары.','Keep a steady pulse. Listen for hits on and between beats.'];
     const mood=s.dailyPlaying;
     return h('section',{className:'tm-daily-stage','data-skill':row.skill,'data-rhythm':String(row.kind==='rhythm')},
       h('div',{className:'tm-daily-track','aria-label':t('Задание ','Question ')+(s.di+1)+' / '+s.dq.length,style:{'--daily-steps':s.dq.length}},

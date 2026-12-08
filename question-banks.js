@@ -28,14 +28,14 @@
     const k=tier(d);
     const molds=[
       [[[0],[7,12]],[[0,7],[3,12]],[[0,4],[7,12]],[[0,7,12],[4,9]]],
-      [[[0,4,7],[2,5]],[[0,3,7],[5,8]],[[0,2,7],[4,9]],[[0,5,9],[7,11]],[[0,7,4],[5,8]]],
-      [[[0,3,7,10],[4,11]],[[0,4,7,11],[3,10]],[[0,3,6,10],[7,9]],[[0,4,8,11],[7,10]],[[0,5,7,10],[6,11]]]
+      [[[0,4,2,7,4,2],[3,5]],[[0,3,5,7,5,3],[2,8]],[[0,2,5,7,5,2],[4,9]],[[0,5,9,7,5,2],[8,11]],[[0,7,4,2,4,7],[5,8]]],
+      [[[0,15,7,22,12,10],[9,19]],[[0,16,7,23,12,11],[10,19]],[[0,15,6,22,12,10],[7,18]],[[0,16,8,23,12,11],[7,20]],[[0,17,7,22,12,10],[6,19]]]
     ][k];
     const bank=molds.flatMap(([steps,traps],m)=>roots.flatMap(root=>traps.map(out=>({m,reference:steps.map(s=>s+root+12),outside:root+12+out}))));
     const key=x=>'odd:'+x.reference.join(',')+':'+x.outside;
     // Rotate the musical pattern as well as the pitch so every round teaches something different.
     const {reference,outside}=draw(r,bank.filter(x=>x.m===index%molds.length),key,seen,recent);
-    const options=TM.shuffle(r,[...TM.shuffle(r,reference).slice(0,3),outside]).map((midi,i)=>({name:tr('Звук ','Sound ')+(i+1),midi,pc:midi%12,correct:midi===outside}));
+    const options=TM.shuffle(r,[...TM.shuffle(r,[...new Set(reference)]).slice(0,3),outside]).map((midi,i)=>({name:tr('Звук ','Sound ')+(i+1),midi,pc:midi%12,correct:midi===outside}));
     const names=reference.map(label).join(' · ');
     const right=options.find(x=>x.correct);
     return {type:'pick',level:k+1,reference,outside,label:names,options,play:reference.map(n=>n%12),
@@ -53,7 +53,31 @@
     if(k===1)return s[0]==='x' && beats.length>=4 && beats.length<=8 && beats.filter(i=>i%2).length===1;
     return beats.length>=6 && beats.length<=10 && beats.filter(i=>i%2).length>=3;
   }));
-  function rhythm(r,d,seen=new Set(),recent=[]) {
+  const meters={
+    straight:{label:'4/4',pulses:4,parts:4,swing:false,division:'1/16'},
+    three:{label:'3/4',pulses:3,parts:4,swing:false,division:'1/16'},
+    six:{label:'6/8',pulses:2,parts:3,swing:false,division:'1/8'},
+    five:{label:'5/4',pulses:5,parts:2,swing:false,division:'1/8'},
+    swing:{label:'4/4',pulses:4,parts:2,swing:true,division:'1/8'},
+    swingThree:{label:'3/4',pulses:3,parts:2,swing:true,division:'1/8'}
+  };
+  const measure=(p)=>meters[p?.meter]||meters.straight;
+  const pulseOffset=(step,m)=>Math.floor(step/m.parts)+(m.swing && step%m.parts===1 ? 2/3 : (step%m.parts)/m.parts);
+  const rhythmKey=p=>(p.meter&&p.meter!=='straight'?'r:'+p.meter+':':'r:')+p.map(Number).join('');
+  const alternateRhythm = Object.fromEntries(Object.entries(meters).filter(([id])=>id!=='straight').map(([id,m])=>{
+    const len=m.pulses*m.parts;
+    const bank=Array.from({length:2**len},(_,i)=>i).filter(i=>{
+      const hits=Array.from({length:len},(_,j)=>j).filter(j=>i&(1<<j));
+      return hits.length>=Math.max(3,Math.floor(m.pulses/2))&&hits.length<=Math.min(7,len-1)
+        && hits.some(j=>j%m.parts===0)&&hits.some(j=>j%m.parts!==0);
+    }).map(i=>Object.assign(Array.from({length:len},(_,j)=>!!(i&(1<<j))),{meter:id}));
+    return [id,bank];
+  }));
+  function meterOrder(r,d) {
+    return d==='hard'?TM.shuffle(r,['six','five','swingThree']):d==='mid'?['straight',...TM.shuffle(r,['three','swing'])]:['straight','straight','straight'];
+  }
+  function rhythm(r,d,seen=new Set(),recent=[],id='straight') {
+    if(id!=='straight')return Object.assign(draw(r,alternateRhythm[id],rhythmKey,seen,recent).slice(),{meter:id});
     const k=tier(d);
     const s=draw(r,rhythmBank[k],x=>'r:'+x.replace(/x/g,'1').replace(/\./g,'0'),seen,recent);
     return Array.from(s,x=>x==='x');
@@ -128,7 +152,7 @@
       ],
       [
         ['accents','syncopation','Где у той же мелодии есть акценты громкостью?','Where does the same melody have accents in volume?',melody('accents',true),melody('accents',false),'Ноты и ритм одинаковые. В ответе отдельные ноты громче, поэтому внутри фразы слышны опорные точки.','Pitches and timing are the same. In the answer, louder notes give the phrase points of emphasis.'],
-        ['swing','syncopation','В какой версии мелодия играется со свингом?','Which version has swing?',melody('swing',true),melody('swing',false),'Ноты между долями чуть запаздывают: пара восьмых звучит «длинная — короткая», а не поровну.','The offbeat notes fall later, making the two eighth notes feel long–short rather than even.'],
+        ['swing','swing','В какой версии мелодия играется со свингом?','Which version has swing?',melody('swing',true),melody('swing',false),'Ноты между долями чуть запаздывают: пара восьмых звучит «длинная — короткая», а не поровну.','The offbeat notes fall later, making the two eighth notes feel long–short rather than even.'],
         ['distinct','intervals','В какой мелодии больше разных нот, если повторы считать один раз?','Which melody has more distinct pitches, counting repeats only once?',melody('pitches',true),melody('pitches',false),'В обеих фразах по восемь нот с повторами. В ответе пять разных высот, в другой только три.','Both phrases play eight notes including repeats. One uses five distinct pitches and the other only three.'],
         ['sus-hard','chord-types','В какой последовательности в середине слышен sus2, а не sus4?','Which sequence has a sus2 rather than sus4 in the middle?',identify(sus2,true),identify(sus2,false),'У sus2 вместо терции секунда. У sus4 вместо терции кварта.','A sus2 replaces the third with a second; sus4 replaces it with a fourth.'],
         ['dim-hard','chord-types','Где посередине прозвучало уменьшённое трезвучие?','Where do you hear a diminished triad in the middle?',identify(D,true),identify(D,false),'Квинта в уменьшённом трезвучии на полутон ниже, чем в минорном.','A diminished triad lowers the fifth of a minor triad by a semitone.'],
@@ -175,5 +199,5 @@
         explain:tr('Ответ '+(right==='A'?'А':'Б')+'. '+why,'Answer '+right+'. '+whyEn)};
     });
   }
-  window.TM_QUESTIONS={tier,history,remember,draw,fromGenerator,odd,rhythm,ab,rhythmCounts:rhythmBank.map(b=>b.length)};
+  window.TM_QUESTIONS={tier,history,remember,draw,fromGenerator,odd,rhythm,measure,meterOrder,pulseOffset,rhythmKey,ab,rhythmCounts:rhythmBank.map(b=>b.length)};
 })();

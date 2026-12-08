@@ -88,6 +88,31 @@
     };
   }
   function analyze(attempts) {
+    const all=Array.isArray(attempts)?attempts.filter(x=>Array.isArray(x?.target)&&Array.isArray(x?.input)&&x.target.length===x.input.length):[];
+    if(all.some(a=>a.target.meter)){
+      let hits=0,needed=0,misses=0,extras=0;
+      const byMeter=new Map();
+      for(const row of all){
+        const m=window.TM_QUESTIONS.measure(row.target), id=m.label+(m.swing?' · swing':'');
+        const stats=byMeter.get(id)||{m,errors:0,correct:0};byMeter.set(id,stats);
+        row.target.forEach((v,i)=>{const heard=row.input[i];if(v){needed++;if(heard)hits++;else misses++;}else if(heard)extras++;
+          if(!!heard!==v)stats.errors++;else if(v)stats.correct++;
+        });
+      }
+      const worst=[...byMeter.entries()].sort((a,b)=>b[1].errors-a[1].errors)[0];
+      const [[best,bestStats]]=[...byMeter.entries()].sort((a,b)=>b[1].correct-a[1].correct);
+      const focus=worst[1].m,errors=misses+extras;
+      return {
+        praise:bestStats.correct?[`Лучше всего совпали удары в «${best}».`,`Most hits matched in “${best}”.`]:
+          ['Упрощаем: поймай начало каждой доли.','Start by finding the beginning of each beat.'],
+        observation:errors?[`Больше всего несовпадений в «${worst[0]}»: ${worst[1].errors}.`,`Most mismatches were in “${worst[0]}”: ${worst[1].errors}.`]:
+          ['Удары и паузы совпали во всех размерах.','Hits and rests matched in every meter.'],
+        chapter:focus.swing?'swing':'meter',
+        recommendation:focus.swing?['Отстучи ровный пульс ногой и послушай, как «и» приходит чуть позже.','Tap a steady pulse and listen for the delayed “and”.']:
+          ['Сначала поймай, сколько больших долей в такте, затем слушай мелкие шаги.','Count the main beats first, then listen for subdivisions.'],
+        summary:[`Удары: ${hits}/${needed} · пропуски: ${misses} · лишние: ${extras}`,`Hits: ${hits}/${needed} · missed: ${misses} · extra: ${extras}`]
+      };
+    }
     const groups = positions.map(position => ({...position, targets:0, rests:0, matches:0, misses:0, extras:0}));
     const checked = Array.isArray(attempts) ? attempts.filter(x => validGrid(x?.target) && validGrid(x?.input)) : [];
     if (!checked.length) {

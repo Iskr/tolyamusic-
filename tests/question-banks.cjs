@@ -36,6 +36,18 @@ for(const level of tiers){
   for(let i=0;i<3;i++){const k='r:'+Q.rhythm(r,level,rh).map(Number).join('');assert(!rh.has(k));rh.add(k);distinct.rhythm.add(k);}
   const hz=new Set();
   for(let i=0;i<4;i++){const e=Q.fromGenerator(r,()=>EQ.adaptiveTask(r,level,1,null,true),x=>x.hz,hz,[]);assert(!hz.has(e.hz));hz.add(e.hz);distinct.eq.add(e.hz);assert(EQ.matches(e,e.hz));if(e.choices)assert.equal(e.choices.filter(x=>EQ.matches(e,x)).length,1);}
+  const order=Q.meterOrder(r,level);
+  for(const id of order){
+   const pattern=Q.rhythm(r,level,new Set(),[],id),m=Q.measure(pattern);
+   assert.equal(pattern.length,m.pulses*m.parts);
+   assert.equal(Q.pulseOffset(pattern.length,m),m.pulses);
+   if(m.swing)assert.equal(Q.pulseOffset(1,m),2/3);
+  }
+  const eq=EQ.adaptiveTask(r,level,1,null,true);
+  assert.equal(eq.choices.length,4);assert.equal(eq.distractors.length,tiers.indexOf(level));
+  assert(eq.distractors.every(x=>Number.isFinite(x)&&!eq.choices.includes(x)));
+  const extension=TM.chordAddTask(level==='hard'?4:3,r);
+  assert.equal(extension.options.length,4);assert.equal(extension.options.filter(x=>x.correct).length,1);
   const day=Daily.build(TM,'2026-12-08',level,true,seed,true);
   assert.equal(day.length,4);assert.equal(new Set(day.map(x=>x.skill)).size,3);
   assert.equal(stable(day),stable(Daily.build(TM,'2026-12-08',level,true,seed,true)));

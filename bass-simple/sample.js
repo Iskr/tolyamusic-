@@ -43,16 +43,18 @@ $('theory').addEventListener('click',evt=>{
 });
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',telegramSetup,{once:true});else telegramSetup();
 // Keep drums, chords and synth settings identical within a comparison.
-const mask=(value)=>Array.from({length:8},(_,i)=>Boolean(value&(1<<i)));
+const mask=(value,length=8)=>Array.from({length},(_,i)=>Boolean(value&(1<<i)));
 const at=[tr('раз','one'),tr('раз-и','one-and'),tr('два','two'),tr('два-и','two-and'),tr('три','three'),tr('три-и','three-and'),tr('четыре','four'),tr('четыре-и','four-and')];
 const progressions=['Am F','Dm G','Em C','F Am','Cm A♭','Gm E♭','F♯m D','A E','Bm G','G D','B♭ F','E♭ Cm'].map(p=>p.split(' '));
 const kicks=[[0,4],[0,2,4],[0,4,6],[0,3,4],[0,5],[0,2,5],[0,3,6],[0,4,7],[0,5,7],[0,2,6],[0,3,5],[0,2,4,6]];
 function buildBank(){
- const bank=[[],[],[]];
- const add=(family,track,yes,no,question,why)=>{
-   if(yes===no)return;
-   const bankKey='bass:'+track.K.map(Number).join('')+':'+[yes,no].sort((a,b)=>a-b).join('/');
-   bank[family].push({bankKey,track,yes:mask(yes),no:mask(no),question,why});
+ const bank=[[],[],[],[],[],[]];
+ const add=(family,track,yes,no,question,why,gate=null)=>{
+   if(yes===no&&!gate)return;
+   const bankKey='bass:'+track.K.map(Number).join('')+':'+[yes,no].sort((a,b)=>a-b).join('/')+':'+(gate?'gate':track.meter||'4/4');
+   const a=mask(yes,track.K.length),b=mask(no,track.K.length);
+   if(gate){a.gate=gate[0];b.gate=gate[1];}
+   bank[family].push({bankKey,track,yes:a,no:b,question,why});
  };
  for(let i=0;i<kicks.length;i++){
   const ix=kicks[i], bars=progressions[i], base=ix.reduce((n,j)=>n|(1<<j),0);
@@ -68,19 +70,42 @@ function buildBank(){
     tr('Где бас добавляет ноту на «'+at[step]+'»?','Which version adds a bass note on '+at[step]+'?'),
     tr('Бочка в двух вариантах одна и та же. Ищи отдельную ноту баса на «'+at[step]+'».','The kick stays the same. Listen for a bass note on '+at[step]+'.'));
   }
+  const snareOnly=base|68;
+  if((base&68)!==68)add(3,track,snareOnly,base&~68,
+    tr('Где бас звучит вместе со снейром на «два» и «четыре»?','Where does the bass play with the snare on beats two and four?'),
+    tr('Барабаны не меняются. Только в одном варианте бас звучит в моменты обоих ударов снейра.','The drums stay the same. In one version the bass plays on both snare hits.'));
+  add(4,track,base,base,
+    tr('Где бас специально укоротили, чтобы между нотами были слышны паузы?','Where are the bass notes shortened to leave audible gaps?'),
+    tr('Моменты входа и высота нот одинаковые. Отличается только длина: короткие ноты оставляют больше тишины.','Onsets and pitches stay the same. Only note length changes, leaving more silence.'),[.25,.84]);
   if(!K[7])for(const step of [3,5,6].filter(j=>!K[j])){
    add(2,track,base|128,base|(1<<step),
     tr('Где басовая нота ближе всего к началу следующего такта?','Which bass line adds a note closest to the next bar?'),
     tr('Ищи ноту на «четыре-и», прямо перед следующим «раз». В другом варианте добавленная нота звучит раньше.','Listen for a note on four-and, right before the next downbeat. In the other version the added note comes earlier.'));
   }
  }
+ for(const [meter,len,parts,source] of [
+  ['3/4',6,2,[[0,2],[0,4],[0,3],[0,2,4]]],
+  ['6/8',6,3,[[0,3],[0,2,3],[0,3,5],[0,2,4]]],
+  ['5/4',10,2,[[0,4,6],[0,2,6],[0,4,8],[0,3,7],[0,6,8]]]
+ ])source.forEach((hits,index)=>{
+   const base=hits.reduce((m,x)=>m|1<<x,0);
+   const track={meter,parts,K:mask(base,len),S:mask(1<<(meter==='6/8'?3:2) | (meter==='5/4'?1<<8:0),len),chords:progressions[index+(len===10?5:0)].map(B.chordPcs)};
+   for(const hit of hits.slice(1))for(const j of [hit-1,hit+1]){
+    if(j<1||j>=len||track.K[j])continue;
+    add(5,track,base,(base^(1<<hit))|(1<<j),
+      tr('Где бас точно совпадает с бочкой? Размер '+meter+'.','Which bass line matches the kick? Meter: '+meter+'.'),
+      tr(meter==='6/8'?'Считай две большие доли по три восьмых и следи, где удар баса разошёлся с бочкой.':'Отмечай '+(meter==='5/4'?'пять':'три')+' долей в каждом такте: бас и бочка должны попадать вместе.',
+         meter==='6/8'?'Count two groups of three eighth notes. Listen for the bass moving away from the kick.':'Count '+(meter==='5/4'?'five':'three')+' beats per measure: bass and kick should land together.'));
+   }
+ });
  return bank;
 }
 const COUNT=3, bank=buildBank();
 let rounds=[],recent=Q.history('bass');
 function newSet(){
  const used=new Set();
- const set=bank.map(group=>{
+ const groups=[bank[0],bank[1+Math.floor(Math.random()*4)],bank[5]];
+ const set=groups.map(group=>{
    const task=Q.draw(Math.random,group,x=>x.bankKey,used,recent);
    used.add(task.bankKey);Q.remember('bass',task.bankKey);
    return task;
@@ -112,11 +137,11 @@ async function listen(i){
  stop();const ticket=epoch,label='AB'[i];
  try{
   const a=engine.ac();if(a.state!=='running')await a.resume();if(ticket!==epoch)return;
-  const r=rounds[round].track,v=rounds[round].choices[i],step=60/96/2,bus=a.createGain(),start=a.currentTime+.04,end=start+r.chords.length*8*step;
-  bus.connect(engine._out);run={i,bus};for(let k=0;k<8*r.chords.length;k++)engine.bassStep(k,start+k*step,step,r,v,bus);
+  const r=rounds[round].track,v=rounds[round].choices[i],step=60/86/(r.parts||2),bus=a.createGain(),start=a.currentTime+.04,end=start+r.chords.length*r.K.length*step;
+  bus.connect(engine._out);run={i,bus};for(let k=0;k<r.K.length*r.chords.length;k++)engine.bassStep(k,start+k*step,step,r,v,bus);
   const el=$('decks').children[i],button=el.querySelector('button'),head=el.querySelector('i');el.dataset.active='true';button.textContent='■';button.setAttribute('aria-label',tr('Остановить вариант ','Stop option ')+label);
   const frame=()=>{if(ticket!==epoch)return;const t=a.currentTime;head.style.setProperty('--play',Math.min(100,Math.max(0,100*(t-start)/(end-start)))+'%');
-   if(!heard.has(i)&&t-start>=8*step){heard.add(i);syncChoices();}
+   if(!heard.has(i)&&t-start>=r.K.length*step){heard.add(i);syncChoices();}
    if(t<end+.1)requestAnimationFrame(frame);else stop();
   };requestAnimationFrame(frame);
  }catch(e){if(ticket===epoch){stop();$('note').hidden=false;$('note').textContent=tr('Звук не запустился. Нажми ▶ ещё раз.','Audio did not start. Tap ▶ again.');}}
