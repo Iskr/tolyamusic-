@@ -73,7 +73,21 @@
     }).map(i=>Object.assign(Array.from({length:len},(_,j)=>!!(i&(1<<j))),{meter:id}));
     return [id,bank];
   }));
-  function meterOrder(r,d) {
+  // Easy patterns already use only the even sixteenth slots. Display those
+  // same hits as eighths, using the first two beats for the warm-up.
+  const beginner = ['duple','duplePlus','commonEighths'];
+  const eighths = [...new Set(rhythmBank[0].map(s=>s.replace(/(.)./g,'$1')))];
+  beginner.forEach((id,index)=>{
+    const pulses=index===2?4:2;
+    meters[id]={label:pulses+'/4',pulses,parts:2,swing:false,division:'1/8'};
+    const bars=[...new Set(eighths.map(s=>s.slice(0,pulses*2)))];
+    alternateRhythm[id]=bars.filter(s=>{
+      const hits=s.split('x').length-1;
+      return index===2 ? hits>=4 && s.slice(4).includes('x') : hits===index+2;
+    }).map(s=>Object.assign(Array.from(s,x=>x==='x'),{meter:id}));
+  });
+  function meterOrder(r,d,gradual=true) {
+    if(d==='easy' && gradual)return beginner.slice();
     return d==='hard'?TM.shuffle(r,['six','five','swingThree']):d==='mid'?['straight',...TM.shuffle(r,['three','swing'])]:['straight','straight','straight'];
   }
   function rhythm(r,d,seen=new Set(),recent=[],id='straight') {

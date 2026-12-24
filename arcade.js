@@ -29,6 +29,7 @@ window.TM_ARCADE = (() => {
   function roundUrl(config) {
     const url = direct(config.game);
     const keys = ['v','seed','mode'];
+    if(config.gradual) url.searchParams.set('grid','eighths');
     if (config.game==='rhythm') keys.push('bpm');
     if (config.game==='bass') keys.push('level');
     if (config.v >= 2) keys.push('difficulty');
@@ -52,7 +53,7 @@ window.TM_ARCADE = (() => {
     const level = validSeed ? (p.get('v') === '1' ? 'mid' : difficulty) : null;
     const mode = id === 'daily' && level && level !== 'mid' ? 'practice' :
       modes.includes(p.get('mode')) ? p.get('mode') : (isEq ? 'practice' : 'challenge');
-    return { game:id, version, variant, difficulty:level, oldEqLink:isEq && p.get('v') === '1' && p.has('seed'), seed:validSeed ? Number(p.get('seed')) : null, mode,
+    return { game:id, version, variant, gradual:p.get('grid')==='eighths', difficulty:level, oldEqLink:isEq && p.get('v') === '1' && p.has('seed'), seed:validSeed ? Number(p.get('seed')) : null, mode,
       bpm:number('bpm',60,140,100), bassLevel:number('level',0,4,0), day:id==='daily' ? (validSeed ? p.get('day') : TM_DAILY.dayKey()) : game.dateKey() };
   }
   function quickInfo(g) {
@@ -159,7 +160,7 @@ window.TM_ARCADE = (() => {
     const s=g.state;
     const copy = {
       ab: [t('Яркие контрасты','Clear contrasts'),t('Смешанные задачи','Mixed questions'),t('Тонкие различия','Subtle differences')],
-      rhythm: [t('Простые удары · без таймера','Simple hits · untimed'),t('3/4 и свинг · без таймера','3/4 and swing · untimed'),t('6/8, 5/4 и свинг','6/8, 5/4 and swing')],
+      rhythm: [t('От 2/4 к 4/4 · без таймера','2/4 to 4/4 · untimed'),t('3/4 и свинг · без таймера','3/4 and swing · untimed'),t('6/8, 5/4 и свинг','6/8, 5/4 and swing')],
       fake: [t('От одного до двух звуков','One to two tones'),t('От одного до трёх','One to three tones'),t('Интервалы и трезвучия','Intervals and triads')],
       chord: [t('Простые аккорды','Simple chords'),t('Сложность растёт','Rising difficulty'),t('Сложные аккорды','Advanced chords')],
       kill: [t('Начальные задачи','Basic questions'),t('Сложность растёт','Rising difficulty'),t('Сложные задачи','Advanced questions')],

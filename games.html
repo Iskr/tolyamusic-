@@ -15,8 +15,8 @@
 <script src="./odd-flow.js?v=patch-review3"></script>
 <script src="./note-shoot-flow.js?v=patch-review3"></script>
 <script src="./patch-stage.js?v=20261207.4"></script>
-<script src="./daily-flow.js?v=music-lab2"></script>
-<script src="./arcade.js?v=patch-review3"></script>
+<script src="./daily-flow.js?v=20261224-eighths"></script>
+<script src="./arcade.js?v=20261224-eighths"></script>
 <script src="./support.js"></script>
 <link rel="stylesheet" href="./site.css?v=paper2">
 <link rel="stylesheet" href="./game-flow.css?v=patch-review3">
@@ -25,7 +25,7 @@
 <link rel="stylesheet" href="./patch-stage.css?v=20261206.4">
 <link rel="stylesheet" href="./daily-flow.css?v=20261208.1">
 <link rel="stylesheet" href="./game-transition.css?v=20261206.2">
-<script defer src="./i18n-games.js?v=20261208.1"></script>
+<script defer src="./i18n-games.js?v=20261224-eighths"></script>
 <script defer src="./i18n.js?v=nav1"></script>
   <link rel="stylesheet" href="./rhythm-fuse.css?v=20261206.2">
 <link rel="stylesheet" href="./telegram-games.css?v=1">
@@ -39,7 +39,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,400;12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
 <script src="./music.js?v=music-lab2"></script>
-<script src="./question-banks.js?v=music-lab2"></script>
+<script src="./question-banks.js?v=20261224-eighths"></script>
 <script src="./bass.js?v=questions5"></script>
 <style>
   html { scroll-behavior: smooth; }
@@ -802,7 +802,7 @@ class Component extends DCLogic {
   META = {
     eq: { title: 'УГАДАЙ ЧАСТОТУ', meta: '8 заданий · без таймера', rules: ['Послушай неизвестный тон и сравни его высоту с опорным тоном 440 Гц.', 'Выбери один из вариантов или укажи частоту на шкале. После трёх верных ответов подряд станет сложнее, после ошибки — проще.'] },
     fake: { title: 'ЛИШНЯЯ НОТА', meta: '8 заданий · без таймера', rules: ['Слушай образец и варианты. Выбери звук, которого не было в образце.', 'Выбор засчитывается только после нажатия «Далее».', 'В каждом раунде восемь заданий. Образцы постепенно усложняются.'] },
-    rhythm: { title: 'РИТМ-БОМБА', meta: '5 ритмов · таймер только на «Гении»', rules: ['Сначала отсчёт, потом рисунок. Он прозвучит дважды. Каждый рисунок можно прослушать ещё раз.', 'Сетка — один такт 4/4: четыре доли, каждая делится на четыре шага. Отметь клетки, в которых слышишь удар.', 'На «Новичке» и «Мидле» времени сколько угодно. На «Гении» таймер ставится на паузу при повторном прослушивании. Пятый рисунок на «Гении» — босс.'] },
+    rhythm: { title: 'РИТМ-БОМБА', meta: '5 ритмов · таймер только на «Гении»', rules: ['Сначала отсчёт, потом рисунок. Он прозвучит дважды. Каждый рисунок можно прослушать ещё раз.', 'Сетка показывает один такт. Каждая группа клеток — одна доля. Отметь клетки, в которых слышишь удар.', 'На «Новичке» и «Мидле» времени сколько угодно. На «Гении» таймер ставится на паузу при повторном прослушивании. Пятый рисунок на «Гении» — босс.'] },
     kill: { title: 'НОТНЫЙ ТИР', meta: '60 сек на раунд', rules: ['Наборы нот идут один за другим без пауз.', 'Бей ноту, которая не подходит к аккорду или гамме.', 'Быстрый ответ — больше очков. Ошибка: −100, сброс серии и вторая попытка.', 'Каждое десятое задание открывает босса, таймер ждёт.'] },
     chord: { title: 'АККОРДОВЫЙ ЗАБЕГ', meta: '60 сек на раунд', rules: ['«Собери Dm» — отметь нужные звуки на клавиатуре.', 'Иногда наоборот: по нотам назови аккорд.', 'На раунд даётся 60 секунд. На ошибку есть одно исправление, потом звучат твой аккорд и правильный.', 'Сложность растёт каждые три задания. Каждое десятое задание открывает босса.'] },
     ab: { title: 'ПОСЛУШАЙ A ИЛИ B', meta: '6 вопросов · ≈ 90 сек', rules: ['Два коротких фрагмента, А и Б. Слушай сколько угодно.', 'Выбери тот, что подходит под условие.', 'После ответа — короткое объяснение.', 'Нужны наушники или нормальные колонки.'] },
@@ -1112,13 +1112,14 @@ class Component extends DCLogic {
     const seed = g === 'daily' ? TM_DAILY.seedFor(TM,day,quickRun,variant,this._varied) : shared?.seed ?? crypto.getRandomValues(new Uint32Array(1))[0];
     const bpm = g === 'daily' ? 100 : g === 'rhythm' && this._varied ? 88 : g === 'rhythm' ? TM_ARCADE.RHYTHM_BPM[this.state.difficulty] || TM_ARCADE.RHYTHM_BPM.mid : this.state.bpm || 100;
     const mode = this.state.chordMode;
-    this._round = {v:this._varied && g==='ab' ? TM_ARCADE.SHORT_VERSION : quickRun ? (shared?.version || TM_ARCADE.SHORT_VERSION) : g === 'daily' ? TM_DAILY.VERSION : g === 'bass' ? 1 : 2,game:g,seed,mode,bpm,level:this.state.bassLevel || 0,difficulty:this.state.difficulty || 'mid',day,variant};
+    const gradual=this._varied && (g==='rhythm'||g==='daily') && this.state.difficulty==='easy' && (!shared || shared.gradual);
+    this._round = {gradual,v:this._varied && g==='ab' ? TM_ARCADE.SHORT_VERSION : quickRun ? (shared?.version || TM_ARCADE.SHORT_VERSION) : g === 'daily' ? TM_DAILY.VERSION : g === 'bass' ? 1 : 2,game:g,seed,mode,bpm,level:this.state.bassLevel || 0,difficulty:this.state.difficulty || 'mid',day,variant};
     const adaptiveEq = g === 'eq' && !shared && !drill;
     this._roundLink = drill || adaptiveEq ? null : TM_ARCADE.roundUrl(this._round);
     this.r = TM.rng(seed);
     this._misses = []; this._rhythmAttempts = []; this._chordAttempts = new Map(); this._moreAttempts = new Map(); this._taskIndex = 0; this._bossIndex = 0;
     const base = { quickRun, roundLimit, shareNote:'', bpm, eqIndex:0, eqAnswer:null, eqChoice:null,  eqDry:false, eqPlaying:null, demoStage:null, demoPads:0, phase: 'play', score: 0, combo: 0, maxCombo: 0, level: 1, streak: 0, right: 0, total: 0, task: null, fb: null, sel: [], marks: null, round: 0, boss: null, bossFb: null, rh: null, ab: null, abPicked: null, playing: null, di: 0, isBest: false, bursts: [], time: 60 };
-    this._seen = new Set(); this._meterOrder=this._varied&&g==='rhythm'?TM_QUESTIONS.meterOrder(this.r,this.state.difficulty):null; this._abResolved=null; this._abLockedQuestion=null;
+    this._seen = new Set(); this._meterOrder=this._varied&&g==='rhythm'?TM_QUESTIONS.meterOrder(this.r,this.state.difficulty,gradual):null; this._abResolved=null; this._abLockedQuestion=null;
     if (g === 'eq') {
       base.eqAdaptive = adaptiveEq;
       base.eqStep = TM_EQ.startingStep;
@@ -1128,7 +1129,7 @@ class Component extends DCLogic {
         ? [this.newFrequency(base.eqStep,[])]
         : this._varied ? this.frequencyDeck(base.eqCount) : TM_EQ.deck(this.r,this.state.difficulty).slice(0,base.eqCount);
     }
-    if (g === 'daily') { base.dq = TM_DAILY.build(TM,day,this.state.difficulty,quickRun,variant,this._varied); this._dailyAudioToken=null; }
+    if (g === 'daily') { base.dq = TM_DAILY.build(TM,day,this.state.difficulty,quickRun,variant,this._varied,gradual); this._dailyAudioToken=null; }
     if (g === 'ab') base.ab = drill ? {list:[drill.task],i:0} : this.buildAB();
     if (g === 'bass') { if (!window.TM_BASS) return; base.bass = this.bassSetup(); if (drill) base.bass = this.bassRound(this._lv, drill.ri, []); }
     this.setState(base, () => {
@@ -1566,7 +1567,7 @@ class Component extends DCLogic {
       },450);
     }
     if (!rh.fix) return this.later(next, 2100);
-    const mine = rh.input.slice(), target = rh.target.slice();
+    const target = rh.target, mine = Object.assign(rh.input.slice(),{meter:target.meter});
     this.later(() => {
       this.patchRh({ playLbl: 'Твой вариант' });
       this.playPattern(mine, false, () => {
@@ -2124,7 +2125,7 @@ class Component extends DCLogic {
     // The transport follows the existing audio clock; it must not reveal the hidden hits.
     const meter = isRh ? TM_QUESTIONS.measure(rh.target) : null;
     const rhRack = isRh ? h('section', {className: 'tm-rseq' + (sh ? ' tm-rseq--shell' : ''), 'data-repairing':rhythmRepair, 'aria-label': rackEn ? 'Rhythm sequencer' : 'Ритм-секвенсор'},
-      h('h3',{className:'tm-rseq-question'},TM_ARCADE.t('Отметь удары, которые слышишь','Mark the hits you hear')),
+      h('h3',{className:'tm-rseq-question'},(meter.parts===2 && !meter.swing && meter.pulses<=4 ? meter.label+' · ' : '')+TM_ARCADE.t('Отметь удары, которые слышишь','Mark the hits you hear')),
       rackNode('div', 'tm-rseq__top',
         rackNode('span', 'tm-rseq__brand', 'DRUM RACK'),
         rackNode('span', 'tm-rseq__mode', rackTransport),
@@ -2135,7 +2136,7 @@ class Component extends DCLogic {
           h('b',{'aria-hidden':true},icon),copy)),
         h('strong',{role:'status','aria-live':'polite','data-repair-ready':repairReady},
           repairReady ? (rackEn?'All fixed':'Всё исправлено') : repairCount))
-        : rackNode('div', 'tm-rseq__lane', rackNode('span', 'tm-rseq__voice', '01'), rackNode('span','tm-rseq__source',rackEn ? 'PERCUSSION' : 'ПЕРКУССИЯ'),rackNode('span','tm-rseq__bar',rackEn ? '1 BAR / '+rh.target.length+' STEPS' : '1 ТАКТ / '+rh.target.length+' ШАГОВ')),
+        : rackNode('div', 'tm-rseq__lane', rackNode('span', 'tm-rseq__voice', '01'), rackNode('span','tm-rseq__source',rackEn ? 'PERCUSSION' : 'ПЕРКУССИЯ'),rackNode('span','tm-rseq__bar',rackEn ? '1 BAR / '+rh.target.length+' STEPS' : '1 ТАКТ / '+rh.target.length+(rh.target.length===4?' ШАГА':' ШАГОВ'))),
       h('div', {className:'tm-rseq__quarters', style:meter.parts<=3?{gridTemplateColumns:'repeat('+Math.min(meter.pulses,sh&&s.land===false?2:5)+',minmax(0,1fr))'}:undefined, role:'group', 'aria-label':rackEn ? 'Beats' : 'Доли'},
         Array.from({length:meter.pulses}, (_, beat) => h('div',{className:'tm-rseq__beat' + (rh.count === beat+1 ? ' is-count' : ''),key:beat},
           h('div',{className:'tm-rseq__ruler','aria-hidden':true}, rackNode('b','tm-rseq__beatno','0'+(beat+1)), rackNode('span','tm-rseq__ticks','·  '.repeat(meter.parts-1))),

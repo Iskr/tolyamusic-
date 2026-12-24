@@ -21,7 +21,7 @@
   const ranked=(day)=>validDay(day) && day>=RANK_FROM && day===dayKey();
   const localBestKey='tm_best_daily8';
   const dayRecordKey=(day,quick=false)=>(quick?'tm_daily4_':'tm_daily8_')+day;
-  function build(TM,day,difficulty='mid',quick=false,variant=0,varied=false) {
+  function build(TM,day,difficulty='mid',quick=false,variant=0,varied=false,gradual=true) {
     const seed=seedFor(TM,day,quick,variant,varied),r=TM.rng(seed);
     const map=(a)=>difficulty==='easy'?Math.max(1,a-1):difficulty==='hard'?Math.min(4,a+1):a;
     const seen=new Set();
@@ -38,10 +38,22 @@
     if(quick && varied){
       const Q=window.TM_QUESTIONS, k=Q.tier(difficulty);
       const note=i=>{const task=Q.odd(r,difficulty,(variant+i+Number(day.slice(-2)))%4,seen,[]);seen.add(task.bankKey);return {kind:'pick',skill:'ear',task};};
-      const pulse=()=>{const target=Q.rhythm(r,difficulty,seen,[],TM.pick(r,Q.meterOrder(r,difficulty)));seen.add(Q.rhythmKey(target));return {kind:'rhythm',skill:'rhythm',target};};
+      let pulseIndex=0;
+      const pulse=()=>{
+        const order=Q.meterOrder(r,difficulty,gradual);
+        const id=gradual && difficulty==='easy' ? order[pulseIndex++] : TM.pick(r,order);
+        const target=Q.rhythm(r,difficulty,seen,[],id);
+        seen.add(Q.rhythmKey(target));
+        return {kind:'rhythm',skill:'rhythm',target};
+      };
       const harmony=()=>mk('harmony',()=>TM.chordNameTask([1,2,4][k],r,true),x=>'c:'+x.play.slice().sort((a,b)=>a-b).join(','));
       const deck=[note(0),harmony(),pulse()];
-      return TM.shuffle(r,[...deck,TM.pick(r,[()=>note(1),harmony,pulse])()]);
+      const mixed=TM.shuffle(r,[...deck,TM.pick(r,[()=>note(1),harmony,pulse])()]);
+      if(gradual && difficulty==='easy' && pulseIndex>1){
+        const slots=mixed.filter(row=>row.kind==='rhythm');
+        if(slots[0]!==deck[2]) [slots[0].target,slots[1].target]=[slots[1].target,slots[0].target];
+      }
+      return mixed;
     }
     if(quick){
       const first=[ear(ears[0]),chord(1),rhythm(1)];
