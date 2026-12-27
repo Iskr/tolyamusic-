@@ -7,3 +7,4 @@
 #musicBar button:last-child {color:white;background:#9d4022;padding-inline:16px}
 #musicBar section {max-width:940px;margin:12px auto 0;padding:16px;background:white;border-radius:16px}
 #musicBar p {margin:8px 0 0}
+#musicBar #pro ul {padding-left:20px;line-height:1.75}
