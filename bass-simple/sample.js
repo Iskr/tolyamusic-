@@ -8,6 +8,7 @@ document.documentElement.lang=lang;
 window.TM_LANG=lang;
 const B=window.TM_BASS,Q=window.TM_QUESTIONS,engine=new BassVoices();
 const back=new URL('../games.html',location.href);
+if(params.get('app')==='pwa')back.searchParams.set('app','pwa');
 if(app)back.searchParams.set('app','telegram');
 back.searchParams.set('lang',lang);
 if(!app)back.hash='games';

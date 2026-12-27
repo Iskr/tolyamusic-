@@ -24,6 +24,10 @@ window.TM_ARCADE = (() => {
       url.searchParams.set('app','telegram');
       if (lang === 'ru' || lang === 'en') url.searchParams.set('lang',lang);
     }
+    if (document.documentElement.classList.contains('anatoly')) {
+      url.searchParams.set('app','pwa');
+      if (lang) url.searchParams.set('lang',lang);
+    }
     return url;
   }
   function roundUrl(config) {

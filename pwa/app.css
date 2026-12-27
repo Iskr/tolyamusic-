@@ -1,0 +1,9 @@
+.anatoly .tm-games-root .tm-header,.anatoly .tm-catalog-welcome {display:none!important}
+.anatoly .tm-games-root .tm-catalog {padding-top:18px!important}
+#musicBar {padding:calc(12px + env(safe-area-inset-top)) 12px 12px;background:#faf6ef;color:#382a1e;font:14px/1.5 system-ui;border-bottom:1px solid #dfcfbd}
+#musicBar>div {display:flex;align-items:center;gap:8px;max-width:980px;margin:auto;flex-wrap:wrap}
+#musicBar strong {margin-right:auto;font-size:clamp(15px,4.6vw,22px);letter-spacing:-.6px}
+#musicBar a,#musicBar button {color:inherit;font:600 13px system-ui;padding:11px 9px;border:0;border-radius:22px;background:#efdfce;cursor:pointer;text-decoration:none}
+#musicBar button:last-child {color:white;background:#9d4022;padding-inline:16px}
+#musicBar section {max-width:940px;margin:12px auto 0;padding:16px;background:white;border-radius:16px}
+#musicBar p {margin:8px 0 0}
